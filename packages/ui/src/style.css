@@ -1,0 +1,85 @@
+:root {
+  --night: #14251c;
+  --grass: #2f6b3c;
+  --grass-light: #33734a;
+  --chalk: #f4f1de;
+  --gold: #f2c14e;
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, 'Roboto Mono', monospace;
+  color: var(--chalk);
+  background: var(--night);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 15vh) 24px calc(env(safe-area-inset-bottom) + 24px);
+  text-align: center;
+  background: repeating-linear-gradient(var(--grass) 0 48px, var(--grass-light) 48px 96px);
+}
+
+.title img {
+  image-rendering: pixelated;
+  border: 4px solid var(--night);
+}
+
+.title h1 {
+  margin: 24px 0 12px;
+  font-size: 32px;
+  line-height: 1.1;
+  text-shadow: 0 4px 0 var(--night);
+}
+
+.title p {
+  max-width: 280px;
+  text-wrap: balance;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.language {
+  display: flex;
+  gap: 12px;
+}
+
+button {
+  min-width: 112px;
+  min-height: 48px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--chalk);
+  background: var(--night);
+  border: 4px solid var(--night);
+  border-radius: 0;
+}
+
+button[aria-pressed='true'] {
+  color: var(--night);
+  background: var(--gold);
+}
+
+button:focus-visible {
+  outline: 4px solid var(--chalk);
+}
+
+.title footer {
+  padding: 6px 12px;
+  font-size: 14px;
+  background: var(--night);
+}

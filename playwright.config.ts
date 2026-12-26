@@ -1,0 +1,36 @@
+import { defineConfig } from '@playwright/test';
+
+const phone = {
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+  baseURL: 'http://localhost:4173',
+};
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  outputDir: 'test-results',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  reporter: [['list']],
+  use: { ...phone, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    // iOS runs JavaScriptCore, so CI repeats the determinism check in WebKit.
+    ...(process.env.PW_WEBKIT
+      ? [
+          {
+            name: 'webkit',
+            use: { browserName: 'webkit' as const },
+            testMatch: 'determinism.spec.ts',
+          },
+        ]
+      : []),
+  ],
+  webServer: {
+    command: 'npm run build && npm run preview',
+    url: 'http://localhost:4173',
+    reuseExistingServer: false,
+  },
+});
