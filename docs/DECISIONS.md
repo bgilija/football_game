@@ -20,8 +20,19 @@ Newest last. Each entry: what, why, alternative.
    original numbers.
 9. **Exceptions apply only to measured targets.** A line `- [exception] M2 <check>: <reason>` in
    `docs/BLOCKED.md` can excuse a missed target, never a failing test or commit rule.
-10. **Phaser, zod and Capacitor are not installed yet.** Each is added in the milestone that first
+10. **zod and Capacitor are not installed yet.** Each package is added in the milestone that first
     uses it, after its current documentation is read.
 11. **System monospace font for now.** The licensed pixel font arrives with the final graphics.
 12. **Placeholder bundle ID `com.pixelkarijera.game`.** The owner can change it in `app.config.ts`
     before the first store upload; after that it is permanent.
+13. **Heights are measured at the centre of the ball**, which starts at 0.11 m. This reproduces the whole
+    reference table in plan section 5.1. The drop test measures the underside.
+14. **A ball that lands from the air rolls at once.** The plan describes sliding down to 5/7 of the
+    speed for ground passes. After a bounce, the 0.8 speed factor already stands for that loss.
+15. **Contacts are swept at every speed**, not only above 15 m/s. One rule is simpler and safer.
+16. **The net returns only a tenth of its spring force.** With an ordinary damped spring, a 12 m/s goal
+    bounced back out onto the pitch.
+17. **Random test players stop at the net.** One of 10,000 shots failed because a player ran through the
+    net at 8.5 m/s pushing the ball. Players cannot do that in the game, so the scenario was corrected
+    and the check kept. 100,000 further shots passed.
+18. **The drawn net wave is three times the real one**, which would be only 2-3 pixels.

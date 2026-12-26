@@ -1,0 +1,56 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #f4f1de;
+  background: #14251c;
+  font:
+    14px/1.35 ui-monospace,
+    'Cascadia Mono',
+    Menlo,
+    'Roboto Mono',
+    monospace;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+#pitch {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#pitch canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+#readout {
+  display: block;
+  height: 40px;
+  padding: 8px 12px;
+  box-sizing: content-box;
+  white-space: pre;
+}
+
+#controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+}
+
+button {
+  min-height: 48px;
+  padding: 0 4px;
+  font: inherit;
+  font-weight: 700;
+  color: #14251c;
+  background: #f2c14e;
+  border: 0;
+  touch-action: manipulation;
+}

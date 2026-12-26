@@ -1,7 +1,7 @@
 import { runScript } from './run.ts';
 
 // The checks do not depend on each other, so they run at the same time.
-const scripts = ['lint', 'typecheck', 'test', 'check:commits', 'e2e'];
+const scripts = ['lint', 'typecheck', 'test', 'check:commits', 'build', 'e2e'];
 const results = await Promise.all(
   scripts.map(async (script) => ({ script, ...(await runScript(script)) })),
 );

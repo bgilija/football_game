@@ -13,6 +13,9 @@
 > Microsystems, Inc. business. Permission to use, copy, modify, and distribute this software is
 > freely granted, provided that this notice is preserved.
 
+Phaser 4 (https://github.com/phaserjs/phaser, MIT) is used by the physics lab now and ships with the
+game from M2.
+
 ## Development only
 
 TypeScript, Playwright (Apache-2.0); Vite, Vitest, ESLint, typescript-eslint, Prettier, fast-check,

@@ -1,17 +1,18 @@
 # Progress
 
-**Current milestone:** M1 (ball physics). M0 is finished: `GATE M0: PASS` on 2026-12-26.
+**Current milestone:** M2 (first moment). M1 is finished.
 
 | Milestone | State       |
 | --------- | ----------- |
 | M0        | finished    |
-| M1–M14    | not started |
+| M1        | finished    |
+| M2–M14    | not started |
 
 ## Next step
 
-M1, plan sections 5 and 5.1: ball physics in `packages/core/src/physics`, the reference table as tests,
-10,000 random shots, and a test scene that draws the trajectory. Put the checks in `gates/m1.ts` and use
-`measure()` with the `physics.*` thresholds.
+M2, plan sections 4, 6.1 (goalkeeper) and 6.3: movement, aiming, contact, goalkeeper, one-on-one and free
+kick with placeholder graphics. Build on `stepBall` and the drawing in `packages/game/lab`. The plan calls
+this the greatest risk and asks for at least three rounds of improving the feel.
 
 ## Known bugs
 
@@ -19,5 +20,6 @@ None.
 
 ## Notes
 
-- Before the first Phaser scene, read the `skills/` folder in the official Phaser repository.
-- `npm run verify` and `npm run shots` both build into `dist/`, so do not run them at the same time.
+- Phaser 4 rules were read from the `skills/` folder of its repository at tag v4.3.0. Read the input,
+  camera and particle ones before M2.
+- The aim line in M2 can reuse the path prediction in `LabScene.restart`.

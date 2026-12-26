@@ -10,16 +10,19 @@ const DAMPING = 3.5;
 interface Sheet {
   readonly columns: number;
   readonly rows: number;
+  /** The last row hangs loose instead of being tied to the frame. */
+  readonly looseTop: boolean;
   /** Outward displacement of each knot in metres, row by row. */
   readonly offset: number[];
   readonly speed: number[];
 }
 
-function createSheet(columns: number, rows: number): Sheet {
+function createSheet(columns: number, rows: number, looseTop = false): Sheet {
   const size = columns * rows;
   return {
     columns,
     rows,
+    looseTop,
     offset: new Array<number>(size).fill(0),
     speed: new Array<number>(size).fill(0),
   };
@@ -29,13 +32,13 @@ function createSheet(columns: number, rows: number): Sheet {
  * The visible movement of a goal net. The ball feels the simple spring in ball.ts;
  * here its dent is copied into a grid of knots, and the wave spreads after it leaves.
  * Columns run along the first axis named below and rows along the second. The edges
- * are tied to the frame and the ground.
+ * are tied to the frame and the ground, except the top of the back net, which hangs.
  */
 export class Net {
   readonly end: GoalEnd;
   /** back: y by z, left and right: depth by z, roof: y by depth. */
   readonly sheets: Readonly<Record<NetFace, Sheet>> = {
-    back: createSheet(15, 6),
+    back: createSheet(15, 6, true),
     left: createSheet(5, 6),
     right: createSheet(5, 6),
     roof: createSheet(15, 5),
@@ -56,7 +59,7 @@ export class Net {
     const sheet = this.sheets[face];
     const centreColumn = u * (sheet.columns - 1);
     const centreRow = v * (sheet.rows - 1);
-    for (let row = 1; row < sheet.rows - 1; row++) {
+    for (let row = 1; row < (sheet.looseTop ? sheet.rows : sheet.rows - 1); row++) {
       for (let column = 1; column < sheet.columns - 1; column++) {
         const dx = column - centreColumn;
         const dy = row - centreRow;
@@ -85,12 +88,13 @@ export class Net {
   }
 }
 
-function stepSheet({ columns, rows, offset, speed }: Sheet): void {
+function stepSheet({ columns, rows, looseTop, offset, speed }: Sheet): void {
   const at = (index: number): number => offset[index] ?? 0;
-  for (let row = 1; row < rows - 1; row++) {
+  for (let row = 1; row < (looseTop ? rows : rows - 1); row++) {
     for (let column = 1; column < columns - 1; column++) {
       const i = row * columns + column;
-      const bend = at(i - 1) + at(i + 1) + at(i - columns) + at(i + columns) - 4 * at(i);
+      const above = row === rows - 1 ? at(i) : at(i + columns);
+      const bend = at(i - 1) + at(i + 1) + at(i - columns) + above - 4 * at(i);
       const v = speed[i] ?? 0;
       speed[i] = v + (SPREAD * bend - RETURN * at(i) - DAMPING * v) * STEP_SECONDS;
     }

@@ -29,7 +29,8 @@ export default defineConfig({
       : []),
   ],
   webServer: {
-    command: 'npm run build && npm run preview',
+    command:
+      'npx vite build --mode lab --outDir artifacts/e2e-site && npx vite preview --outDir artifacts/e2e-site',
     url: 'http://localhost:4173',
     reuseExistingServer: false,
   },

@@ -15,6 +15,7 @@ milestones in order. One is finished only when `npm run gate -- M<n>` prints `PA
 - `packages/core`: simulation. Pure TypeScript, deterministic, no other packages.
 - `packages/content`: JSON content and schemas.
 - `packages/game`: Phaser scenes, input, camera, effects.
+  `packages/game/lab` is a development page only.
 - `packages/ui`: Preact screens and translations.
 - `packages/bots`: bots and balance measurements.
 - `tools`: commands and generators. `gates`: thresholds and one script per milestone.

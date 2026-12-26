@@ -6,5 +6,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["*.ts", "packages/*/src", "tools", "gates", "tests"]
+  "include": ["*.ts", "packages/*/src", "packages/*/lab", "tools", "gates", "tests"]
 }
