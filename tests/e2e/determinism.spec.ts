@@ -1,19 +1,19 @@
 import { fileURLToPath } from 'node:url';
-import { runProbe } from '@pk/core';
 import { expect, test } from '@playwright/test';
 import { build } from 'vite';
 import golden from '../golden.json' with { type: 'json' };
+import { runProbe, runRandomShots } from '../support/determinism.ts';
 
-/** Bundles core on its own, so nothing test-only ships with the game. */
-async function bundleCore(): Promise<string> {
+/** Bundles the simulation on its own, so nothing test-only ships with the game. */
+async function bundle(): Promise<string> {
   const result = await build({
     configFile: false,
     logLevel: 'silent',
     build: {
       write: false,
       lib: {
-        entry: fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),
-        name: 'core',
+        entry: fileURLToPath(new URL('../support/determinism.ts', import.meta.url)),
+        name: 'sim',
         formats: ['iife'],
       },
     },
@@ -29,11 +29,16 @@ test('the browser and Node reach the same state', async ({ page }) => {
     ...Array.from({ length: 200 }, (_, i) => i),
   ];
   await page.goto('/');
-  await page.addScriptTag({ content: `${await bundleCore()};globalThis.core = core;` });
+  await page.addScriptTag({ content: `${await bundle()};globalThis.sim = sim;` });
   const inBrowser = await page.evaluate((list) => {
-    const { core } = globalThis as unknown as { core: { runProbe(seed: number): string } };
-    return list.map((seed) => core.runProbe(seed));
+    const { sim } = globalThis as unknown as { sim: typeof import('../support/determinism.ts') };
+    return {
+      probes: list.map((seed) => sim.runProbe(seed)),
+      shots: [1, 2, 3].map((seed) => sim.runRandomShots(seed, 500).hash),
+    };
   }, seeds);
-  expect(inBrowser).toEqual(seeds.map((seed) => runProbe(seed)));
-  expect(inBrowser.slice(0, 5)).toEqual(Object.values(golden.probe));
+  expect(inBrowser.probes).toEqual(seeds.map((seed) => runProbe(seed)));
+  expect(inBrowser.probes.slice(0, 5)).toEqual(Object.values(golden.probe));
+  expect(inBrowser.shots).toEqual([1, 2, 3].map((seed) => runRandomShots(seed, 500).hash));
+  expect(inBrowser.shots[0]).toBe(golden.shots500);
 });
