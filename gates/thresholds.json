@@ -1,0 +1,568 @@
+{
+  "physics.pass10.stopMeters": {
+    "min": 21.375,
+    "max": 23.625,
+    "plan": "5.1"
+  },
+  "physics.pass10.secondsTo15m": {
+    "min": 2.28,
+    "max": 2.52,
+    "plan": "5.1"
+  },
+  "physics.pass15.stopMeters": {
+    "min": 38.855,
+    "max": 42.945,
+    "plan": "5.1"
+  },
+  "physics.pass15.secondsTo15m": {
+    "min": 1.2635,
+    "max": 1.3965,
+    "plan": "5.1"
+  },
+  "physics.longPass.firstBounceMeters": {
+    "min": 36.955,
+    "max": 40.845,
+    "plan": "5.1"
+  },
+  "physics.longPass.firstBounceSeconds": {
+    "min": 2.774,
+    "max": 3.066,
+    "plan": "5.1"
+  },
+  "physics.longPass.apexMeters": {
+    "min": 8.86,
+    "max": 9.06,
+    "plan": "5.1"
+  },
+  "physics.freeKick.heightAt9_15m": {
+    "min": 2.25,
+    "max": 2.45,
+    "plan": "5.1"
+  },
+  "physics.freeKick.secondsToGoal": {
+    "min": 1.1685,
+    "max": 1.2915,
+    "plan": "5.1"
+  },
+  "physics.freeKick.heightAtGoal": {
+    "min": 1.56,
+    "max": 1.76,
+    "plan": "5.1"
+  },
+  "physics.freeKick.curveMeters": {
+    "min": 4.0185,
+    "max": 4.4415,
+    "plan": "5.1"
+  },
+  "physics.freeKickNoSpin.heightAtGoal": {
+    "min": 1.68,
+    "max": 1.88,
+    "plan": "5.1"
+  },
+  "physics.freeKickNoSpin.curveMeters": {
+    "min": 0,
+    "max": 0,
+    "plan": "5.1"
+  },
+  "physics.drop2m.reboundMeters": {
+    "min": 0.67,
+    "max": 0.87,
+    "plan": "5.1"
+  },
+  "physics.randomShots.count": {
+    "min": 10000,
+    "plan": "13 M1"
+  },
+  "physics.randomShots.failures": {
+    "max": 0,
+    "plan": "13 M1"
+  },
+  "match.fpsAt4xThrottle": {
+    "min": 55,
+    "plan": "13 M2"
+  },
+  "conversion.penalty.weak.percent": {
+    "min": 45,
+    "max": 62,
+    "plan": "6.3"
+  },
+  "conversion.penalty.avg.percent": {
+    "min": 68,
+    "max": 82,
+    "plan": "6.3"
+  },
+  "conversion.penalty.top.percent": {
+    "min": 86,
+    "max": 97,
+    "plan": "6.3"
+  },
+  "conversion.shot12m.weak.percent": {
+    "min": 30,
+    "max": 50,
+    "plan": "6.3"
+  },
+  "conversion.shot12m.avg.percent": {
+    "min": 60,
+    "max": 78,
+    "plan": "6.3"
+  },
+  "conversion.shot12m.top.percent": {
+    "min": 82,
+    "max": 94,
+    "plan": "6.3"
+  },
+  "conversion.shot16m.weak.percent": {
+    "min": 8,
+    "max": 20,
+    "plan": "6.3"
+  },
+  "conversion.shot16m.avg.percent": {
+    "min": 28,
+    "max": 45,
+    "plan": "6.3"
+  },
+  "conversion.shot16m.top.percent": {
+    "min": 60,
+    "max": 78,
+    "plan": "6.3"
+  },
+  "conversion.shot25m.weak.percent": {
+    "min": 2,
+    "max": 8,
+    "plan": "6.3"
+  },
+  "conversion.shot25m.avg.percent": {
+    "min": 4,
+    "max": 10,
+    "plan": "6.3"
+  },
+  "conversion.shot25m.top.percent": {
+    "min": 6,
+    "max": 15,
+    "plan": "6.3"
+  },
+  "ai.strikerShootsOrDribbles.percent": {
+    "min": 95,
+    "plan": "6.2"
+  },
+  "ai.pressuredPlayerPasses.percent": {
+    "min": 80,
+    "plan": "6.2"
+  },
+  "ai.wingerOnside.percent": {
+    "min": 90,
+    "plan": "6.2"
+  },
+  "ai.centreBackGoalSide.percent": {
+    "min": 90,
+    "plan": "6.2"
+  },
+  "ai.teammatesSpread.percent": {
+    "min": 95,
+    "plan": "6.2"
+  },
+  "ai.nobodyIdle.percent": {
+    "min": 98,
+    "plan": "6.2"
+  },
+  "ai.keeperStaysHome.percent": {
+    "min": 97,
+    "plan": "6.2"
+  },
+  "ai.seedsPerScenario": {
+    "min": 200,
+    "plan": "6.2"
+  },
+  "moments.minSolvableChancePercent": {
+    "min": 15,
+    "plan": "4.2"
+  },
+  "moments.generated.count": {
+    "min": 5000,
+    "plan": "13 M3"
+  },
+  "moments.unsolvable.count": {
+    "max": 0,
+    "plan": "13 M3"
+  },
+  "league.goalsPerMatch": {
+    "min": 2.7,
+    "max": 2.9,
+    "plan": "7.1"
+  },
+  "league.drawPercent": {
+    "min": 22,
+    "max": 24,
+    "plan": "7.1"
+  },
+  "league.homeWinPercent": {
+    "min": 44,
+    "max": 45,
+    "plan": "7.1"
+  },
+  "league.championPoints": {
+    "min": 77,
+    "max": 89,
+    "plan": "7.1"
+  },
+  "match.minutes": {
+    "min": 2.5,
+    "max": 4,
+    "plan": "3"
+  },
+  "match.moments": {
+    "min": 3,
+    "max": 9,
+    "plan": "7.2"
+  },
+  "world.countries.count": {
+    "min": 120,
+    "plan": "8.1"
+  },
+  "world.leagues.count": {
+    "min": 180,
+    "plan": "8.1"
+  },
+  "world.clubs.count": {
+    "min": 2500,
+    "plan": "8.1"
+  },
+  "world.confederations.count": {
+    "min": 6,
+    "plan": "8.1"
+  },
+  "world.realNameMatches.count": {
+    "max": 0,
+    "plan": "8.2"
+  },
+  "world.seasonsWithoutError.count": {
+    "min": 20,
+    "plan": "13 M5"
+  },
+  "world.weekMs": {
+    "max": 150,
+    "plan": "8.4"
+  },
+  "world.seasonEndMs": {
+    "max": 2000,
+    "plan": "8.4"
+  },
+  "growth.weak.age19": {
+    "min": 54,
+    "max": 62,
+    "plan": "9.2"
+  },
+  "growth.weak.age21": {
+    "min": 60,
+    "max": 68,
+    "plan": "9.2"
+  },
+  "growth.weak.age24": {
+    "min": 65,
+    "max": 73,
+    "plan": "9.2"
+  },
+  "growth.weak.age27": {
+    "min": 67,
+    "max": 75,
+    "plan": "9.2"
+  },
+  "growth.weak.age33": {
+    "min": 63,
+    "max": 71,
+    "plan": "9.2"
+  },
+  "growth.weak.age36": {
+    "min": 50,
+    "max": 58,
+    "plan": "9.2"
+  },
+  "growth.average.age19": {
+    "min": 59,
+    "max": 67,
+    "plan": "9.2"
+  },
+  "growth.average.age21": {
+    "min": 67,
+    "max": 75,
+    "plan": "9.2"
+  },
+  "growth.average.age24": {
+    "min": 73,
+    "max": 81,
+    "plan": "9.2"
+  },
+  "growth.average.age27": {
+    "min": 75,
+    "max": 83,
+    "plan": "9.2"
+  },
+  "growth.average.age33": {
+    "min": 70,
+    "max": 78,
+    "plan": "9.2"
+  },
+  "growth.average.age36": {
+    "min": 58,
+    "max": 66,
+    "plan": "9.2"
+  },
+  "growth.excellent.age19": {
+    "min": 65,
+    "max": 73,
+    "plan": "9.2"
+  },
+  "growth.excellent.age21": {
+    "min": 74,
+    "max": 82,
+    "plan": "9.2"
+  },
+  "growth.excellent.age24": {
+    "min": 80,
+    "max": 88,
+    "plan": "9.2"
+  },
+  "growth.excellent.age27": {
+    "min": 82,
+    "max": 90,
+    "plan": "9.2"
+  },
+  "growth.excellent.age33": {
+    "min": 78,
+    "max": 86,
+    "plan": "9.2"
+  },
+  "growth.excellent.age36": {
+    "min": 65,
+    "max": 73,
+    "plan": "9.2"
+  },
+  "careers.simulated.count": {
+    "min": 200,
+    "plan": "12.2"
+  },
+  "careers.failures": {
+    "max": 0,
+    "plan": "12.2"
+  },
+  "save.careerMegabytes": {
+    "max": 3,
+    "plan": "12.2"
+  },
+  "save.tenGenerationsMegabytes": {
+    "max": 6,
+    "plan": "12.2"
+  },
+  "save.loadMs": {
+    "max": 1000,
+    "plan": "12.2"
+  },
+  "life.events.count": {
+    "min": 200,
+    "plan": "10.3"
+  },
+  "life.eventChains.count": {
+    "min": 40,
+    "plan": "10.3"
+  },
+  "life.eventRepeatWeeks": {
+    "min": 30,
+    "plan": "10.3"
+  },
+  "economy.moderateSavingsPercent": {
+    "min": 15,
+    "max": 35,
+    "plan": "10.4"
+  },
+  "economy.spenderWeeksToDebt": {
+    "min": 4,
+    "max": 10,
+    "plan": "10.4"
+  },
+  "shop.items.count": {
+    "min": 500,
+    "plan": "10.5"
+  },
+  "shop.totalPriceMillions": {
+    "min": 400,
+    "plan": "10.5"
+  },
+  "shop.boots.count": {
+    "min": 50,
+    "plan": "10.5"
+  },
+  "shop.gear.count": {
+    "min": 35,
+    "plan": "10.5"
+  },
+  "shop.style.count": {
+    "min": 150,
+    "plan": "10.5"
+  },
+  "shop.vehicles.count": {
+    "min": 45,
+    "plan": "10.5"
+  },
+  "shop.property.count": {
+    "min": 35,
+    "plan": "10.5"
+  },
+  "shop.home.count": {
+    "min": 75,
+    "plan": "10.5"
+  },
+  "shop.collectibles.count": {
+    "min": 60,
+    "plan": "10.5"
+  },
+  "shop.pets.count": {
+    "min": 10,
+    "plan": "10.5"
+  },
+  "shop.staff.count": {
+    "min": 15,
+    "plan": "10.5"
+  },
+  "shop.businesses.count": {
+    "min": 25,
+    "plan": "10.5"
+  },
+  "sponsors.count": {
+    "min": 40,
+    "plan": "10.6"
+  },
+  "news.templates.count": {
+    "min": 150,
+    "plan": "10.7"
+  },
+  "city.cityThemes.count": {
+    "min": 12,
+    "plan": "10.8"
+  },
+  "city.locations.count": {
+    "min": 18,
+    "plan": "10.8"
+  },
+  "city.activities.count": {
+    "min": 90,
+    "plan": "10.8"
+  },
+  "city.miniGames.count": {
+    "min": 16,
+    "plan": "10.8"
+  },
+  "city.hobbies.count": {
+    "min": 10,
+    "plan": "10.8"
+  },
+  "city.trips.count": {
+    "min": 25,
+    "plan": "10.8"
+  },
+  "casino.roulette.edgePercent": {
+    "min": 2.55,
+    "max": 2.85,
+    "plan": "10.9"
+  },
+  "casino.blackjack.edgePercent": {
+    "min": 0.2,
+    "max": 1.0,
+    "plan": "10.9"
+  },
+  "casino.slot.edgePercent": {
+    "min": 5.7,
+    "max": 6.3,
+    "plan": "10.9"
+  },
+  "casino.gamblerLosingCareersPercent": {
+    "min": 95,
+    "plan": "10.9"
+  },
+  "income.sideBusinesses.count": {
+    "min": 14,
+    "plan": "10.10"
+  },
+  "income.businessSharePercent": {
+    "min": 10,
+    "max": 40,
+    "plan": "10.10"
+  },
+  "legacy.storyFrames.count": {
+    "min": 60,
+    "plan": "10.11"
+  },
+  "legacy.scenarios.count": {
+    "min": 20,
+    "plan": "10.11"
+  },
+  "legacy.newEventsPerSeason": {
+    "min": 5,
+    "plan": "10.11"
+  },
+  "legacy.openGoals": {
+    "min": 3,
+    "plan": "10.11"
+  },
+  "achievements.count": {
+    "min": 320,
+    "plan": "10.12"
+  },
+  "achievements.firstMinutes": {
+    "max": 5,
+    "plan": "10.12"
+  },
+  "achievements.firstSeason.count": {
+    "min": 8,
+    "max": 15,
+    "plan": "10.12"
+  },
+  "achievements.avgCareerPercent": {
+    "min": 25,
+    "max": 40,
+    "plan": "10.12"
+  },
+  "achievements.maxCareerPercent": {
+    "max": 70,
+    "plan": "10.12"
+  },
+  "review.averageScore": {
+    "min": 4,
+    "plan": "12.4"
+  },
+  "review.lowestScore": {
+    "min": 3,
+    "plan": "12.4"
+  },
+  "fun.topVersusAvgContribution": {
+    "min": 1.8,
+    "plan": "12.5"
+  },
+  "fun.avgScoresInFirst3Percent": {
+    "min": 70,
+    "plan": "12.5"
+  },
+  "fun.sameMomentInRow": {
+    "max": 2,
+    "plan": "12.5"
+  },
+  "fun.mandatorySecondsBetweenMatches": {
+    "max": 60,
+    "plan": "12.5"
+  },
+  "fun.situationsWithDifferentBestSpending": {
+    "min": 3,
+    "plan": "12.5"
+  },
+  "onboarding.secondsToFirstTouch": {
+    "max": 60,
+    "plan": "3"
+  },
+  "phone.coldStartSeconds": {
+    "max": 3,
+    "plan": "13 M13"
+  },
+  "phone.packageMegabytes": {
+    "max": 80,
+    "plan": "13 M13"
+  }
+}
