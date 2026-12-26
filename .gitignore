@@ -1,0 +1,38 @@
+# Dependencies and build output
+node_modules/
+dist/
+artifacts/
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# Secrets and signing keys
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+key.properties
+
+# Native build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/App/Pods/
+ios/App/build/
+*.apk
+*.aab
+*.ipa
+
+# Local tool settings
+.claude/settings.local.json
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
