@@ -11,9 +11,11 @@
 
 ## Next step
 
+M3 starts when the owner agrees; the feel of shooting comes first.
+
 M3, plan sections 4.2, 6.1 and 6.2: teammates, organised defence, all kinds of moments, and the check that
 every generated moment can be solved. `Moment.clone()` is meant for that search. Shots from 25 m by the
-`top` bot are at about 5.8% and need at least 6%.
+`top` bot are at about 6.1%, just above the limit of 6%.
 
 ## Known bugs
 
@@ -22,5 +24,6 @@ None.
 ## Notes
 
 - Phaser 4 rules were read from the `skills/` folder of its repository at tag v4.3.0.
-- The owner has not judged the feel on a real phone yet. Sound was not heard by anyone during
-  development, only checked to run without errors.
+- The owner played M2 on a phone on 2026-12-27. Remarks: curl too weak, height hard to control, goal
+  sound like rustling, bad name. The first three were changed (decisions 28-31) and wait for a
+  second opinion. The name is open. General difficulty is left for when more people have played.

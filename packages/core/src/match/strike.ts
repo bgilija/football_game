@@ -33,6 +33,7 @@ const SHOT_MARGIN = 4;
 const BAD_CONTACT = 0.85;
 /** Vertical error relative to the sideways one. Feet miss sideways more than upwards. */
 const VERTICAL_ERROR = 0.3;
+const LIFT_CURVE = 1.6;
 
 /** A shot if it points at the goal, give or take 4 m, from at most 35 m. */
 export function strikeKind(x: number, y: number, heading: number): Strike['kind'] {
@@ -85,7 +86,8 @@ export function strike(
   const speed =
     intended * (isBadContact(cx, cy) ? 0.75 : 1) * Math.max(0.3, 1 + (luck[1] * 1.5 * error) / 100);
   const heading = input.heading + luck[0] * error * DEGREE;
-  const lift = cy >= 0 ? 6 * (1 - cy) : 6 - 32 * cy;
+  // Gentle near the middle, so that a slightly low contact does not become a balloon.
+  const lift = cy >= 0 ? 6 * (1 - cy) : 6 + 32 * pow(-cy, LIFT_CURVE);
   const elevation = Math.max(0, lift + luck[2] * error * VERTICAL_ERROR) * DEGREE;
 
   const forwardX = cos(heading);

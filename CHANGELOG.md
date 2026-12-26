@@ -8,3 +8,5 @@
   players as obstacles. A development page shows the trajectory.
 - First playable chances: one-on-one, free kick and penalty, with running, feints, pull-back aiming,
   choice of contact, a goalkeeper, a chasing defender, sound and vibration.
+- After the first play on a phone: stronger curl, easier control of height, and a crowd that sings
+  instead of hissing.

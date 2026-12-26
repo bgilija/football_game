@@ -1,3 +1,5 @@
+import { Crowd } from './crowd.ts';
+
 /** Synthesised placeholder sounds. M11 replaces them, the interface stays. */
 export type SoundName =
   | 'whistle'
@@ -15,9 +17,14 @@ export type SoundName =
 export class Sound {
   #context: AudioContext | null = null;
   #noise: AudioBuffer | null = null;
-  #crowd: GainNode | null = null;
+  #crowd: Crowd | null = null;
   #master: GainNode | null = null;
+  readonly #createContext: () => AudioContext;
   muted = false;
+
+  constructor(createContext = () => new AudioContext()) {
+    this.#createContext = createContext;
+  }
 
   /** Browsers allow sound only after a touch, so call this from a pointer event. */
   unlock(): void {
@@ -26,29 +33,17 @@ export class Sound {
       return;
     }
     if (typeof AudioContext === 'undefined') return;
-    const context = new AudioContext();
+    const context = this.#createContext();
     const master = context.createGain();
     master.gain.value = this.muted ? 0 : 0.5;
     master.connect(context.destination);
     const noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    // The crowd is noise in the range of distant voices.
-    const crowd = context.createGain();
-    crowd.gain.value = 0.02;
-    const source = context.createBufferSource();
-    source.buffer = noise;
-    source.loop = true;
-    const band = context.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = 620;
-    band.Q.value = 0.6;
-    source.connect(band).connect(crowd).connect(master);
-    source.start();
     this.#context = context;
     this.#master = master;
     this.#noise = noise;
-    this.#crowd = crowd;
+    this.#crowd = new Crowd(context, master);
   }
 
   setMuted(muted: boolean): void {
@@ -58,8 +53,7 @@ export class Sound {
 
   /** 0-1: how much the crowd holds its breath and murmurs. */
   tension(level: number): void {
-    if (!this.#crowd || !this.#context) return;
-    this.#crowd.gain.setTargetAtTime(0.02 + 0.09 * level, this.#context.currentTime, 0.25);
+    this.#crowd?.tension(level);
   }
 
   play(name: SoundName, strength = 1): void {
@@ -84,7 +78,7 @@ export class Sound {
         this.#tone('sine', 2140, 2100, 0.28, 0.18 * s + 0.05);
         return;
       case 'net':
-        this.#burst(4200, 0.22, 0.25);
+        this.#burst(1300, 0.16, 0.22);
         return;
       case 'save':
         this.#burst(900, 0.07, 0.5);
@@ -97,13 +91,14 @@ export class Sound {
         this.#burst(2600, 0.08, 0.14);
         return;
       case 'goal':
-        this.#swell(1, 2.6);
-        for (const [i, note] of [523, 659, 784, 1047].entries()) {
-          this.#tone('square', note, note, 0.16, 0.07, i * 0.09);
+        this.#crowd?.goal();
+        // A short rising figure in a soft tone.
+        for (const [i, note] of [392, 523, 659, 784].entries()) {
+          this.#tone('triangle', note, note, 0.22, 0.12, i * 0.1);
         }
         return;
       case 'miss':
-        this.#swell(0.35, 0.9);
+        this.#crowd?.miss();
         return;
     }
   }
@@ -111,6 +106,7 @@ export class Sound {
   close(): void {
     void this.#context?.close();
     this.#context = null;
+    this.#crowd = null;
   }
 
   #tone(
@@ -150,13 +146,5 @@ export class Sound {
     source.connect(filter).connect(gain).connect(this.#master);
     source.start(start, 0.3);
     source.stop(start + seconds);
-  }
-
-  #swell(volume: number, seconds: number): void {
-    if (!this.#crowd || !this.#context) return;
-    const now = this.#context.currentTime;
-    this.#crowd.gain.cancelScheduledValues(now);
-    this.#crowd.gain.setTargetAtTime(volume * 0.6, now, 0.06);
-    this.#crowd.gain.setTargetAtTime(0.03, now + seconds, 0.5);
   }
 }

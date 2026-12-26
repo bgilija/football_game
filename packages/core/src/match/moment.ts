@@ -149,6 +149,8 @@ const FOOT_SIDE = 0.55;
 /** Turning has to answer the thumb at once, more than a real runner could. */
 const TURN_GRIP = 2.6;
 export const WALL_DISTANCE = 9.15;
+/** The strongest bend the plan allows. With 1 the owner hardly noticed it. */
+const CURL_GAIN = 1.3;
 /** Seconds before a keeper sees a ball that comes from behind the wall. */
 const WALL_BLINDS = 0.3;
 
@@ -167,7 +169,7 @@ export class Moment {
       surface: SURFACES[setup.surface],
       windX: setup.windX,
       windY: setup.windY,
-      curlGain: 1,
+      curlGain: CURL_GAIN,
       bodies: [],
     };
   }

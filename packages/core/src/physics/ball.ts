@@ -72,7 +72,7 @@ export interface BallWorld {
   /** Wind velocity in m/s. */
   readonly windX: number;
   readonly windY: number;
-  /** Multiplies the effect of spin. Reference tests always use 1. */
+  /** Multiplies the sideways bend, not the lift. Reference tests always use 1. */
   readonly curlGain: number;
   readonly bodies: readonly Body[];
 }
@@ -168,9 +168,9 @@ function accelerate(ball: Ball, world: BallWorld): void {
   if (cross > 1e-9) {
     const spin = Math.sqrt(ball.wx * ball.wx + ball.wy * ball.wy + ball.wz * ball.wz);
     const lift = Math.min(MAX_LIFT, (BALL_RADIUS * spin) / airSpeed);
-    const force = (world.curlGain * K * lift * airSpeed * airSpeed) / cross;
-    ax += force * cx;
-    ay += force * cy;
+    const force = (K * lift * airSpeed * airSpeed) / cross;
+    ax += force * cx * world.curlGain;
+    ay += force * cy * world.curlGain;
     az += force * cz;
   }
   ball.wx *= SPIN_KEPT;

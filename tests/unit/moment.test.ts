@@ -45,6 +45,9 @@ describe('strike', () => {
     };
     expect(elevation(1)).toBeCloseTo(0, 6);
     expect(elevation(-1)).toBeCloseTo(38, 6);
+    // The owner asked for a gentler rise near the middle than the straight line of the plan.
+    expect(elevation(-0.3)).toBeCloseTo(6 + 32 * 0.3 ** 1.6, 6);
+    expect(elevation(-0.3)).toBeLessThan(11);
     expect(directionError(0, calm)).toBeCloseTo(6.6, 6);
     expect(directionError(50, { pressure: 1, energy: 0, weakFoot: true })).toBeCloseTo(
       (6 * 0.5 ** 1.2 + 0.6) * 1.5 * 1.6 * 1.25,

@@ -106,7 +106,7 @@ export function jump(defender: Defender): void {
   if (defender.jumpIn > 0) defender.jumpIn--;
   else if (defender.jumpIn === 0) {
     defender.jumpIn = -1;
-    defender.vz = 2.7;
+    defender.vz = 2.2;
   }
   if (defender.vz !== 0 || defender.z > 0) {
     defender.vz -= 9.81 * STEP_SECONDS;

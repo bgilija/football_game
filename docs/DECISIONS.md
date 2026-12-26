@@ -50,3 +50,14 @@ Newest last. Each entry: what, why, alternative.
 26. **Large boxes over the canvas are 95-97% opaque.** Chromium drops the part of a WebGL canvas under a
     fully opaque box, but mirrored, which leaves holes. `npm run shots` fails if it finds one.
 27. **Practice instead of a career for now.** The Play button starts an endless series of chances.
+28. **Curl gain is 1.3, the most the plan allows**, after the owner's first play on a phone: the bend was
+    hardly visible. It multiplies only the sideways bend. With the lift included, low contacts would
+    have flown even higher.
+29. **The height of a shot rises gently near the middle of the ball**: 6° + 32° × depth^1.6 instead of the
+    straight line in plan section 4.3. The owner found shots balloon-like, and a hard shot from 16 m
+    went over from a contact only 28% below the middle. Now that takes 43%. Both ends are unchanged.
+30. **The aiming path stays short at free kicks.** A longer preview was offered and refused by the owner:
+    the game should not be too easy. Free kicks stay hard on purpose (about 9% for the `avg` bot).
+    The wall jumps a little lower, 0.25 m instead of 0.37 m.
+31. **The crowd is made of synthetic voices**, not filtered noise, which the owner heard as rustling.
+32. **The game gets an English name**, the same in both languages. The owner is choosing it.
