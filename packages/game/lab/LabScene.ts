@@ -7,35 +7,24 @@ import {
   GOAL_LINE,
   Net,
   PITCH_WIDTH,
-  POST_Y,
   stepBall,
   STEPS_PER_SECOND,
   SURFACES,
   type Ball,
   type BallEvent,
   type BallWorld,
-  type NetFace,
   type SurfaceName,
 } from '@pk/core';
 import Phaser from 'phaser';
-import { PIXELS_PER_METRE, screenX, screenY } from '../src/index.ts';
+import { drawBall } from '../src/art/ball.ts';
+import { drawFrame, drawNet } from '../src/art/goal.ts';
+import { COLOR } from '../src/art/palette.ts';
+import { PIXELS_PER_METRE, screenX, screenY } from '../src/projection.ts';
 import { scenarios, SIDE_VIEW_HEIGHT, startBall, type Scenario } from './scenarios.ts';
-
-const COLOR = {
-  grass: 0x2f6b3c,
-  grassLight: 0x33734a,
-  chalk: 0xf4f1de,
-  night: 0x14251c,
-  gold: 0xf2c14e,
-  net: 0xb9c9b4,
-  red: 0xd1495b,
-};
 
 /** Pixels of the pitch shown behind the goal line. */
 const BEHIND_GOAL = 44;
 const SIDE_VIEW = 74;
-/** The real dent is only 2-3 pixels deep, so it is drawn larger to be seen. */
-const NET_EXAGGERATION = 3;
 const LONGEST = 8 * STEPS_PER_SECOND;
 
 interface Point {
@@ -198,13 +187,13 @@ export class LabScene extends Phaser.Scene {
     for (const body of this.scenario.bodies ?? []) this.#drawPlayer(g, body.x, body.y);
 
     const inside = this.#ball.inGoal === 1;
-    this.#drawNet(g, 'back');
-    if (inside) this.#drawBall(g, ball);
-    this.#drawNet(g, 'left');
-    this.#drawNet(g, 'right');
-    this.#drawNet(g, 'roof');
-    this.#drawFrame(g);
-    if (!inside) this.#drawBall(g, ball);
+    drawNet(g, this.#net, 'back');
+    if (inside) drawBall(g, ball);
+    drawNet(g, this.#net, 'left');
+    drawNet(g, this.#net, 'right');
+    drawNet(g, this.#net, 'roof');
+    drawFrame(g);
+    if (!inside) drawBall(g, ball);
     this.#drawSideView(ball);
   }
 
@@ -216,83 +205,6 @@ export class LabScene extends Phaser.Scene {
     g.fillStyle(COLOR.red).fillRect(cx - 2, feet - 9, 5, 5);
     g.fillStyle(COLOR.chalk).fillRect(cx - 2, feet - 4, 5, 2);
     g.fillStyle(0xd9a066).fillRect(cx - 1, feet - 12, 3, 3);
-  }
-
-  #drawBall(g: Phaser.GameObjects.Graphics, ball: Point): void {
-    const cx = Math.round(screenX(ball.y));
-    const ground = Math.round(screenY(ball.x));
-    const height = ball.z - BALL_RADIUS;
-    const cy = Math.round(screenY(ball.x, height)) - 2;
-    // The shadow stays on the grass and spreads a little as the ball rises.
-    const half = height > 3 ? 3 : 2;
-    g.fillStyle(COLOR.night, 0.55).fillRect(cx - half, ground - 1, 2 * half + 1, 3);
-    if (height > 1) g.fillStyle(COLOR.chalk, 0.5).fillRect(cx, cy, 1, ground - cy);
-    // 5 pixels on the ground, 7 above 2 m, 9 above 6 m.
-    const r = height > 6 ? 4 : height > 2 ? 3 : 2;
-    g.fillStyle(COLOR.night);
-    g.fillRect(cx - r, cy - r - 1, 2 * r + 1, 2 * r + 3);
-    g.fillRect(cx - r - 1, cy - r, 2 * r + 3, 2 * r + 1);
-    g.fillStyle(0xffffff);
-    g.fillRect(cx - r + 1, cy - r, 2 * r - 1, 2 * r + 1);
-    g.fillRect(cx - r, cy - r + 1, 2 * r + 1, 2 * r - 1);
-    g.fillStyle(COLOR.night).fillRect(cx, cy, r > 2 ? 2 : 1, r > 2 ? 2 : 1);
-  }
-
-  #drawFrame(g: Phaser.GameObjects.Graphics): void {
-    const top = Math.round(screenY(GOAL_LINE, BAR_Z));
-    const bottom = Math.round(screenY(GOAL_LINE));
-    const left = Math.round(screenX(POST_Y));
-    const right = Math.round(screenX(-POST_Y));
-    g.fillStyle(COLOR.night);
-    g.fillRect(left - 2, top - 2, right - left + 5, 4);
-    g.fillRect(left - 2, top, 4, bottom - top + 1);
-    g.fillRect(right - 1, top, 4, bottom - top + 1);
-    g.fillStyle(0xffffff);
-    g.fillRect(left - 1, top - 1, right - left + 3, 2);
-    g.fillRect(left - 1, top, 2, bottom - top + 1);
-    g.fillRect(right, top, 2, bottom - top + 1);
-  }
-
-  #drawNet(g: Phaser.GameObjects.Graphics, face: NetFace): void {
-    const { columns, rows, offset } = this.#net.sheets[face];
-    // The back edge of the roof moves with the loose top of the back net.
-    const back = this.#net.sheets.back;
-    const pull = (column: number): number =>
-      (back.offset[(back.rows - 1) * back.columns + column] ?? 0) * NET_EXAGGERATION;
-    const place = (column: number, row: number): Phaser.Math.Vector2 => {
-      const u = column / (columns - 1);
-      const v = row / (rows - 1);
-      const push = (offset[row * columns + column] ?? 0) * NET_EXAGGERATION;
-      const across = (2 * u - 1) * POST_Y;
-      const x = GOAL_LINE + GOAL_DEPTH * (face === 'back' ? 1 : face === 'roof' ? v : u);
-      switch (face) {
-        case 'back':
-          return new Phaser.Math.Vector2(screenX(across), screenY(x + push, v * BAR_Z));
-        case 'roof':
-          return new Phaser.Math.Vector2(
-            screenX(across),
-            screenY(x + pull(column) * v, BAR_Z + push),
-          );
-        case 'left':
-          return new Phaser.Math.Vector2(screenX(POST_Y + push), screenY(x, v * BAR_Z));
-        case 'right':
-          return new Phaser.Math.Vector2(screenX(-POST_Y - push), screenY(x, v * BAR_Z));
-      }
-    };
-    g.lineStyle(1, COLOR.net, face === 'back' ? 0.8 : 0.5);
-    // Roof threads run only backwards, so the back net stays visible through them.
-    const lengthwise = face === 'roof';
-    for (let row = 0; row < rows; row++) {
-      for (let column = 0; column < columns; column += lengthwise ? 2 : 1) {
-        const from = place(column, row);
-        for (const to of [
-          column + 1 < columns && !lengthwise ? place(column + 1, row) : null,
-          row + 1 < rows ? place(column, row + 1) : null,
-        ]) {
-          if (to) g.lineBetween(from.x, from.y, to.x, to.y);
-        }
-      }
-    }
   }
 
   /** Height against distance along the pitch, so that the arc can be judged. */

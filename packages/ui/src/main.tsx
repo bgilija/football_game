@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { detectLanguage, isLanguage, type Language } from './i18n/index.ts';
+import { PracticeScreen } from './screens/PracticeScreen.tsx';
 import { TitleScreen } from './screens/TitleScreen.tsx';
 import './style.css';
 
@@ -13,6 +14,7 @@ function initialLanguage(): Language {
 
 function App() {
   const [language, setLanguage] = useState(initialLanguage);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -20,7 +22,8 @@ function App() {
     localStorage.setItem(LANGUAGE_KEY, next);
     setLanguage(next);
   };
-  return <TitleScreen language={language} onLanguage={choose} />;
+  if (playing) return <PracticeScreen language={language} onBack={() => setPlaying(false)} />;
+  return <TitleScreen language={language} onLanguage={choose} onPlay={() => setPlaying(true)} />;
 }
 
 const root = document.getElementById('ui');

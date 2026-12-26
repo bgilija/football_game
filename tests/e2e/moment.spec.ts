@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import { Thumb } from '../support/thumb.ts';
+
+for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
+  test(`${kind}: a goal can be scored by touch alone`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+    await page.goto(`/?seed=11&moment=${kind}`);
+    const thumb = await Thumb.start(page);
+    const outcomes: string[] = [];
+    // Errors of the foot and the keeper are part of the game, so it takes a few tries.
+    for (let attempt = 0; attempt < 14 && !outcomes.includes('goal'); attempt++) {
+      await expect(page.locator('main')).toHaveAttribute('data-index', String(attempt));
+      await thumb.waitFor('live');
+      if (kind === 'oneOnOne') await thumb.run(1100);
+      if ((await thumb.phase()) === 'live') {
+        await thumb.pull(kind === 'freeKick' ? 0.8 : 0.9, attempt % 2 === 0 ? -1 : 1);
+        await thumb.waitFor('contact', 'over');
+        if ((await thumb.phase()) === 'contact') {
+          await thumb.strike(0, kind === 'freeKick' ? -0.36 : 0);
+        }
+      }
+      const result = page.locator('.result');
+      await result.waitFor();
+      outcomes.push((await result.getAttribute('data-outcome')) ?? '');
+      await page.waitForTimeout(650);
+      if (outcomes.at(-1) !== 'goal') await result.tap();
+    }
+    expect(outcomes, outcomes.join(' ')).toContain('goal');
+    await expect(page.locator('.score')).toHaveAttribute('data-goals', '1');
+    expect(problems).toEqual([]);
+  });
+}
+
+test('leaving a moment returns to the title', async ({ page }) => {
+  await page.goto('/?seed=1');
+  await Thumb.start(page);
+  await page.locator('.pitch canvas').waitFor();
+  await page.locator('.hud button').first().tap();
+  await expect(page.locator('[data-screen="title"]')).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+});

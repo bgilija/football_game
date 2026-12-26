@@ -4,7 +4,7 @@
  */
 import { SURFACES, type SurfaceName } from '@pk/core';
 import Phaser from 'phaser';
-import { pixelScale } from '../src/index.ts';
+import { pixelScale } from '../src/pixel-scale.ts';
 import './lab.css';
 import { LabScene } from './LabScene.ts';
 import { scenarios, type Scenario } from './scenarios.ts';

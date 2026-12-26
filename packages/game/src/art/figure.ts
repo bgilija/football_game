@@ -1,0 +1,279 @@
+import type Phaser from 'phaser';
+import { COLOR, css } from './palette.ts';
+
+export interface Kit {
+  readonly shirt: number;
+  readonly shade: number;
+  readonly shorts: number;
+  readonly socks: number;
+  readonly skin: number;
+  readonly hair: number;
+  readonly gloves?: number;
+}
+
+export const KITS = {
+  me: {
+    shirt: COLOR.red,
+    shade: COLOR.redDark,
+    shorts: COLOR.chalk,
+    socks: COLOR.red,
+    skin: 0xe0ac7e,
+    hair: 0x3b2417,
+  },
+  opponent: {
+    shirt: COLOR.blue,
+    shade: COLOR.blueDark,
+    shorts: 0x1d2f63,
+    socks: COLOR.chalk,
+    skin: 0xc68a5c,
+    hair: 0x1c1512,
+  },
+  keeper: {
+    shirt: COLOR.gold,
+    shade: 0xc08a2c,
+    shorts: 0x2b2b33,
+    socks: COLOR.gold,
+    skin: 0xe8bd95,
+    hair: 0x6b3f1d,
+    gloves: COLOR.white,
+  },
+} as const satisfies Record<string, Kit>;
+
+export type KitName = keyof typeof KITS;
+
+/** Every frame is a cell of this size with the feet at the bottom centre. */
+export const CELL_WIDTH = 34;
+export const CELL_HEIGHT = 30;
+const FEET = CELL_HEIGHT - 2;
+const MIDDLE = 17;
+
+const STANDING = ['back', 'front', 'side'] as const;
+export const POSES = [
+  ...STANDING.flatMap((view) => [
+    `${view}0`,
+    `${view}1`,
+    `${view}2`,
+    `${view}3`,
+    `${view}4`,
+    `${view}5`,
+    `${view}-stand`,
+  ]),
+  'kick',
+  'cheer0',
+  'cheer1',
+  'fall',
+  'ready',
+  'dive',
+  'dive-low',
+  'hold',
+] as const;
+
+type Paint = (color: number, x: number, y: number, w: number, h: number) => void;
+
+function head(paint: Paint, kit: Kit, x: number, y: number, view: string): void {
+  paint(kit.skin, x - 3, y, 6, 6);
+  if (view === 'back') {
+    paint(kit.hair, x - 3, y - 1, 6, 6);
+  } else if (view === 'front') {
+    paint(kit.hair, x - 3, y - 1, 6, 2);
+    paint(kit.hair, x - 3, y + 1, 1, 2);
+    paint(kit.hair, x + 2, y + 1, 1, 2);
+    paint(COLOR.night, x - 2, y + 3, 1, 1);
+    paint(COLOR.night, x + 1, y + 3, 1, 1);
+  } else {
+    paint(kit.hair, x - 3, y - 1, 6, 2);
+    paint(kit.hair, x - 3, y + 1, 3, 3);
+    paint(COLOR.night, x + 1, y + 2, 1, 1);
+  }
+}
+
+/** Leg lengths and offsets of the six running frames, seen from the front or back. */
+const LIFT = [0, 2, 4, 3, 1, 0] as const;
+const STRIDE = [4, 3, 0, -3, -4, 0] as const;
+
+function upright(paint: Paint, kit: Kit, view: string, frame: number | null): void {
+  const bob = frame !== null && frame % 3 === 1 ? 1 : 0;
+  const top = FEET - 24 - bob;
+  const x = MIDDLE;
+  if (view === 'side') {
+    const swing = frame === null ? 0 : (STRIDE[frame] ?? 0);
+    for (const [way, dark] of [
+      [-swing, true],
+      [swing, false],
+    ] as const) {
+      const lifted = way < 0 ? Math.min(3, -way) : 0;
+      paint(dark ? kit.shade : kit.shorts, x - 2 + Math.round(way / 3), top + 14, 4, 3);
+      paint(kit.skin, x - 1 + Math.round(way / 2), top + 17, 3, 2);
+      paint(kit.socks, x - 1 + way, top + 19 - lifted, 3, 3);
+      paint(COLOR.night, x - 1 + way, top + 22 - lifted + bob, 4, 2);
+    }
+    paint(kit.shorts, x - 3, top + 13, 6, 3);
+    paint(kit.shirt, x - 3, top + 6, 6, 8);
+    paint(kit.shade, x - 3, top + 6, 1, 8);
+    const arm = frame === null ? 0 : -Math.round(swing / 2);
+    paint(kit.shade, x - 1 + arm, top + 7, 2, 3);
+    paint(kit.skin, x - 1 + arm * 2, top + 10, 2, 3);
+    head(paint, kit, x + 1, top, 'side');
+    return;
+  }
+  const left = frame === null ? 0 : (LIFT[frame] ?? 0);
+  const right = frame === null ? 0 : (LIFT[(frame + 3) % 6] ?? 0);
+  for (const [side, lift] of [
+    [-3, left],
+    [1, right],
+  ] as const) {
+    paint(kit.skin, x + side, top + 16, 2, 3);
+    paint(kit.socks, x + side, top + 18 - Math.min(lift, 2), 2, 4);
+    paint(COLOR.night, x + side, top + 22 - lift + bob, 2, 2);
+  }
+  paint(kit.shorts, x - 4, top + 13, 8, 4);
+  paint(kit.shirt, x - 4, top + 6, 8, 8);
+  paint(kit.shade, x + 3, top + 6, 1, 8);
+  // The number, or a stripe on the chest.
+  if (view === 'back') paint(COLOR.white, x - 1, top + 8, 2, 4);
+  else paint(kit.shade, x - 4, top + 9, 8, 1);
+  for (const [side, lift] of [
+    [-6, right],
+    [4, left],
+  ] as const) {
+    const up = frame === null ? 0 : Math.round(lift / 2);
+    paint(kit.shade, x + side, top + 7 - up, 2, 3);
+    paint(kit.gloves ?? kit.skin, x + side, top + 10 - up, 2, 3);
+  }
+  head(paint, kit, x, top, view);
+}
+
+function draw(paint: Paint, kit: Kit, pose: string): void {
+  const x = MIDDLE;
+  const top = FEET - 24;
+  const standing = /^(back|front|side)(\d|-stand)$/.exec(pose);
+  if (standing) {
+    const [, view = 'back', frame = ''] = standing;
+    upright(paint, kit, view, frame === '-stand' ? null : Number(frame));
+    return;
+  }
+  switch (pose) {
+    case 'kick':
+      paint(kit.skin, x - 3, top + 16, 2, 3);
+      paint(kit.socks, x - 3, top + 18, 2, 4);
+      paint(COLOR.night, x - 3, top + 22, 2, 2);
+      paint(kit.skin, x + 2, top + 14, 3, 2);
+      paint(kit.socks, x + 4, top + 11, 3, 4);
+      paint(COLOR.night, x + 5, top + 9, 3, 3);
+      paint(kit.shorts, x - 4, top + 13, 8, 4);
+      paint(kit.shirt, x - 5, top + 6, 8, 8);
+      paint(COLOR.white, x - 2, top + 8, 2, 4);
+      paint(kit.shade, x - 8, top + 7, 3, 2);
+      paint(kit.skin, x - 10, top + 6, 2, 2);
+      paint(kit.skin, x + 3, top + 9, 2, 3);
+      head(paint, kit, x - 1, top, 'back');
+      return;
+    case 'cheer0':
+    case 'cheer1': {
+      const up = pose === 'cheer1' ? 3 : 0;
+      paint(kit.skin, x - 3, top + 16 - up, 2, 3);
+      paint(kit.skin, x + 1, top + 16 - up, 2, 3);
+      paint(kit.socks, x - 4, top + 18 - up, 2, 4);
+      paint(kit.socks, x + 2, top + 18 - up, 2, 4);
+      paint(COLOR.night, x - 4, top + 22 - up, 2, 2);
+      paint(COLOR.night, x + 2, top + 22 - up, 2, 2);
+      paint(kit.shorts, x - 4, top + 13 - up, 8, 4);
+      paint(kit.shirt, x - 4, top + 6 - up, 8, 8);
+      paint(kit.shade, x - 4, top + 9 - up, 8, 1);
+      paint(kit.shirt, x - 6, top + 3 - up, 2, 5);
+      paint(kit.shirt, x + 4, top + 3 - up, 2, 5);
+      paint(kit.skin, x - 7, top - up, 2, 4);
+      paint(kit.skin, x + 5, top - up, 2, 4);
+      head(paint, kit, x, top - up, 'front');
+      return;
+    }
+    case 'fall':
+      paint(kit.socks, x + 6, FEET - 4, 5, 2);
+      paint(COLOR.night, x + 10, FEET - 5, 2, 3);
+      paint(kit.skin, x + 4, FEET - 5, 3, 3);
+      paint(kit.shorts, x, FEET - 7, 5, 5);
+      paint(kit.shirt, x - 7, FEET - 8, 8, 6);
+      paint(kit.skin, x - 6, FEET - 3, 5, 2);
+      paint(kit.skin, x - 12, FEET - 8, 5, 5);
+      paint(kit.hair, x - 13, FEET - 9, 4, 4);
+      return;
+    case 'ready':
+      paint(kit.socks, x - 6, top + 18, 2, 4);
+      paint(kit.socks, x + 4, top + 18, 2, 4);
+      paint(kit.skin, x - 5, top + 16, 2, 3);
+      paint(kit.skin, x + 3, top + 16, 2, 3);
+      paint(COLOR.night, x - 7, top + 22, 3, 2);
+      paint(COLOR.night, x + 4, top + 22, 3, 2);
+      paint(kit.shorts, x - 4, top + 13, 8, 4);
+      paint(kit.shirt, x - 4, top + 7, 8, 7);
+      paint(kit.shade, x - 4, top + 10, 8, 1);
+      paint(kit.shirt, x - 7, top + 8, 3, 3);
+      paint(kit.shirt, x + 4, top + 8, 3, 3);
+      paint(kit.gloves ?? kit.skin, x - 9, top + 10, 3, 3);
+      paint(kit.gloves ?? kit.skin, x + 6, top + 10, 3, 3);
+      head(paint, kit, x, top + 1, 'front');
+      return;
+    case 'dive':
+    case 'dive-low': {
+      const y = pose === 'dive' ? FEET - 17 : FEET - 8;
+      paint(COLOR.night, x - 16, y + 5, 3, 3);
+      paint(kit.socks, x - 14, y + 3, 5, 2);
+      paint(kit.socks, x - 14, y + 6, 5, 2);
+      paint(kit.skin, x - 10, y + 2, 3, 5);
+      paint(kit.shorts, x - 8, y + 1, 5, 6);
+      paint(kit.shirt, x - 4, y, 9, 6);
+      paint(kit.shade, x - 1, y, 1, 6);
+      paint(kit.shirt, x + 4, y - 1, 6, 2);
+      paint(kit.shirt, x + 4, y + 4, 6, 2);
+      paint(kit.gloves ?? kit.skin, x + 10, y - 2, 4, 4);
+      paint(kit.gloves ?? kit.skin, x + 10, y + 3, 4, 4);
+      paint(kit.skin, x + 5, y, 4, 5);
+      paint(kit.hair, x + 5, y - 1, 5, 2);
+      return;
+    }
+    case 'hold':
+      upright(paint, kit, 'front', null);
+      paint(kit.shirt, x - 6, top + 8, 12, 3);
+      paint(kit.gloves ?? kit.skin, x - 4, top + 10, 8, 3);
+      paint(COLOR.white, x - 2, top + 8, 4, 4);
+      return;
+  }
+}
+
+/** Draws every pose once, with a one-pixel outline, and registers it as a sprite sheet. */
+export function createFigureTexture(scene: Phaser.Scene, name: KitName): string {
+  const key = `figure-${name}`;
+  if (scene.textures.exists(key)) return key;
+  const sheet = scene.textures.createCanvas(key, CELL_WIDTH * POSES.length, CELL_HEIGHT);
+  if (!sheet) throw new Error(`cannot create ${key}`);
+  const context = sheet.getContext();
+  POSES.forEach((pose, index) => {
+    const left = index * CELL_WIDTH;
+    const cells = new Map<number, string>();
+    const paint: Paint = (color, x, y, w, h) => {
+      for (let row = y; row < y + h; row++) {
+        for (let column = x; column < x + w; column++) {
+          cells.set(row * CELL_WIDTH + column, css(color));
+        }
+      }
+    };
+    draw(paint, KITS[name], pose);
+    context.fillStyle = css(COLOR.night);
+    for (const cell of cells.keys()) {
+      const x = left + (cell % CELL_WIDTH);
+      const y = Math.floor(cell / CELL_WIDTH);
+      context.fillRect(x - 1, y, 3, 1);
+      context.fillRect(x, y - 1, 1, 3);
+    }
+    for (const [cell, color] of cells) {
+      context.fillStyle = color;
+      context.fillRect(left + (cell % CELL_WIDTH), Math.floor(cell / CELL_WIDTH), 1, 1);
+    }
+    sheet.add(pose, 0, left, 0, CELL_WIDTH, CELL_HEIGHT);
+  });
+  sheet.refresh();
+  return key;
+}
+
+/** Vertical origin that puts the feet of a figure on its position. */
+export const FEET_ORIGIN = FEET / CELL_HEIGHT;

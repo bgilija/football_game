@@ -143,9 +143,11 @@ export const CONTACT_SECONDS = 1.5;
 const FEINT_PAUSE = 0.8 * STEPS_PER_SECOND;
 const MAX_FLIGHT_STEPS = 4 * STEPS_PER_SECOND;
 const SPRINT_FROM = 0.8;
+/** Turning has to answer the thumb at once, more than a real runner could. */
+const TURN_GRIP = 2.6;
 export const WALL_DISTANCE = 9.15;
 /** Seconds before a keeper sees a ball that comes from behind the wall. */
-const WALL_BLINDS = 0.2;
+const WALL_BLINDS = 0.3;
 
 export class Moment {
   readonly setup: MomentSetup;
@@ -178,11 +180,14 @@ export class Moment {
 
   /** Speed of the world compared with real time. */
   get timeScale(): number {
-    const { phase } = this.state;
+    const { phase, phaseSteps } = this.state;
     if (phase === 'intro') return 0;
     if (this.setPiece) return 1;
-    if (phase === 'aim') return aimTimeScale(this.setup.attributes.composure);
-    if (phase === 'contact') return aimTimeScale(this.setup.attributes.composure) * 0.3;
+    const slow = aimTimeScale(this.setup.attributes.composure);
+    // Time bends over a tenth of a second instead of snapping.
+    const settled = Math.min(1, phaseSteps / 12);
+    if (phase === 'aim') return 1 + (slow - 1) * settled;
+    if (phase === 'contact') return slow * (1 - 0.7 * settled);
     return 1;
   }
 
@@ -407,7 +412,7 @@ export class Moment {
     const speed = push < 0.1 ? 0 : push >= SPRINT_FROM ? best : best * (0.35 + 0.45 * push);
     let wantX = push > 0 ? (moveX / push) * speed : 0;
     let wantY = push > 0 ? (moveY / push) * speed : 0;
-    let limit = acceleration(attributes.pace) * 1.5;
+    let limit = acceleration(attributes.pace) * TURN_GRIP;
     if (me.burst > 0) {
       me.burst--;
       wantX += -sin(me.facing) * me.burstSide * 7;
@@ -423,8 +428,10 @@ export class Moment {
     const stride = 0.5 + 0.5 * sin(this.state.liveSteps * STEP_SECONDS * 13);
     const loose = (0.1 + 0.035 * moving) * (1.35 - attributes.dribbling / 130);
     const ahead = 0.45 + loose * stride * 1.6;
-    const targetX = me.x + cos(me.facing) * ahead;
-    const targetY = me.y + sin(me.facing) * ahead;
+    // On the side of the good foot, where it can also be seen from behind.
+    const beside = this.setup.foot === 'right' ? -0.22 : 0.22;
+    const targetX = me.x + cos(me.facing) * ahead - sin(me.facing) * beside;
+    const targetY = me.y + sin(me.facing) * ahead + cos(me.facing) * beside;
     const beforeX = ball.x;
     const beforeY = ball.y;
     ball.x += (targetX - ball.x) * 0.25;
@@ -443,6 +450,7 @@ export class Moment {
       if (defender.inWall) jump(defender);
       else if (carrying) chase(defender, me);
       else steer(defender, defender.vx * 0.9, defender.vy * 0.9, 8);
+      if (!defender.inWall) shoulder(me, defender);
     }
     if (this.setup.kind === 'penalty' && phase !== 'flight' && phase !== 'over') return;
     if (carrying || this.state.strikes === 0) {
@@ -456,7 +464,7 @@ export class Moment {
     const { attributes } = this.setup;
     for (const defender of s.defenders) {
       const away = length(defender.x - s.ball.x, defender.y - s.ball.y);
-      if (away > 0.95 || defender.offBalance > 0 || defender.tackleIn > 0) continue;
+      if (away > 1.05 || defender.offBalance > 0 || defender.tackleIn > 0) continue;
       const luck = this.#random(`tackle ${s.tackles++}`);
       const chance = 0.5 + (defender.skill - attributes.dribbling) * 0.006;
       const won = luck.chance(clamp(chance, 0.12, 0.88));
@@ -588,6 +596,19 @@ export class Moment {
   }
 }
 
+/** Two players cannot stand in the same place. The one behind gives way more. */
+function shoulder(me: Me, defender: Defender): void {
+  const dx = defender.x - me.x;
+  const dy = defender.y - me.y;
+  const away = length(dx, dy);
+  const overlap = 0.95 - away;
+  if (overlap <= 0 || away === 0) return;
+  defender.x += (dx / away) * overlap * 0.8;
+  defender.y += (dy / away) * overlap * 0.8;
+  me.x -= (dx / away) * overlap * 0.2;
+  me.y -= (dy / away) * overlap * 0.2;
+}
+
 function turnTowards(from: number, to: number, most: number): number {
   let difference = to - from;
   if (difference > PI) difference -= 2 * PI;
@@ -675,8 +696,8 @@ function createState(setup: MomentSetup): MomentState {
 
 function randomSpot(kind: MomentKind, rng: Rng): { distance: number; side: number } {
   if (kind === 'penalty') return { distance: 11, side: 0 };
-  if (kind === 'freeKick') return { distance: rng.range(18, 27), side: rng.range(-11, 11) };
-  return { distance: rng.range(26, 32), side: rng.range(-9, 9) };
+  if (kind === 'freeKick') return { distance: rng.range(18, 23.5), side: rng.range(-9, 9) };
+  return { distance: rng.range(23, 29), side: rng.range(-8, 8) };
 }
 
 /** Covers the near post side, 9.15 m from the ball, shoulder to shoulder. */

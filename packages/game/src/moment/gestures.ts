@@ -1,0 +1,156 @@
+import type { Command, Phase } from '@pk/core';
+
+/** What a touch can mean right now. All positions are CSS pixels inside the canvas. */
+export interface TouchContext {
+  readonly phase: Phase;
+  readonly setPiece: boolean;
+  readonly player: { readonly x: number; readonly y: number };
+  /** Direction the player faces, radians in the pitch frame. */
+  readonly facing: number;
+  readonly pad: { readonly x: number; readonly y: number; readonly radius: number };
+}
+
+const PLAYER_RADIUS = 46;
+const STICK_RADIUS = 46;
+const STICK_DEAD_ZONE = 6;
+const PULL_START = 14;
+export const PULL_FULL = 120;
+/** Movement in the last moments before the finger leaves the glass is not intended. */
+const LIFT_MS = 45;
+const LIFT_DISTANCE = 12;
+const FLICK_MS = 100;
+const FLICK_DISTANCE = 38;
+const FLICK_PAUSE_MS = 450;
+
+interface Sample {
+  readonly x: number;
+  readonly y: number;
+  readonly time: number;
+}
+
+/** Turns one finger into commands. It knows nothing about the DOM, so it is unit tested. */
+export class GestureReader {
+  #finger: number | null = null;
+  #mode: 'stick' | 'pull' | null = null;
+  #origin = { x: 0, y: 0 };
+  #now = { x: 0, y: 0 };
+  #samples: Sample[] = [];
+  #lastFlick = -Infinity;
+  /** 0-1 */
+  pull = 0;
+
+  get stick(): { originX: number; originY: number; x: number; y: number } | null {
+    if (this.#mode !== 'stick') return null;
+    return { originX: this.#origin.x, originY: this.#origin.y, x: this.#now.x, y: this.#now.y };
+  }
+
+  get finger(): { x: number; y: number } | null {
+    return this.#mode === 'pull' ? this.#now : null;
+  }
+
+  down(id: number, x: number, y: number, time: number, context: TouchContext): Command[] {
+    if (context.phase === 'contact') {
+      const { pad } = context;
+      const cx = (x - pad.x) / pad.radius;
+      const cy = -(y - pad.y) / pad.radius;
+      const away = Math.hypot(cx, cy);
+      if (away > 1.35) return [];
+      const inside = Math.max(1, away);
+      return [{ type: 'contact', cx: cx / inside, cy: cy / inside }];
+    }
+    if (this.#finger !== null) return [];
+    const onPlayer = Math.hypot(x - context.player.x, y - context.player.y) < PLAYER_RADIUS;
+    this.#finger = id;
+    this.#origin = { x, y };
+    this.#now = { x, y };
+    this.#samples = [{ x, y, time }];
+    if (context.phase === 'live' && (onPlayer || context.setPiece)) {
+      this.#mode = 'pull';
+      this.pull = 0;
+      // Time slows the moment the player is touched, before any pull.
+      return [{ type: 'aim', heading: context.facing, power: 0 }];
+    }
+    if (context.setPiece) {
+      this.#finger = null;
+      return [];
+    }
+    this.#mode = 'stick';
+    return [];
+  }
+
+  move(id: number, x: number, y: number, time: number): Command[] {
+    if (id !== this.#finger) return [];
+    this.#now = { x, y };
+    const dx = x - this.#origin.x;
+    const dy = y - this.#origin.y;
+    const distance = Math.hypot(dx, dy);
+    if (this.#mode === 'pull') {
+      this.#samples.push({ x, y, time });
+      if (this.#samples.length > 60) this.#samples.shift();
+      this.pull = Math.min(1, Math.max(0, (distance - PULL_START) / (PULL_FULL - PULL_START)));
+      if (distance < PULL_START) return [];
+      // The shot goes the opposite way: down on the screen is up the pitch.
+      return [{ type: 'aim', heading: Math.atan2(dx, dy), power: this.pull }];
+    }
+    const commands: Command[] = [];
+    const flick = this.#flick(x, y, time);
+    if (flick !== 0) commands.push({ type: 'feint', side: flick });
+    if (distance > STICK_RADIUS) {
+      // The stick follows a finger that wanders off, so turning back is always quick.
+      const extra = 1 - STICK_RADIUS / distance;
+      this.#origin = { x: this.#origin.x + dx * extra, y: this.#origin.y + dy * extra };
+    }
+    const push = distance < STICK_DEAD_ZONE ? 0 : Math.min(1, distance / STICK_RADIUS);
+    if (push > 0) {
+      commands.push({ type: 'move', x: (-dy / distance) * push, y: (-dx / distance) * push });
+    }
+    return commands;
+  }
+
+  up(id: number, time: number): Command[] {
+    if (id !== this.#finger) return [];
+    const mode = this.#mode;
+    const steady = this.#steadyAim(time);
+    this.#finger = null;
+    this.#mode = null;
+    // Lifting the thumb from the stick keeps the run going, so that it can reach the player.
+    if (mode !== 'pull') return [];
+    if (this.pull <= 0) return [{ type: 'cancel' }];
+    return steady ? [steady, { type: 'release' }] : [{ type: 'release' }];
+  }
+
+  /** A lifting finger rolls a few pixels. The shot uses the aim from just before that. */
+  #steadyAim(time: number): Command | null {
+    const before = this.#samples.findLast((sample) => sample.time <= time - LIFT_MS);
+    if (this.#mode !== 'pull' || !before) return null;
+    const rolled = Math.hypot(before.x - this.#now.x, before.y - this.#now.y);
+    const dx = before.x - this.#origin.x;
+    const dy = before.y - this.#origin.y;
+    const distance = Math.hypot(dx, dy);
+    if (rolled === 0 || rolled > LIFT_DISTANCE || distance < PULL_START) return null;
+    return {
+      type: 'aim',
+      heading: Math.atan2(dx, dy),
+      power: Math.min(1, (distance - PULL_START) / (PULL_FULL - PULL_START)),
+    };
+  }
+
+  reset(): void {
+    this.#finger = null;
+    this.#mode = null;
+    this.pull = 0;
+  }
+
+  /** -1 for a quick jerk to the right of the screen, 1 to the left, 0 for none. */
+  #flick(x: number, y: number, time: number): -1 | 0 | 1 {
+    this.#samples.push({ x, y, time });
+    while ((this.#samples[0]?.time ?? time) < time - FLICK_MS) this.#samples.shift();
+    const first = this.#samples[0];
+    if (!first || time - this.#lastFlick < FLICK_PAUSE_MS) return 0;
+    const dx = x - first.x;
+    const dy = y - first.y;
+    if (Math.abs(dx) < FLICK_DISTANCE || Math.abs(dx) < 1.8 * Math.abs(dy)) return 0;
+    this.#lastFlick = time;
+    return dx > 0 ? -1 : 1;
+  }
+}

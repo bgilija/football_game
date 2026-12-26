@@ -98,6 +98,8 @@ describe('moment', () => {
       const moment = new Moment({ ...open, attributes: { ...open.attributes, composure } });
       until(moment, 'live');
       moment.step([{ type: 'aim', heading: 0, power: 0.5 }]);
+      expect(moment.timeScale).toBeGreaterThan(0.9); // bends gently
+      for (let i = 0; i < 12; i++) moment.step();
       return moment.timeScale;
     };
     expect(scale(0)).toBeCloseTo(0.3, 6);
