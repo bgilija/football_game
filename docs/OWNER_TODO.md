@@ -2,6 +2,8 @@
 
 Nothing here blocks development.
 
+0. **Try the first chances on your phone (now, 5 minutes).** Run `npm run dev -- --host` and open the
+   printed address on a phone in the same Wi-Fi. Does aiming answer your thumb? Is time slow enough?
 1. **License (any time).** The repository is public without a license, so others may read the code but
    not use it. If you want something else, choose a license and add a `LICENSE` file.
 2. **Name and bundle ID (before M13).** Confirm `Pixel Karijera` and `com.pixelkarijera.game` in

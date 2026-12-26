@@ -67,8 +67,8 @@ export function chase(defender: Defender, attacker: Runner): void {
     defender.targetY = attacker.y + attacker.vy * lead - (attacker.y / toGoal) * goalSide;
     // He runs shoulder to shoulder, not through the attacker's back.
     const beside = defender.y >= attacker.y ? 1 : -1;
-    defender.targetX += (attacker.y / toGoal) * beside * 0.95;
-    defender.targetY += (gx / toGoal) * beside * 0.95;
+    defender.targetX += (attacker.y / toGoal) * beside * 1.4;
+    defender.targetY += (gx / toGoal) * beside * 1.4;
   }
   const dx = defender.targetX - defender.x;
   const dy = defender.targetY - defender.y;

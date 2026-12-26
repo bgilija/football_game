@@ -82,17 +82,22 @@ describe('aiming', () => {
 describe('contact', () => {
   const contact = { ...live, phase: 'contact' as const };
 
-  it('reads the place on the ball, with up positive', () => {
+  it('previews while the finger rests on the ball and strikes when it lifts', () => {
     const reader = new GestureReader();
-    expect(reader.down(1, 195 + 35, 600 + 35, 0, contact)).toEqual([
-      { type: 'contact', cx: 0.5, cy: -0.5 },
-    ]);
+    expect(reader.down(1, 195, 600, 0, contact)).toEqual([]);
+    expect(reader.contact).toEqual({ cx: 0, cy: -0 });
+    reader.move(1, 195 + 35, 600 + 35, 50);
+    expect(reader.contact).toEqual({ cx: 0.5, cy: -0.5 }); // up is positive
+    expect(reader.up(1, 80)).toEqual([{ type: 'contact', cx: 0.5, cy: -0.5 }]);
+    expect(reader.contact).toBeNull();
   });
 
   it('forgives a near miss and ignores a far one', () => {
     const reader = new GestureReader();
-    expect(reader.down(1, 195 + 84, 600, 0, contact)).toEqual([{ type: 'contact', cx: 1, cy: -0 }]);
     expect(reader.down(1, 20, 100, 0, contact)).toEqual([]);
+    expect(reader.contact).toBeNull();
+    reader.down(1, 195 + 84, 600, 10, contact);
+    expect(reader.up(1, 20)).toEqual([{ type: 'contact', cx: 1, cy: -0 }]);
   });
 
   it('follows only the first finger', () => {

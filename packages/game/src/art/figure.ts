@@ -9,7 +9,16 @@ export interface Kit {
   readonly skin: number;
   readonly hair: number;
   readonly gloves?: number;
+  /** Back number, one digit. */
+  readonly number: number;
 }
+
+const OPPONENT = {
+  shirt: COLOR.blue,
+  shade: COLOR.blueDark,
+  shorts: 0x1d2f63,
+  socks: COLOR.chalk,
+} as const;
 
 export const KITS = {
   me: {
@@ -19,15 +28,12 @@ export const KITS = {
     socks: COLOR.red,
     skin: 0xe0ac7e,
     hair: 0x3b2417,
+    number: 9,
   },
-  opponent: {
-    shirt: COLOR.blue,
-    shade: COLOR.blueDark,
-    shorts: 0x1d2f63,
-    socks: COLOR.chalk,
-    skin: 0xc68a5c,
-    hair: 0x1c1512,
-  },
+  opponent0: { ...OPPONENT, skin: 0xc68a5c, hair: 0x1c1512, number: 4 },
+  opponent1: { ...OPPONENT, skin: 0xe8bd95, hair: 0xb5803a, number: 5 },
+  opponent2: { ...OPPONENT, skin: 0x8a5a3a, hair: 0x120d0b, number: 2 },
+  opponent3: { ...OPPONENT, skin: 0xe0ac7e, hair: 0x5a2d18, number: 6 },
   keeper: {
     shirt: COLOR.gold,
     shade: 0xc08a2c,
@@ -36,6 +42,7 @@ export const KITS = {
     skin: 0xe8bd95,
     hair: 0x6b3f1d,
     gloves: COLOR.white,
+    number: 1,
   },
 } as const satisfies Record<string, Kit>;
 
@@ -61,6 +68,7 @@ export const POSES = [
   'kick',
   'cheer0',
   'cheer1',
+  'sad',
   'fall',
   'ready',
   'dive',
@@ -85,6 +93,24 @@ function head(paint: Paint, kit: Kit, x: number, y: number, view: string): void 
     paint(kit.hair, x - 3, y + 1, 3, 3);
     paint(COLOR.night, x + 1, y + 2, 1, 1);
   }
+}
+
+const DIGITS: Readonly<Record<number, readonly string[]>> = {
+  1: ['.#.', '##.', '.#.', '.#.', '###'],
+  2: ['##.', '..#', '.#.', '#..', '###'],
+  3: ['##.', '..#', '.#.', '..#', '##.'],
+  4: ['#.#', '#.#', '###', '..#', '..#'],
+  5: ['###', '#..', '##.', '..#', '##.'],
+  6: ['.##', '#..', '###', '#.#', '###'],
+  9: ['###', '#.#', '###', '..#', '##.'],
+};
+
+function digit(paint: Paint, value: number, x: number, y: number): void {
+  DIGITS[value]?.forEach((row, dy) => {
+    [...row].forEach((cell, dx) => {
+      if (cell === '#') paint(COLOR.white, x + dx, y + dy, 1, 1);
+    });
+  });
 }
 
 /** Leg lengths and offsets of the six running frames, seen from the front or back. */
@@ -130,7 +156,7 @@ function upright(paint: Paint, kit: Kit, view: string, frame: number | null): vo
   paint(kit.shirt, x - 4, top + 6, 8, 8);
   paint(kit.shade, x + 3, top + 6, 1, 8);
   // The number, or a stripe on the chest.
-  if (view === 'back') paint(COLOR.white, x - 1, top + 8, 2, 4);
+  if (view === 'back') digit(paint, kit.number, x - 2, top + 7);
   else paint(kit.shade, x - 4, top + 9, 8, 1);
   for (const [side, lift] of [
     [-6, right],
@@ -162,7 +188,7 @@ function draw(paint: Paint, kit: Kit, pose: string): void {
       paint(COLOR.night, x + 5, top + 9, 3, 3);
       paint(kit.shorts, x - 4, top + 13, 8, 4);
       paint(kit.shirt, x - 5, top + 6, 8, 8);
-      paint(COLOR.white, x - 2, top + 8, 2, 4);
+      digit(paint, kit.number, x - 3, top + 7);
       paint(kit.shade, x - 8, top + 7, 3, 2);
       paint(kit.skin, x - 10, top + 6, 2, 2);
       paint(kit.skin, x + 3, top + 9, 2, 3);
@@ -187,6 +213,18 @@ function draw(paint: Paint, kit: Kit, pose: string): void {
       head(paint, kit, x, top - up, 'front');
       return;
     }
+    case 'sad':
+      upright(paint, kit, 'front', null);
+      // Hands on the head.
+      paint(kit.shirt, x - 6, top + 3, 2, 6);
+      paint(kit.shirt, x + 4, top + 3, 2, 6);
+      paint(kit.skin, x - 6, top + 9, 2, 5);
+      paint(kit.skin, x + 4, top + 9, 2, 5);
+      paint(kit.shirt, x - 6, top + 8, 2, 6);
+      paint(kit.shirt, x + 4, top + 8, 2, 6);
+      paint(kit.skin, x - 5, top, 2, 4);
+      paint(kit.skin, x + 3, top, 2, 4);
+      return;
     case 'fall':
       paint(kit.socks, x + 6, FEET - 4, 5, 2);
       paint(COLOR.night, x + 10, FEET - 5, 2, 3);
@@ -240,36 +278,45 @@ function draw(paint: Paint, kit: Kit, pose: string): void {
   }
 }
 
-/** Draws every pose once, with a one-pixel outline, and registers it as a sprite sheet. */
+/** One pose with a one-pixel outline, in a cell whose top left corner is (left, 0). */
+export function drawFigure(
+  context: CanvasRenderingContext2D,
+  name: KitName,
+  pose: string,
+  left = 0,
+  top = 0,
+): void {
+  const cells = new Map<number, string>();
+  const paint: Paint = (color, x, y, w, h) => {
+    for (let row = y; row < y + h; row++) {
+      for (let column = x; column < x + w; column++) {
+        cells.set(row * CELL_WIDTH + column, css(color));
+      }
+    }
+  };
+  draw(paint, KITS[name], pose);
+  context.fillStyle = css(COLOR.night);
+  for (const cell of cells.keys()) {
+    const x = left + (cell % CELL_WIDTH);
+    const y = top + Math.floor(cell / CELL_WIDTH);
+    context.fillRect(x - 1, y, 3, 1);
+    context.fillRect(x, y - 1, 1, 3);
+  }
+  for (const [cell, color] of cells) {
+    context.fillStyle = color;
+    context.fillRect(left + (cell % CELL_WIDTH), top + Math.floor(cell / CELL_WIDTH), 1, 1);
+  }
+}
+
+/** Draws every pose once and registers them as a sprite sheet. */
 export function createFigureTexture(scene: Phaser.Scene, name: KitName): string {
   const key = `figure-${name}`;
   if (scene.textures.exists(key)) return key;
   const sheet = scene.textures.createCanvas(key, CELL_WIDTH * POSES.length, CELL_HEIGHT);
   if (!sheet) throw new Error(`cannot create ${key}`);
-  const context = sheet.getContext();
   POSES.forEach((pose, index) => {
-    const left = index * CELL_WIDTH;
-    const cells = new Map<number, string>();
-    const paint: Paint = (color, x, y, w, h) => {
-      for (let row = y; row < y + h; row++) {
-        for (let column = x; column < x + w; column++) {
-          cells.set(row * CELL_WIDTH + column, css(color));
-        }
-      }
-    };
-    draw(paint, KITS[name], pose);
-    context.fillStyle = css(COLOR.night);
-    for (const cell of cells.keys()) {
-      const x = left + (cell % CELL_WIDTH);
-      const y = Math.floor(cell / CELL_WIDTH);
-      context.fillRect(x - 1, y, 3, 1);
-      context.fillRect(x, y - 1, 1, 3);
-    }
-    for (const [cell, color] of cells) {
-      context.fillStyle = color;
-      context.fillRect(left + (cell % CELL_WIDTH), Math.floor(cell / CELL_WIDTH), 1, 1);
-    }
-    sheet.add(pose, 0, left, 0, CELL_WIDTH, CELL_HEIGHT);
+    drawFigure(sheet.getContext(), name, pose, index * CELL_WIDTH);
+    sheet.add(pose, 0, index * CELL_WIDTH, 0, CELL_WIDTH, CELL_HEIGHT);
   });
   sheet.refresh();
   return key;

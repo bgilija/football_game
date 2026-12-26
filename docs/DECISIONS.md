@@ -36,3 +36,17 @@ Newest last. Each entry: what, why, alternative.
     net at 8.5 m/s pushing the ball. Players cannot do that in the game, so the scenario was corrected
     and the check kept. 100,000 further shots passed.
 18. **The drawn net wave is three times the real one**, which would be only 2-3 pixels.
+19. **The pitch is shown at double size** (one art pixel is two logical pixels) unless the start and the
+    goal do not fit together, as on short phones. At single size, figures and ball were too small.
+20. **Height is drawn at 11.5 pixels per metre**, more than the 8 of the ground. It matches the
+    24-pixel figures, so the bar is above the keeper's head and the height of the ball can be read.
+21. **Holding the big ball shows the path, lifting the finger strikes.** The plan describes a single
+    touch. The preview answers whether the ball will clear the wall. The 1.5 s limit stays.
+22. **The run continues when the thumb lifts from the stick**, so that the thumb can reach the player.
+23. **Bots meet goalkeepers of their own level** when conversion is measured. With one keeper for all,
+    the targets for weak and top players could not hold together.
+24. **Vertical error is 0.3 of the sideways error.** The plan gives only the error of direction.
+25. **A keeper is unsighted for 0.3 s by a wall** and stands towards the side that it leaves open.
+26. **Large boxes over the canvas are 95-97% opaque.** Chromium drops the part of a WebGL canvas under a
+    fully opaque box, but mirrored, which leaves holes. `npm run shots` fails if it finds one.
+27. **Practice instead of a career for now.** The Play button starts an endless series of chances.

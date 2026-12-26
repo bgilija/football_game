@@ -172,14 +172,17 @@ export function faceShot(keeper: Keeper, guess: Keeper['guess'] = null, blindFor
   keeper.blindFor = blindFor;
 }
 
-/** Follows the ball to the keeper's plane. Null when it will miss or never arrive. */
-function readShot(
-  keeper: Keeper,
-  ball: Ball,
-  world: BallWorld,
-): { y: number; z: number; seconds: number } | null {
+interface Sighting {
+  readonly y: number;
+  readonly z: number;
+  readonly seconds: number;
+  readonly onTarget: boolean;
+}
+
+/** Follows the ball to the keeper's plane. Null when it never arrives or is far off. */
+function readShot(keeper: Keeper, ball: Ball, world: BallWorld): Sighting | null {
   const ghost = copyBall(ball);
-  let met: { y: number; z: number; seconds: number } | null = null;
+  let met: Omit<Sighting, 'onTarget'> | null = null;
   for (let step = 1; step <= 360; step++) {
     const from = ghost.x;
     stepBall(ghost, world);
@@ -187,8 +190,10 @@ function readShot(
       met = { y: ghost.y, z: ghost.z, seconds: step * STEP_SECONDS };
     }
     if (ghost.x >= GOAL_LINE) {
-      const near = Math.abs(ghost.y) < POST_Y + 0.3 && ghost.z < BAR_Z + 0.3;
-      return near ? met : null;
+      if (!met) return null;
+      const onTarget = Math.abs(ghost.y) < POST_Y + 0.3 && ghost.z < BAR_Z + 0.3;
+      const close = Math.abs(ghost.y) < POST_Y + 2.5 && ghost.z < BAR_Z + 1.5;
+      return onTarget || close ? { ...met, onTarget } : null;
     }
     if (ghost.vx <= 0.2) return null;
   }
@@ -212,7 +217,10 @@ export function defendShot(keeper: Keeper, ball: Ball, world: BallWorld, rng: Rn
     keeper.guess === null ? reactionSeconds(keeper.skill) + keeper.blindFor : GUESS_DELAY;
   if (!keeper.plan && !keeper.settled && age >= start) {
     const seen = readShot(keeper, ball, world);
-    if (seen) keeper.plan = planSave(keeper, seen, age, start, rng);
+    // A shot that will miss narrowly still sends him across, but he never touches it.
+    if (seen && !seen.onTarget) {
+      keeper.plan = { y: seen.y, z: seen.z, distance: 9, reach: 0, saves: false };
+    } else if (seen) keeper.plan = planSave(keeper, seen, age, start, rng);
     else keeper.settled = true; // nothing to save unless the ball changes direction
   }
   if (keeper.plan) {
@@ -243,7 +251,7 @@ export function defendShot(keeper: Keeper, ball: Ball, world: BallWorld, rng: Rn
 
 function planSave(
   keeper: Keeper,
-  seen: { y: number; z: number; seconds: number },
+  seen: Pick<Sighting, 'y' | 'z' | 'seconds'>,
   age: number,
   start: number,
   rng: Rng,

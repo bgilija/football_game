@@ -69,7 +69,8 @@ export type Phase = 'intro' | 'live' | 'aim' | 'contact' | 'flight' | 'over';
 export type Outcome =
   | 'goal'
   | 'saved'
-  | 'woodwork'
+  | 'post'
+  | 'bar'
   | 'wide'
   | 'over'
   | 'blocked'
@@ -132,7 +133,7 @@ export interface MomentState {
   feints: number;
   tackles: number;
   strikes: number;
-  touchedBy: 'keeper' | 'body' | 'frame' | null;
+  touchedBy: 'keeper' | 'body' | 'post' | 'bar' | null;
   outcome: Outcome | null;
   cause: Cause | null;
 }
@@ -143,6 +144,8 @@ export const CONTACT_SECONDS = 1.5;
 const FEINT_PAUSE = 0.8 * STEPS_PER_SECOND;
 const MAX_FLIGHT_STEPS = 4 * STEPS_PER_SECOND;
 const SPRINT_FROM = 0.8;
+/** Beside the body rather than under it, so that the ball can always be seen. */
+const FOOT_SIDE = 0.55;
 /** Turning has to answer the thumb at once, more than a real runner could. */
 const TURN_GRIP = 2.6;
 export const WALL_DISTANCE = 9.15;
@@ -298,12 +301,17 @@ export class Moment {
     }
   }
 
+  /** Metres to the left of the body at which the ball is carried. */
+  get #beside(): number {
+    return this.setup.foot === 'right' ? -FOOT_SIDE : FOOT_SIDE;
+  }
+
   #ballAtFeet(): Ball {
     const { me, ball } = this.state;
     const feet = copyBall(ball);
     if (!this.setPiece && me.hasBall) {
-      feet.x = me.x + cos(me.facing) * 0.45;
-      feet.y = me.y + sin(me.facing) * 0.45;
+      feet.x = me.x + cos(me.facing) * 0.45 - sin(me.facing) * this.#beside;
+      feet.y = me.y + sin(me.facing) * 0.45 + cos(me.facing) * this.#beside;
       feet.z = BALL_RADIUS;
     }
     return feet;
@@ -429,9 +437,8 @@ export class Moment {
     const loose = (0.1 + 0.035 * moving) * (1.35 - attributes.dribbling / 130);
     const ahead = 0.45 + loose * stride * 1.6;
     // On the side of the good foot, where it can also be seen from behind.
-    const beside = this.setup.foot === 'right' ? -0.22 : 0.22;
-    const targetX = me.x + cos(me.facing) * ahead - sin(me.facing) * beside;
-    const targetY = me.y + sin(me.facing) * ahead + cos(me.facing) * beside;
+    const targetX = me.x + cos(me.facing) * ahead - sin(me.facing) * this.#beside;
+    const targetY = me.y + sin(me.facing) * ahead + cos(me.facing) * this.#beside;
     const beforeX = ball.x;
     const beforeY = ball.y;
     ball.x += (targetX - ball.x) * 0.25;
@@ -464,7 +471,7 @@ export class Moment {
     const { attributes } = this.setup;
     for (const defender of s.defenders) {
       const away = length(defender.x - s.ball.x, defender.y - s.ball.y);
-      if (away > 1.05 || defender.offBalance > 0 || defender.tackleIn > 0) continue;
+      if (away > 1.35 || defender.offBalance > 0 || defender.tackleIn > 0) continue;
       const luck = this.#random(`tackle ${s.tackles++}`);
       const chance = 0.5 + (defender.skill - attributes.dribbling) * 0.006;
       const won = luck.chance(clamp(chance, 0.12, 0.88));
@@ -536,7 +543,7 @@ export class Moment {
       onEvent(event);
       if (event.type === 'goal') goal = true;
       if (event.type === 'post' || event.type === 'bar') {
-        if (s.touchedBy === null) s.touchedBy = 'frame';
+        if (s.touchedBy === null) s.touchedBy = event.type;
       }
       if (event.type === 'body') s.touchedBy = 'body';
       if (event.type === 'post' || event.type === 'bar' || event.type === 'body') {
@@ -560,7 +567,7 @@ export class Moment {
     if (!stopped && !out && !sideOut && !cleared && s.phaseSteps < MAX_FLIGHT_STEPS) return;
     if (s.touchedBy === 'keeper') this.#finish('saved', onEvent);
     else if (s.touchedBy === 'body') this.#finish('blocked', onEvent);
-    else if (s.touchedBy === 'frame') this.#finish('woodwork', onEvent);
+    else if (s.touchedBy !== null) this.#finish(s.touchedBy, onEvent);
     else if (out && beforeX <= GOAL_LINE + BALL_RADIUS) {
       this.#finish(Math.abs(ball.y) < POST_Y && ball.z > BAR_Z ? 'over' : 'wide', onEvent);
     } else this.#finish(sideOut ? 'wide' : 'short', onEvent);
@@ -601,7 +608,7 @@ function shoulder(me: Me, defender: Defender): void {
   const dx = defender.x - me.x;
   const dy = defender.y - me.y;
   const away = length(dx, dy);
-  const overlap = 0.95 - away;
+  const overlap = 1.25 - away;
   if (overlap <= 0 || away === 0) return;
   defender.x += (dx / away) * overlap * 0.8;
   defender.y += (dy / away) * overlap * 0.8;
@@ -641,6 +648,8 @@ function createState(setup: MomentSetup): MomentState {
         y + side * rng.range(1.8, 3.2),
         setup.defenderSkill,
       );
+      // Time to see the situation before the first tackle.
+      defender.tackleIn = Math.round(1.5 * STEPS_PER_SECOND);
       // Already running back at the attacker's shoulder.
       defender.vx = cos(facing) * 5.5;
       defender.vy = sin(facing) * 5.5;
@@ -656,9 +665,11 @@ function createState(setup: MomentSetup): MomentState {
   }
 
   const ball = createBall(x, y);
+  const footSide = setup.foot === 'right' ? -FOOT_SIDE : FOOT_SIDE;
   const me: Me = {
-    x: x - cos(facing) * 0.45,
-    y: y - sin(facing) * 0.45,
+    // The ball lies beside the kicking foot.
+    x: x - cos(facing) * 0.45 + sin(facing) * footSide,
+    y: y - sin(facing) * 0.45 - cos(facing) * footSide,
     vx: 0,
     vy: 0,
     facing,
@@ -696,8 +707,8 @@ function createState(setup: MomentSetup): MomentState {
 
 function randomSpot(kind: MomentKind, rng: Rng): { distance: number; side: number } {
   if (kind === 'penalty') return { distance: 11, side: 0 };
-  if (kind === 'freeKick') return { distance: rng.range(18, 23.5), side: rng.range(-9, 9) };
-  return { distance: rng.range(23, 29), side: rng.range(-8, 8) };
+  if (kind === 'freeKick') return { distance: rng.range(18, 23), side: rng.range(-8, 8) };
+  return { distance: rng.range(19, 24), side: rng.range(-7, 7) };
 }
 
 /** Covers the near post side, 9.15 m from the ball, shoulder to shoulder. */

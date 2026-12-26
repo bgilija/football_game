@@ -46,9 +46,10 @@ async function playMoments(page: Page, suffix: string): Promise<void> {
     if (kind === 'oneOnOne') await thumb.run(900, () => save('2-run'));
     await thumb.pull(kind === 'freeKick' ? 0.78 : 0.9, -1, () => save('3-aim'));
     await thumb.waitFor('contact');
-    await page.waitForTimeout(120);
-    await save('4-contact');
-    await thumb.strike(0, kind === 'freeKick' ? -0.42 : -0.05);
+    await thumb.strike(0, kind === 'freeKick' ? -0.42 : -0.05, async () => {
+      await page.waitForTimeout(150);
+      await save('4-contact');
+    });
     await page.waitForTimeout(260);
     await save('5-flight');
     await page.locator('.result').waitFor();

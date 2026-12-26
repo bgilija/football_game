@@ -7,7 +7,7 @@ const S = PIXELS_PER_METRE;
 const MARGIN = 48;
 const WIDTH = PITCH_WIDTH * S + 2 * MARGIN;
 /** Pixels from the goal line up to the advertising boards. */
-const RUN_OFF = 34;
+const RUN_OFF = 50;
 const BOARD = 9;
 const STAND = 96;
 const ABOVE = RUN_OFF + BOARD + STAND;
@@ -33,12 +33,19 @@ export function createStadium(scene: Phaser.Scene): Phaser.GameObjects.Image {
   if (!scene.textures.exists(key)) {
     const texture = scene.textures.createCanvas(key, WIDTH, ABOVE + BELOW);
     if (!texture) throw new Error('cannot create the stadium');
-    drawPitch(texture.getContext());
-    drawBoards(texture.getContext());
-    drawStand(texture.getContext(), 0);
+    drawStadium(texture.getContext());
     texture.refresh();
   }
   return scene.add.image(-WIDTH / 2, STADIUM_TOP, key).setOrigin(0);
+}
+
+/** Top left corner of the drawing in the pitch frame of projection.ts. */
+export const STADIUM_LEFT = -WIDTH / 2;
+
+export function drawStadium(g: CanvasRenderingContext2D): void {
+  drawPitch(g);
+  drawBoards(g);
+  drawStand(g, 0);
 }
 
 export function createCrowd(scene: Phaser.Scene): Phaser.GameObjects.Image {
@@ -165,4 +172,7 @@ function drawStand(g: CanvasRenderingContext2D, frame: number): void {
       }
     }
   }
+  // A darker stand lets the ball stand out in front of it.
+  g.fillStyle = 'rgba(20,37,28,0.42)';
+  g.fillRect(0, 0, WIDTH, STAND);
 }

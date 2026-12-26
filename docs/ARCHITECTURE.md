@@ -9,13 +9,13 @@ app.config.ts ──► ui ──► game ──► core
 
 An arrow means "imports". `core` imports nothing, so bots can play thousands of matches in Node.
 
-| Package   | Responsibility                                              | State    |
-| --------- | ----------------------------------------------------------- | -------- |
-| `core`    | physics, AI, match, world, career, life, economy, save      | physics  |
-| `content` | items, events, sponsors and leagues as JSON, with schemas   | empty    |
-| `game`    | Phaser scenes, input, camera, effects                       | lab only |
-| `ui`      | Preact screens in a DOM layer above the canvas, translation | title    |
-| `bots`    | automatic players and balance measurements                  | shots    |
+| Package   | Responsibility                                              | State                  |
+| --------- | ----------------------------------------------------------- | ---------------------- |
+| `core`    | physics, AI, match, world, career, life, economy, save      | physics, first moments |
+| `content` | items, events, sponsors and leagues as JSON, with schemas   | empty                  |
+| `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab      |
+| `ui`      | Preact screens in a DOM layer above the canvas, translation | title, practice        |
+| `bots`    | automatic players and balance measurements                  | shots, moments         |
 
 Packages are npm workspaces that export TypeScript source. Vite bundles them for the app, and Node
 runs them directly by stripping types, so there is no separate build step for tools.
@@ -53,6 +53,33 @@ pitch, y to the left and z up. A ball position is the position of its centre, so
 `packages/bots` measures the reference table and fires random shots that check physical rules after
 every step.
 
+## Moments
+
+`packages/core/src/match/moment.ts` holds one playable chance as a state machine:
+
+`intro` (still picture) → `live` (running) → `aim` (slow time) → `contact` (point on the ball) →
+`flight` → `over`.
+
+- `Moment.step(commands, onEvent)` advances 1/120 s of real time. Slow motion runs fewer world steps.
+  Everything a player does is a `Command`, so touch, bots and replays use the same path.
+- `state` is plain data. `clone()` plays ahead. After a failed shot, `#explain` replays it without
+  pressure, tiredness and so on; the first factor whose removal gives a goal is shown to the player.
+- `strike.ts` is plan section 4.3, `ai/keeper.ts` section 6.1, `ai/defender.ts` the chasing opponent.
+- Random numbers come from named forks of the moment's seed, so timing does not change the luck.
+
+`packages/game/src/moment` shows it: `gestures.ts` turns one finger into commands and is unit tested,
+`MomentScene.ts` draws, `MomentGame.ts` connects both to the page. `packages/game/src/art` paints all
+placeholder graphics in code. `@pk/game/moment` is loaded only when a moment starts, because it
+contains Phaser.
+
+`npm run dev`, then `/?moment=freeKick&seed=5` opens one kind of chance with a fixed seed.
+
+### How to add a moment
+
+1. Add the kind to `MomentKind` and its start in `createState` and `randomSpot`.
+2. Teach `playMoment` in `packages/bots` to play it and check the outcomes over many seeds.
+3. Add `task.<kind>` to both languages, and the kind to `tools/shots.ts` and `tests/e2e/moment.spec.ts`.
+
 ## Physics lab
 
 `npm run dev`, then http://localhost:5173/lab.html. It draws the predicted path, the shadow and a side
@@ -63,7 +90,7 @@ view. `?shot=curl&at=0.75` freezes a moment. The page exists only in development
 `npm run verify` runs all checks in parallel. `npm run gate -- M<n>` runs `gates/m0.ts` to
 `gates/m<n>.ts`, each returning a list of `Check` values, and prints measured value against threshold.
 Numbers come from `gates/thresholds.json`. The gate compares that file with all its earlier versions
-and fails if any threshold was loosened.
+and fails if any threshold was loosened. Results of the independent reviews are in `docs/reviews`.
 
 ## How to add a screen
 
@@ -71,4 +98,4 @@ and fails if any threshold was loosened.
 2. Add its texts to `i18n/en.ts` and `i18n/sr.ts`.
 3. Add it to `screens` in `tools/shots.ts` and test it with real touches in `tests/e2e`.
 
-Guides for adding a moment, item and event are written when those systems exist (M3 and M7).
+Guides for adding an item and an event are written when those systems exist (M7).

@@ -33,7 +33,7 @@ export class Thumb {
   async run(milliseconds: number, during?: () => Promise<void>): Promise<void> {
     const { width, height } = this.#page.viewportSize() ?? { width: 390, height: 844 };
     const x = width / 2;
-    const y = height * 0.88;
+    const y = height * 0.92;
     const [playerX = x] = await this.#read('player');
     const [goalX = x] = await this.#read('goal');
     const side = Math.max(-18, Math.min(18, (goalX - playerX) * 0.15));
@@ -64,9 +64,11 @@ export class Thumb {
     await this.#touch('touchEnd');
   }
 
-  async strike(cx: number, cy: number): Promise<void> {
+  /** Holds a point on the big ball, then lifts. */
+  async strike(cx: number, cy: number, during?: () => Promise<void>): Promise<void> {
     const [x = 0, y = 0, radius = 0] = await this.#read('pad');
     await this.#touch('touchStart', x + cx * radius, y - cy * radius);
+    await during?.();
     await this.#touch('touchEnd');
   }
 

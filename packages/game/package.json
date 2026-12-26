@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./moment": "./src/moment/MomentGame.ts"
+    "./moment": "./src/moment/MomentGame.ts",
+    "./picture": "./src/art/picture.ts"
   },
   "dependencies": {
     "phaser": "4.3.0"

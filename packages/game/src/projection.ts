@@ -3,8 +3,8 @@
  * play goes up the screen, so +x is up, +y is left, and height moves a point up too.
  */
 export const PIXELS_PER_METRE = 8;
-/** Smaller than the ground scale: that is what tilts the view. */
-export const HEIGHT_PIXELS_PER_METRE = 5;
+/** Matches the figures, 24 pixels for a grown man, so the bar is above the keeper's head. */
+export const HEIGHT_PIXELS_PER_METRE = 11.5;
 
 export function screenX(y: number): number {
   return -y * PIXELS_PER_METRE;

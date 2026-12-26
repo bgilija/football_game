@@ -31,7 +31,10 @@ interface Sample {
 /** Turns one finger into commands. It knows nothing about the DOM, so it is unit tested. */
 export class GestureReader {
   #finger: number | null = null;
-  #mode: 'stick' | 'pull' | null = null;
+  #mode: 'stick' | 'pull' | 'ball' | null = null;
+  #pad = { x: 0, y: 0, radius: 1 };
+  /** Point on the big ball under the finger. Lifting the finger strikes there. */
+  contact: { cx: number; cy: number } | null = null;
   #origin = { x: 0, y: 0 };
   #now = { x: 0, y: 0 };
   #samples: Sample[] = [];
@@ -44,19 +47,24 @@ export class GestureReader {
     return { originX: this.#origin.x, originY: this.#origin.y, x: this.#now.x, y: this.#now.y };
   }
 
+  get idle(): boolean {
+    return this.#finger === null;
+  }
+
   get finger(): { x: number; y: number } | null {
     return this.#mode === 'pull' ? this.#now : null;
   }
 
   down(id: number, x: number, y: number, time: number, context: TouchContext): Command[] {
     if (context.phase === 'contact') {
-      const { pad } = context;
-      const cx = (x - pad.x) / pad.radius;
-      const cy = -(y - pad.y) / pad.radius;
-      const away = Math.hypot(cx, cy);
-      if (away > 1.35) return [];
-      const inside = Math.max(1, away);
-      return [{ type: 'contact', cx: cx / inside, cy: cy / inside }];
+      if (this.#finger !== null) return [];
+      this.#pad = context.pad;
+      const point = this.#onBall(x, y);
+      if (!point) return [];
+      this.#finger = id;
+      this.#mode = 'ball';
+      this.contact = point;
+      return [];
     }
     if (this.#finger !== null) return [];
     const onPlayer = Math.hypot(x - context.player.x, y - context.player.y) < PLAYER_RADIUS;
@@ -80,6 +88,10 @@ export class GestureReader {
 
   move(id: number, x: number, y: number, time: number): Command[] {
     if (id !== this.#finger) return [];
+    if (this.#mode === 'ball') {
+      this.contact = this.#onBall(x, y, Infinity);
+      return [];
+    }
     this.#now = { x, y };
     const dx = x - this.#origin.x;
     const dy = y - this.#origin.y;
@@ -113,6 +125,11 @@ export class GestureReader {
     const steady = this.#steadyAim(time);
     this.#finger = null;
     this.#mode = null;
+    if (mode === 'ball') {
+      const { contact } = this;
+      this.contact = null;
+      return contact ? [{ type: 'contact', ...contact }] : [];
+    }
     // Lifting the thumb from the stick keeps the run going, so that it can reach the player.
     if (mode !== 'pull') return [];
     if (this.pull <= 0) return [{ type: 'cancel' }];
@@ -136,9 +153,19 @@ export class GestureReader {
   }
 
   reset(): void {
+    this.contact = null;
     this.#finger = null;
     this.#mode = null;
     this.pull = 0;
+  }
+
+  #onBall(x: number, y: number, reach = 1.35): { cx: number; cy: number } | null {
+    const cx = (x - this.#pad.x) / this.#pad.radius;
+    const cy = -(y - this.#pad.y) / this.#pad.radius;
+    const away = Math.hypot(cx, cy);
+    if (away > reach) return null;
+    const inside = Math.max(1, away);
+    return { cx: cx / inside, cy: cy / inside };
   }
 
   /** -1 for a quick jerk to the right of the screen, 1 to the left, 0 for none. */

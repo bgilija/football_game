@@ -1,5 +1,6 @@
 import {
   evenAttributes,
+  GOAL_LINE,
   Rng,
   type Cause,
   type Moment,
@@ -47,7 +48,7 @@ function setupFor(index: number, seed: number, history: readonly (-1 | 0 | 1)[])
 function hintFor(phase: Phase, moment: Moment): MessageKey | null {
   switch (phase) {
     case 'live':
-      return moment.setPiece ? 'hint.setPiece' : 'hint.live';
+      return moment.setPiece ? 'hint.setPiece' : 'hint.run';
     case 'aim':
       return 'hint.aim';
     case 'contact':
@@ -107,6 +108,10 @@ export function PracticeScreen({ language, onBack }: Props) {
         if (timer.current) {
           timer.current.style.transform = `scaleX(${typeof left !== 'number' ? 0 : left / 8})`;
         }
+        // Running comes first; shooting is taught once the goal is near.
+        if (current?.state.phase === 'live' && !current.setPiece) {
+          setHint(GOAL_LINE - current.state.me.x < 17 ? 'hint.shoot' : 'hint.run');
+        }
         frame = requestAnimationFrame(tick);
       };
       tick();
@@ -154,12 +159,17 @@ export function PracticeScreen({ language, onBack }: Props) {
           {muted ? '♪̸' : '♪'}
         </button>
       </div>
-      <div class="timer" role="presentation">
+      <div
+        class="timer"
+        role="presentation"
+        hidden={kind !== 'oneOnOne' || phase === 'flight' || phase === 'over'}
+      >
         <div ref={timer} />
       </div>
       {phase === 'intro' && (
         <p class="task" key={index}>
           {text(`task.${kind}`)}
+          <small>{text(kind === 'oneOnOne' ? 'hint.run' : 'hint.setPiece')}</small>
         </p>
       )}
       {fooled > 0 && phase === 'live' && (
