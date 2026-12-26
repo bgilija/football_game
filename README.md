@@ -1,0 +1,39 @@
+# Pixel Karijera
+
+A retro football career game for phones. You guide one player from the age of 16 to
+retirement: play the key moments of each match with realistic ball physics, and live
+the player's life between matches. Offline, portrait, English and Serbian.
+
+**Status:** early development. The foundation (milestone M0) exists; there is no gameplay yet.
+Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and the full specification, in
+Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
+
+## Run it
+
+1. Install [Node.js](https://nodejs.org) 26 or newer.
+2. Clone this repository and open a terminal in its folder.
+3. `npm ci`
+4. `npx playwright install chromium` (needed only for browser tests and screenshots)
+5. `npm run dev`, then open http://localhost:5173
+
+## Commands
+
+| Command                 | What it does                                                         |
+| ----------------------- | -------------------------------------------------------------------- |
+| `npm run dev`           | development server                                                   |
+| `npm run verify`        | lint, types, unit tests, commit rules and browser tests              |
+| `npm run gate -- M0`    | every check of a milestone, ending in `GATE M0: PASS` or `FAIL`      |
+| `npm run shots`         | screenshots of all screens in 3 phone sizes, into `artifacts/shots/` |
+| `npm run check:commits` | author and wording rules for the commit history                      |
+| `npm run format`        | formats all files                                                    |
+
+`npm run play`, `season` and `build:android` are reserved and explain when they arrive.
+
+## Where things are
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Contribution rules are in [AGENTS.md](AGENTS.md).
+
+## License
+
+No license has been granted. The source is public to read, but all rights are reserved.
+Third-party material is listed in [docs/LICENSES.md](docs/LICENSES.md).
