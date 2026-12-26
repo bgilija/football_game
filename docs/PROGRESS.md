@@ -1,11 +1,11 @@
 # Progress
 
-**Current milestone:** M0 is implemented. M1 (ball physics) is next.
+**Current milestone:** M1 (ball physics). M0 is finished: `GATE M0: PASS` on 2026-12-26.
 
-| Milestone | State                                          |
-| --------- | ---------------------------------------------- |
-| M0        | implemented, confirm with `npm run gate -- M0` |
-| M1–M14    | not started                                    |
+| Milestone | State       |
+| --------- | ----------- |
+| M0        | finished    |
+| M1–M14    | not started |
 
 ## Next step
 
