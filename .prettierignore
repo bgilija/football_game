@@ -1,0 +1,6 @@
+GAME_PLAN.md
+package-lock.json
+dist/
+artifacts/
+test-results/
+playwright-report/
