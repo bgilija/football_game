@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { build } from 'vite';
 import golden from '../golden.json' with { type: 'json' };
-import { runProbe, runRandomShots } from '../support/determinism.ts';
+import { hashMoments, runProbe, runRandomShots } from '../support/determinism.ts';
 
 /** Bundles the simulation on its own, so nothing test-only ships with the game. */
 async function bundle(): Promise<string> {
@@ -35,10 +35,13 @@ test('the browser and Node reach the same state', async ({ page }) => {
     return {
       probes: list.map((seed) => sim.runProbe(seed)),
       shots: [1, 2, 3].map((seed) => sim.runRandomShots(seed, 500).hash),
+      moments: [1, 1000, 2000].map((seed) => sim.hashMoments(seed, 60)),
     };
   }, seeds);
   expect(inBrowser.probes).toEqual(seeds.map((seed) => runProbe(seed)));
   expect(inBrowser.probes.slice(0, 5)).toEqual(Object.values(golden.probe));
   expect(inBrowser.shots).toEqual([1, 2, 3].map((seed) => runRandomShots(seed, 500).hash));
   expect(inBrowser.shots[0]).toBe(golden.shots500);
+  expect(inBrowser.moments).toEqual([1, 1000, 2000].map((seed) => hashMoments(seed, 60)));
+  expect(inBrowser.moments[0]).toBe(golden.moments60);
 });

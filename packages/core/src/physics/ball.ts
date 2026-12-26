@@ -63,6 +63,8 @@ export interface Body {
   readonly y: number;
   readonly vx: number;
   readonly vy: number;
+  /** Height of the feet above the grass, 0 unless the player jumps. */
+  readonly z?: number;
 }
 
 export interface BallWorld {
@@ -305,7 +307,11 @@ function move(ball: Ball, world: BallWorld, onEvent: (event: BallEvent) => void)
       const spent = STEP_SECONDS - left;
       const x = body.x + body.vx * spent;
       const y = body.y + body.vy * spent;
-      const axis = { ax: x, ay: y, az: 0, bx: x, by: y, bz: BODY_HEIGHT - BODY_RADIUS };
+      const feet = body.z ?? 0;
+      // On the ground the capsule reaches down to the grass, in a jump it is round below.
+      const low = feet > 0 ? feet + BODY_RADIUS : 0;
+      const high = feet + BODY_HEIGHT - BODY_RADIUS;
+      const axis = { ax: x, ay: y, az: low, bx: x, by: y, bz: high };
       const rx = dx - body.vx * left;
       const ry = dy - body.vy * left;
       const radius = BODY_RADIUS + BALL_RADIUS;
