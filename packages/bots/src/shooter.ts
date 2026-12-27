@@ -146,8 +146,9 @@ export function takeShot(setup: MomentSetup, bot: BotProfile): Outcome {
     cx: hand.normal(0, bot.contactError),
     cy: plan.cy + hand.normal(0, bot.contactError),
   });
-  while (moment.state.phase !== 'over') moment.step();
-  return moment.state.outcome ?? 'late';
+  // Only this shot is measured. A goal from the rebound is another shot.
+  while (moment.state.phase !== 'over' && moment.state.rebounds === 0) moment.step();
+  return moment.state.outcome ?? moment.state.verdict ?? 'late';
 }
 
 export const SITUATIONS = {

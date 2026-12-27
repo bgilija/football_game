@@ -86,3 +86,23 @@ Newest last. Each entry: what, why, alternative.
 43. **A dive is at most 3.65 m long.** The formula of the plan has no limit, so from 25 m a keeper reached
     almost four metres to a side and the `top` bot scored just under the 6% of the plan. Changing the
     power of the bots for long shots was tried and dropped, because it only hid the cause.
+44. **Changes after the owner played M3** (2026-12-27), numbers 45-52. The owner found passing too hurried,
+    the pull awkward, balls from the air unclear, and moments that ended too early.
+45. **Running play is shown at three quarters of its speed**, shots in the air at full speed, and the still
+    picture lasts 1.2 s instead of the 0.8 s in plan section 4.1. Slowing time instead of the players keeps
+    every distance, chance and target as measured.
+46. **A kick is drawn back from a fixed button** on the lower right, also with a second finger while the first
+    one runs. Pulling on the player, as in the plan, still works. At set pieces the pull starts anywhere.
+47. **Near an edge of the screen a shorter pull gives full power**, down to 44 pixels.
+48. **A yellow cross shows where a flying ball comes down.**
+49. **Volleys, headers and clearances are a small game**, the owner's idea: stand in the circle in time, then
+    tap the big ball that flies across the screen. It leaves away from the side that was tapped, and from
+    the top it goes down into the ground. Standing nearer to the middle gives more power. This replaces
+    drawing the kick back before the ball arrives.
+50. **Play goes on after a post, a save, a block or a tackle** until an opponent controls the ball, it is out,
+    the keeper holds it or time runs out. The result names the last attempt. The conversion targets
+    still measure only the first shot, because a goal from the rebound is another shot.
+51. **An attack counts as stopped only when somebody has the ball.** Attackers are not whistled offside while
+    the played person defends: that silently ended most interceptions before he reached the ball.
+52. **The schedule of computer players counts from the kick at set pieces**, so that waiting before a free kick
+    does not change what happens after a rebound.

@@ -33,6 +33,9 @@ import {
   type MomentState,
   ALL_KINDS,
   isSuccess,
+  LIVE_SCALE,
+  MEET_RADIUS,
+  MEET_SECONDS,
   offsideLine,
   passChance,
   createPlayer,
@@ -108,10 +111,10 @@ function until(moment: Moment, phase: MomentState['phase'], limit = 2000): numbe
 const open: MomentSetup = momentSetup('oneOnOne', 'avg', 4);
 
 describe('moment', () => {
-  it('opens with a still picture of 0.8 s', () => {
+  it('opens with a still picture of 1.2 s', () => {
     const moment = new Moment(open);
     const before = { ...moment.state.me };
-    expect(until(moment, 'live')).toBe(96);
+    expect(until(moment, 'live')).toBe(144);
     expect(moment.state.me).toEqual(before);
   });
 
@@ -120,7 +123,7 @@ describe('moment', () => {
       const moment = new Moment({ ...open, attributes: { ...open.attributes, composure } });
       until(moment, 'live');
       moment.step([{ type: 'aim', heading: 0, power: 0.5 }]);
-      expect(moment.timeScale).toBeGreaterThan(0.9); // bends gently
+      expect(moment.timeScale).toBeGreaterThan(LIVE_SCALE * 0.9); // bends gently
       for (let i = 0; i < 12; i++) moment.step();
       return moment.timeScale;
     };
@@ -143,7 +146,7 @@ describe('moment', () => {
     const moment = new Moment({ ...open, opponents: 0 });
     until(moment, 'live');
     moment.step([{ type: 'move', x: -0.3, y: 0 }]);
-    until(moment, 'over', 1200);
+    until(moment, 'over', 1200 / LIVE_SCALE);
     expect(moment.state.outcome).toBe('late');
   });
 
@@ -185,7 +188,7 @@ describe('moment', () => {
       let won = 0;
       for (let seed = 0; seed < 25; seed++) {
         const moment = new Moment(momentSetup(kind, 'avg', seed));
-        until(moment, 'over', 14 * 120);
+        until(moment, 'over', 30 * 120);
         if (moment.state.outcome && isSuccess(moment.state.outcome)) won++;
       }
       // A clearance is sometimes made by a teammate.
@@ -207,12 +210,103 @@ describe('moment', () => {
     for (let seed = 0; seed < 84; seed++) {
       const kind = ALL_KINDS[seed % ALL_KINDS.length] ?? 'oneOnOne';
       const moment = new Moment(momentSetup(kind, 'avg', seed));
-      for (let i = 0; i < 2400; i++) {
+      for (let i = 0; i < 4800; i++) {
         moment.step((i * 7 + seed) % 23 === 0 ? [all[(i + seed) % all.length] as Command] : []);
       }
       if (!moment.setPiece) expect(moment.state.phase, kind).toBe('over');
       expect(() => hashState(moment.state)).not.toThrow();
     }
+  });
+
+  it('plays on after the post or a save until somebody has the ball', () => {
+    let rebounds = 0;
+    for (let seed = 0; seed < 120; seed++) {
+      const events: MomentEvent[] = [];
+      const { state } = playMoment(momentSetup('oneOnOne', 'avg', seed), 'avg', (e) => {
+        events.push(e);
+      });
+      const hit = events.findIndex(({ type }) => type === 'post' || type === 'save');
+      if (hit < 0 || state.rebounds === 0 || state.outcome === 'goal') continue;
+      rebounds++;
+      // Out of play, in the hands of the keeper, or under the control of an opponent.
+      const { ball, keeper, owner, others } = state;
+      const out = ball.x > GOAL_LINE || Math.abs(ball.y) > 34;
+      const theirs = owner !== null && owner > 0 && others[owner - 1]?.side === 'defence';
+      const timeUp = state.liveSteps >= state.until;
+      expect(out || keeper.mode === 'hold' || theirs || timeUp, String(seed)).toBe(true);
+    }
+    expect(rebounds).toBeGreaterThan(5);
+  });
+
+  it('calls an attack stopped only when somebody has the ball', () => {
+    for (const kind of ['interception', 'track', 'slideTackle'] as const) {
+      for (let seed = 0; seed < 60; seed++) {
+        const { state } = playMoment(momentSetup(kind, 'avg', seed), 'avg');
+        if (state.outcome !== 'won' && state.outcome !== 'stopped') continue;
+        const { ball, keeper, owner, others } = state;
+        const ours = owner === 0 || (owner !== null && others[owner - 1]?.side === 'defence');
+        const gone = Math.abs(ball.y) > 34 || GOAL_LINE - ball.x > 38 || ball.x > GOAL_LINE;
+        expect(ours || gone || keeper.mode === 'hold', `${kind} ${seed}`).toBe(true);
+      }
+    }
+  });
+
+  const toCircle = (seed: number, kind: 'volley' | 'header' | 'clearance'): Moment => {
+    const moment = new Moment(momentSetup(kind, 'avg', seed));
+    until(moment, 'live');
+    for (let i = 0; i < 900 && moment.state.phase === 'live'; i++) {
+      const place = moment.meetingPlace;
+      if (!place) break;
+      const { me } = moment.state;
+      const away = Math.hypot(place.x - me.x, place.y - me.y);
+      const push = away < 0.4 ? 0 : 1 / away;
+      moment.step([{ type: 'move', x: (place.x - me.x) * push, y: (place.y - me.y) * push }]);
+    }
+    return moment;
+  };
+
+  it.each(['volley', 'header', 'clearance'] as const)(
+    '%s: the ball can be hit from the circle, and only from there',
+    (kind) => {
+      let met = 0;
+      for (let seed = 0; seed < 30; seed++) {
+        const moment = toCircle(seed, kind);
+        if (moment.state.phase === 'meet') met++;
+        const idle = new Moment(momentSetup(kind, 'avg', seed));
+        const place = idle.meetingPlace;
+        const { me } = idle.state;
+        for (let i = 0; i < 900 && idle.state.phase !== 'meet'; i++) idle.step();
+        const far = place && Math.hypot(place.x - me.x, place.y - me.y) > MEET_RADIUS + 1.5;
+        if (far) expect(idle.state.phase, String(seed)).not.toBe('meet');
+      }
+      expect(met).toBeGreaterThan(24);
+    },
+  );
+
+  it('sends a tapped ball away from the side that was hit', () => {
+    const hit = (cx: number, cy: number): { vy: number; vz: number } => {
+      const moment = toCircle(3, 'volley');
+      expect(moment.state.phase).toBe('meet');
+      moment.step([{ type: 'contact', cx, cy }]);
+      let speed = { vy: 0, vz: 0 };
+      for (let i = 0; i < 200 && moment.state.strikes === 0; i++) {
+        moment.step([], (event) => {
+          if (event.type === 'kick') speed = { ...moment.state.ball };
+        });
+      }
+      return speed;
+    };
+    expect(hit(0.7, 0).vy).toBeGreaterThan(hit(-0.7, 0).vy + 5);
+    expect(hit(0, 0.8).vz).toBeLessThan(-1);
+    expect(hit(0, -0.6).vz).toBeGreaterThan(4);
+  });
+
+  it('lets the ball pass when nobody taps it', () => {
+    const moment = toCircle(3, 'header');
+    expect(moment.state.phase).toBe('meet');
+    expect(until(moment, 'live')).toBeLessThanOrEqual(MEET_SECONDS * 120);
+    expect(moment.state.verdict).toBe('missed');
+    until(moment, 'over', 4000);
   });
 
   it('continues identically from a copy and matches the recorded hash', () => {
@@ -318,7 +412,7 @@ describe('team play', () => {
       const moment = new Moment(momentSetup('beatOffside', 'avg', seed));
       until(moment, 'live');
       // Walks behind the line and only then asks for the ball.
-      for (let i = 0; i < 960 && moment.state.phase !== 'over'; i++) {
+      for (let i = 0; i < 960 / LIVE_SCALE && moment.state.phase !== 'over'; i++) {
         const beyond = moment.state.me.x > (moment.offsideX ?? 0) + 1;
         moment.step(
           beyond

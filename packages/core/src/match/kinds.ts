@@ -18,8 +18,13 @@ interface KindInfo {
   readonly setPiece: boolean;
   /** Seconds of play before the chance is gone. */
   readonly seconds: number;
-  /** The ball comes flying and is struck without control. */
+  /** The ball comes loose and may be struck without control. */
   readonly firstTime: boolean;
+  /**
+   * The ball drops from the air to the played person, who has to stand where it comes down.
+   * Height at which it is met, metres, or null.
+   */
+  readonly meetAt: number | null;
 }
 
 const kind = (
@@ -33,6 +38,7 @@ const kind = (
   setPiece: false,
   seconds: 8,
   firstTime: false,
+  meetAt: null,
   ...options,
 });
 
@@ -40,8 +46,8 @@ const kind = (
 export const MOMENT_KINDS = {
   oneOnOne: kind('attack', 'score'),
   edgeShot: kind('attack', 'score', { seconds: 6 }),
-  volley: kind('attack', 'score', { firstTime: true, seconds: 5 }),
-  header: kind('attack', 'score', { firstTime: true, seconds: 5 }),
+  volley: kind('attack', 'score', { meetAt: 0.75, seconds: 5 }),
+  header: kind('attack', 'score', { meetAt: 1.9, seconds: 5 }),
   rebound: kind('attack', 'score', { firstTime: true, seconds: 5 }),
   finalPass: kind('creation', 'feed'),
   cross: kind('creation', 'feed'),
@@ -51,11 +57,11 @@ export const MOMENT_KINDS = {
   penalty: kind('setPiece', 'score', { setPiece: true }),
   freeKick: kind('setPiece', 'score', { setPiece: true }),
   corner: kind('setPiece', 'feed', { setPiece: true }),
-  interception: kind('defence', 'stop'),
-  slideTackle: kind('defence', 'stop'),
-  block: kind('defence', 'stop'),
-  track: kind('defence', 'stop'),
-  clearance: kind('defence', 'clear', { firstTime: true, seconds: 5 }),
+  interception: kind('defence', 'stop', { seconds: 14 }),
+  slideTackle: kind('defence', 'stop', { seconds: 14 }),
+  block: kind('defence', 'stop', { seconds: 14 }),
+  track: kind('defence', 'stop', { seconds: 14 }),
+  clearance: kind('defence', 'clear', { meetAt: 1.2, seconds: 8 }),
   getOpen: kind('movement', 'receive'),
   beatOffside: kind('movement', 'receive'),
   wingRun: kind('movement', 'advance'),

@@ -1,4 +1,5 @@
 import type { CDPSession, Page } from '@playwright/test';
+import { fullPull } from '@pk/game';
 
 /**
  * Plays by real touches only, like a thumb on the glass. It reads where things are from
@@ -72,13 +73,15 @@ export class Thumb {
 
   /** Draws the shot back. corner is -1 for the left post on the screen and 1 for the right. */
   async pull(power: number, corner: -1 | 1, during?: () => Promise<void>): Promise<void> {
-    const [x = 0, y = 0] = await this.#read('player');
+    const [playerX = 0, playerY = 0] = await this.#read('player');
+    const [x = 0, y = 0] = await this.#read('kick');
     const [goalX = 0, goalY = 0] = await this.#read('goal');
     const [metre = 8] = await this.#read('metre');
-    const dx = x - (goalX + corner * 2.9 * metre);
-    const dy = y - goalY;
+    const dx = playerX - (goalX + corner * 2.9 * metre);
+    const dy = playerY - goalY;
     const size = Math.hypot(dx, dy);
-    const length = 14 + power * 106;
+    const screen = this.#page.viewportSize() ?? { width: 390, height: 844 };
+    const length = 14 + power * (fullPull({ x, y }, dx, dy, screen) - 14);
     await this.#touch('touchStart', x, y);
     for (let i = 1; i <= 6; i++) {
       const part = (length * i) / 6;
@@ -87,6 +90,51 @@ export class Thumb {
     await this.#page.waitForTimeout(90);
     await during?.();
     await this.#touch('touchEnd');
+  }
+
+  /** Runs into the circle where the ball comes down and waits there for it. */
+  async meet(during?: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#page.viewportSize() ?? { width: 390, height: 844 };
+    const x = width / 2;
+    const y = height * 0.9;
+    let down = false;
+    let shown = false;
+    for (let i = 0; i < 200 && (await this.phase()) === 'live'; i++) {
+      const [playerX = 0, playerY = 0] = await this.#read('player');
+      const [spotX, spotY] = await this.#read('spot');
+      if (spotX === undefined || spotY === undefined) break;
+      const dx = spotX - playerX;
+      const dy = spotY - playerY;
+      const away = Math.hypot(dx, dy);
+      if (!down) await this.#touch('touchStart', x, y);
+      down = true;
+      const push = away < 6 ? 0 : Math.min(45, 8 + away * 0.8) / away;
+      await this.#touch('touchMove', x + dx * push, y + dy * push);
+      if (during && !shown && away < 10) {
+        shown = true;
+        // Stands still meanwhile, or he would run out of the circle again.
+        await this.#touch('touchMove', x, y);
+        await during();
+      }
+      await this.#page.waitForTimeout(16);
+    }
+    if (down) await this.#touch('touchEnd');
+  }
+
+  /** Taps the big ball when it is near the middle of the screen. */
+  async tapBall(cx: number, cy: number, before?: () => Promise<void>): Promise<void> {
+    const { width } = this.#page.viewportSize() ?? { width: 390, height: 844 };
+    for (let i = 0; i < 100; i++) {
+      const [x = 0, y = 0, radius = 0] = await this.#read('pad');
+      if (Math.abs(x - width / 2) < width * 0.12) {
+        await before?.();
+        const [nowX = x, nowY = y] = await this.#read('pad');
+        await this.#touch('touchStart', nowX + cx * radius, nowY - cy * radius);
+        await this.#touch('touchEnd');
+        return;
+      }
+      await this.#page.waitForTimeout(8);
+    }
   }
 
   /** Holds a point on the big ball, then lifts. */
@@ -99,7 +147,7 @@ export class Thumb {
 
   async #read(name: string): Promise<number[]> {
     const text = await this.#page.locator('.pitch').getAttribute(`data-${name}`);
-    return (text ?? '').split(',').map(Number);
+    return text ? text.split(',').map(Number) : [];
   }
 
   async #touch(type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0): Promise<void> {

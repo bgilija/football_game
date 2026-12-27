@@ -164,8 +164,9 @@ export function createLayout(setup: MomentSetup): Layout {
         at: steps(0.35, 0.6),
         action: 'cross',
         to: 0,
-        x: mePlace.x + rng.range(0.8, 2.2),
-        y: mePlace.y + rng.range(-1.5, 1.5),
+        // A few steps away: he has to run to the place where the ball comes down.
+        x: Math.min(GOAL_LINE - 5, mePlace.x + rng.range(0.5, 2.5)),
+        y: mePlace.y + rng.pick([-1, 1]) * rng.range(1.8, 3),
         height: high ? 2.05 : 0.75,
       };
       add('defence', 'fullBack', spot.distance - 2.5, ballAt.y - flank * 2.5);
@@ -318,7 +319,8 @@ export function createLayout(setup: MomentSetup): Layout {
       kick(ball, loftedKick(ballAt, target, 1.2, (34 * PI) / 180));
       const side = rng.chance(0.5) ? 1 : -1;
       mePlace = { x: target.x + rng.range(-1, 2), y: target.y + side * rng.range(3, 4.5) };
-      add('attack', 'winger', spot.distance + 0.8, ballAt.y);
+      // He has just played the ball and does not take it back at once.
+      add('attack', 'winger', spot.distance + 0.8, ballAt.y).touchIn = STEPS_PER_SECOND;
       add(
         'attack',
         'striker',

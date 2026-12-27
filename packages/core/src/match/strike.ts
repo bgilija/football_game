@@ -96,11 +96,14 @@ export function strike(
     Math.max(0.3, 1 + (luck[1] * 1.5 * error) / 100);
   const heading = input.heading + luck[0] * error * DEGREE;
   // Gentle near the middle, so that a slightly low contact does not become a balloon.
-  const lift = cy >= 0 ? 6 * (1 - cy) : 6 + 32 * pow(-cy, LIFT_CURVE);
+  // A ball in the air can also be hit down into the ground, one on the ground cannot.
+  const airborne = header || conditions.style === 'volley';
+  const top = airborne ? 6 - 18 * cy : 6 * (1 - cy);
+  const lift = cy >= 0 ? top : 6 + 32 * pow(-cy, LIFT_CURVE);
   // A header can go down as well as up: from 14 degrees below level to 24 above.
   const aimed = header ? 2 - (cy >= 0 ? 16 : 22) * cy : lift;
   const wobble = luck[2] * error * VERTICAL_ERROR;
-  const elevation = (header ? aimed + wobble : Math.max(0, aimed + wobble)) * DEGREE;
+  const elevation = (airborne ? aimed + wobble : Math.max(0, aimed + wobble)) * DEGREE;
 
   const forwardX = cos(heading);
   const forwardY = sin(heading);

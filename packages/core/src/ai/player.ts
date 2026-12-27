@@ -23,7 +23,7 @@ export interface Player {
   readonly homeX: number;
   readonly homeY: number;
   /** A member of a free kick wall, who stays put and may jump. */
-  readonly inWall: boolean;
+  inWall: boolean;
   /** Steps until the next decision. */
   decideIn: number;
   /** Steps during which he cannot act, after a feint or a missed tackle. */

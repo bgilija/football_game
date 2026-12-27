@@ -81,6 +81,7 @@ function hintFor(moment: Moment): MessageKey | null {
   const { phase, owner, me, pending } = moment.state;
   if (phase === 'aim') return 'hint.aim';
   if (phase === 'contact') return 'hint.contact';
+  if (phase === 'meet') return 'hint.meet';
   if (phase !== 'live' || pending) return null;
   return liveHint(moment, owner === 0, GOAL_LINE - me.x);
 }
@@ -88,7 +89,9 @@ function hintFor(moment: Moment): MessageKey | null {
 function liveHint(moment: Moment, hasBall: boolean, away: number): MessageKey {
   const { objective, firstTime } = moment.info;
   if (moment.setPiece) return 'hint.setPiece';
-  if (objective === 'clear' || (firstTime && !hasBall)) return 'hint.firstTime';
+  if (moment.meetingPlace) return 'hint.circle';
+  if (moment.state.rebounds > 0 && moment.state.owner === null) return 'hint.loose';
+  if (firstTime && !hasBall) return 'hint.firstTime';
   const { kind } = moment.setup;
   if (kind === 'track' || kind === 'interception') return 'hint.mark';
   if (moment.defending) return 'hint.defend';
@@ -165,7 +168,7 @@ export function PracticeScreen({ language, onBack }: Props) {
       const tick = (): void => {
         const left = current?.secondsLeft;
         if (timer.current && current) {
-          const share = typeof left === 'number' ? left / current.info.seconds : 0;
+          const share = typeof left === 'number' ? Math.min(1, left / current.info.seconds) : 0;
           timer.current.style.transform = `scaleX(${share})`;
         }
         if (current) setHint(hintFor(current));
@@ -193,7 +196,7 @@ export function PracticeScreen({ language, onBack }: Props) {
     start(following);
   };
 
-  const timed = phase === 'live' || phase === 'aim' || phase === 'contact';
+  const timed = phase === 'live' || phase === 'aim' || phase === 'contact' || phase === 'meet';
   const setPiece = kind === 'penalty' || kind === 'freeKick' || kind === 'corner';
   return (
     <main class="moment" data-screen="moment" data-kind={kind} data-index={index}>

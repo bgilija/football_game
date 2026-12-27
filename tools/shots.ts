@@ -13,7 +13,11 @@ const sizes = [
   { width: 430, height: 932 },
 ];
 let problems = false;
-const MAIN_KINDS: readonly MomentKind[] = ['oneOnOne', 'freeKick', 'penalty', 'cross'];
+/** Kinds named on the command line, to look at a few of them quickly. */
+const named = ALL_KINDS.filter((kind) => process.argv.includes(kind));
+const kindsToShoot = named.length > 0 ? named : ALL_KINDS;
+const MAIN_KINDS: readonly MomentKind[] =
+  named.length > 0 ? [] : ['oneOnOne', 'freeKick', 'penalty', 'cross'];
 
 /** Add every new screen here. */
 const screens = [{ name: 'title', path: '/' }];
@@ -73,19 +77,29 @@ async function playMoments(
       console.log(`${file}${holes > 0 ? `  HOLES ${(holes * 100).toFixed(1)}%` : ''}`);
     };
     await page.goto(`http://localhost:4174/?seed=5&moment=${kind}`);
-    const thumb = await Thumb.start(page);
+    let thumb = await Thumb.start(page);
     await thumb.waitFor('intro');
     await page.waitForTimeout(500);
     await save('1-intro');
     await thumb.waitFor('live');
-    if (info.side === 'defence') {
+    if (info.side === 'defence' && info.meetAt === null) {
       await thumb.push(0, -50, 700, () => save('2-run'));
     } else if (kind === 'oneOnOne' || kind === 'counter') {
       await thumb.run(900, () => save('2-run'));
     } else if (info.group === 'movement') {
       await thumb.push(kind === 'getOpen' ? -45 : 0, -45, 900, () => save('2-run'));
     }
-    if (info.group !== 'movement' && (info.side === 'attack' || kind === 'clearance')) {
+    if (info.meetAt !== null) {
+      await thumb.meet(() => save('2-circle'));
+      // Taking a picture lasts longer than the ball flies, so the tap needs a second try.
+      await page.reload();
+      thumb = await Thumb.start(page);
+      await thumb.waitFor('live');
+      await thumb.meet();
+      if ((await thumb.phase()) === 'meet') await thumb.tapBall(-0.4, 0.2, () => save('4-ball'));
+      await page.waitForTimeout(260);
+      await save('5-flight');
+    } else if (info.group !== 'movement' && info.side === 'attack') {
       if (await thumb.ready()) {
         const high = kind === 'freeKick' || kind === 'corner' || kind === 'cross';
         await thumb.pull(high ? 0.78 : 0.85, -1, () => save('3-aim'));
@@ -139,7 +153,7 @@ try {
   const jobs = Object.keys(languages).flatMap((language) =>
     sizes.flatMap((viewport) => {
       // Every kind once per language, shared between a few pages, and the main ones on every phone.
-      const parts = viewport.width === 390 ? split(ALL_KINDS, 3) : [MAIN_KINDS];
+      const parts = viewport.width === 390 ? split(kindsToShoot, 3) : [MAIN_KINDS];
       return parts.map((kinds, part) => ({ language, viewport, kinds, first: part === 0 }));
     }),
   );

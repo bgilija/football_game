@@ -83,6 +83,15 @@ In `packages/core/src/ai`. Each decides several times a second, better ones more
 - `defence.ts`: one presses, one covers, the others mark. The last men run back instead of diving in.
 - `keeper.ts`: position, saves, gathering loose balls.
 
+### Balls from the air and rebounds
+
+Kinds with `meetAt` drop the ball to the played person. `meetingPlace` is where he has to stand. If he is
+there in time, the phase `meet` begins and one `contact` command hits the ball.
+
+`#playOn` keeps a moment going while the ball is loose. `verdict` is the result if nothing better follows,
+and `rebounds` counts how often that happened. `#settle` waits until the ball lies at the feet of its new
+owner before the result is shown.
+
 ### Solvable moments
 
 `generateMoment` in `packages/bots` changes the seed until some way of playing works often enough with the
@@ -91,7 +100,8 @@ current one is played.
 
 ### On the screen
 
-`packages/game/src/moment`: `gestures.ts` turns one finger into commands and is unit tested,
+`packages/game/src/moment`: `gestures.ts` turns fingers into commands and is unit tested,
+`meet-path.ts` is the way of the big ball in the small game for balls from the air,
 `MomentScene.ts` draws, `MomentGame.ts` connects both to the page. `packages/game/src/art` paints all
 placeholder graphics in code. `@pk/game/moment` is loaded only when a moment starts, because it contains
 Phaser.

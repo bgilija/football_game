@@ -14,3 +14,6 @@
 - Supporters sing, drum and clap in the background.
 - Twenty-one kinds of chances with teammates and an organised defence: passes, crosses, volleys, headers,
   corners, runs, tackles and more. Every chance is checked beforehand to be solvable.
+- After the second play on a phone: calmer pace, a kick button that needs no aiming at the player, room to pull
+  at corners, a cross where the ball lands, a tapping game for volleys, headers and clearances, and play
+  that goes on after rebounds. Defending no longer ends before the ball is won.

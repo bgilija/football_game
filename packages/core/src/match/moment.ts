@@ -88,9 +88,10 @@ export interface MomentSetup {
 
 /**
  * intro: still picture with the task. live: the player runs. aim: time is slow while a
- * kick is drawn back. contact: choosing the point on the ball. flight: the ball decides.
+ * kick is drawn back. contact: choosing the point on the ball. meet: a ball from the air
+ * passes close by and is hit with a tap. flight: the ball decides.
  */
-export type Phase = 'intro' | 'live' | 'aim' | 'contact' | 'flight' | 'over';
+export type Phase = 'intro' | 'live' | 'aim' | 'contact' | 'meet' | 'flight' | 'over';
 
 /** The factor that decided a failed shot, found by replaying it without that factor. */
 export type Cause = 'pressure' | 'tired' | 'weakFoot' | 'badContact';
@@ -155,7 +156,10 @@ export interface MomentState {
   kickedAt: number;
   /** A ball on its way to the goal, which the keeper tries to save. */
   shot: boolean;
-  /** Attackers who were offside at the last pass. */
+  /**
+   * Attackers who were offside at the last pass. Only when the played person attacks: a
+   * defender should win the ball, not be told that the attack is over before he gets there.
+   */
   offside: number[];
   /** A teammate got the ball from the played person. */
   fed: boolean;
@@ -166,6 +170,21 @@ export interface MomentState {
   pending: StrikeInput | null;
   /** Where the played person can meet the loose ball, looked up a few times a second. */
   meeting: Meeting | null;
+  /** Where the flying ball comes down, and in which world step. */
+  landing: Landing | null;
+  /**
+   * How well the played person stood when a ball dropped to him: 1 in the middle of the
+   * circle, 0 outside it, null while the ball is still on its way.
+   */
+  met: number | null;
+  /** Live step at which time runs out. */
+  until: number;
+  /** How the last attempt ended. It counts if nothing better follows while play goes on. */
+  verdict: Outcome | null;
+  /** How often play went on after a shot, a tackle or a clearance. */
+  rebounds: number;
+  /** The result is certain, but the ball first settles at the feet of its new owner. */
+  ending: { outcome: Outcome; in: number } | null;
   moveX: number;
   moveY: number;
   aim: { heading: number; power: number };
@@ -184,8 +203,21 @@ export interface MomentState {
   cause: Cause | null;
 }
 
-const INTRO_STEPS = 0.8 * STEPS_PER_SECOND;
+/** Longer than the 0.8 s of the plan: the owner needed more time to read the pitch. */
+const INTRO_STEPS = 1.2 * STEPS_PER_SECOND;
 export const CONTACT_SECONDS = 1.5;
+/** Speed of running play. At full speed there was no time to look up and pass. */
+export const LIVE_SCALE = 0.75;
+/** Real seconds in which a ball from the air crosses the screen and can be hit. */
+export const MEET_SECONDS = 1.5;
+/** Radius of the circle around the place where the ball comes down, metres. */
+export const MEET_RADIUS = 1.6;
+/** World steps before the ball comes down at which it can be hit. */
+const MEET_LEAD = 24;
+/** Seconds that are at least left when play goes on after a rebound. */
+const SECOND_CHANCE = 4;
+/** A ball this far from the goal is no danger any more. */
+const SAFE_DISTANCE = 38;
 const FEINT_PAUSE = 0.8 * STEPS_PER_SECOND;
 const MAX_FLIGHT_STEPS = 4 * STEPS_PER_SECOND;
 const SPRINT_FROM = 0.8;
@@ -208,6 +240,25 @@ export interface Meeting {
   readonly seconds: number;
 }
 
+export interface Landing {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** World step. */
+  readonly at: number;
+}
+
+/** Share of the power that a tap on a dropping ball gives: more in the middle of the circle. */
+export function meetPower(met: number): number {
+  return 0.75 + 0.25 * met;
+}
+
+/** Sideways place on the goal line at which a tap on the side of the ball points. */
+export const MEET_WIDTH = 5.2;
+
+/** Shots whose failure can be explained by something like pressure. */
+const SHOT_ENDS: readonly Outcome[] = ['saved', 'post', 'bar', 'wide', 'over', 'blocked', 'short'];
+
 export class Moment {
   readonly setup: MomentSetup;
   readonly state: MomentState;
@@ -229,6 +280,7 @@ export class Moment {
       curlGain: CURL_GAIN,
       bodies: [],
     };
+    if (state.worldSteps === 0 && state.owner === null) state.landing = this.#findLanding();
   }
 
   /** Independent copy that can be played ahead, optionally with different luck. */
@@ -237,8 +289,25 @@ export class Moment {
     return new Moment(setup, JSON.parse(JSON.stringify(this.state)) as MomentState);
   }
 
+  /** Nothing moves until the played person has kicked. After that it is open play. */
   get setPiece(): boolean {
-    return this.info.setPiece;
+    return this.info.setPiece && this.state.strikes === 0;
+  }
+
+  /** A ball is dropping to the played person, who has to get to the place. */
+  get waitsForBall(): boolean {
+    const { strikes, met, intended, owner, phase, landing } = this.state;
+    if (this.info.meetAt === null || strikes > 0 || met !== null || phase === 'over') return false;
+    if (owner === null && landing === null) return false;
+    return this.defending ? owner === null : intended === 0;
+  }
+
+  /** The place to stand for it, known from the moment the task is shown. */
+  get meetingPlace(): { readonly x: number; readonly y: number } | null {
+    if (!this.waitsForBall) return null;
+    const { landing, script } = this.state;
+    if (landing) return landing;
+    return script?.x !== undefined && script.y !== undefined ? { x: script.x, y: script.y } : null;
   }
 
   /** The played person tries to stop the attack at +x instead of playing it. */
@@ -254,15 +323,17 @@ export class Moment {
     const slow = aimTimeScale(this.setup.attributes.composure);
     // Time bends over a tenth of a second instead of snapping.
     const settled = Math.min(1, phaseSteps / 12);
-    if (phase === 'aim') return 1 + (slow - 1) * settled;
+    if (phase === 'aim') return LIVE_SCALE + (slow - LIVE_SCALE) * settled;
     if (phase === 'contact') return slow * (1 - 0.7 * settled);
+    if (phase === 'meet') return LIVE_SCALE + (0.03 - LIVE_SCALE) * settled;
+    if (phase === 'live' || (phase === 'flight' && !this.state.shot)) return LIVE_SCALE;
     return 1;
   }
 
   /** Whether a pull on the player would start a kick now. */
   get canStrike(): boolean {
-    const { owner, pending } = this.state;
-    if (pending) return false;
+    const { owner, pending, ending } = this.state;
+    if (pending || ending || this.waitsForBall) return false;
     return owner === 0 || (owner === null && this.state.meeting !== null);
   }
 
@@ -280,6 +351,7 @@ export class Moment {
     if (s.phase === 'contact' && s.phaseSteps >= CONTACT_SECONDS * STEPS_PER_SECOND) {
       this.#choose(0, 0);
     }
+    if (s.phase === 'meet' && s.phaseSteps >= MEET_SECONDS * STEPS_PER_SECOND) this.#letPass();
     s.worldFraction += this.timeScale;
     while (s.worldFraction >= 1) {
       s.worldFraction -= 1;
@@ -312,7 +384,7 @@ export class Moment {
   get secondsLeft(): number | null {
     return this.setPiece
       ? null
-      : Math.max(0, this.info.seconds - this.state.liveSteps * STEP_SECONDS);
+      : Math.max(0, (this.state.until - this.state.liveSteps) * STEP_SECONDS);
   }
 
   /** x of the offside line, or null when it does not matter. */
@@ -403,15 +475,38 @@ export class Moment {
     );
   }
 
+  /**
+   * Where the ball comes down: to the ground, or to the height at which the played person
+   * wants to meet it. Null for a ball that is not in the air or leaves the pitch.
+   */
+  #findLanding(): Landing | null {
+    const { ball, worldSteps, strikes } = this.state;
+    if (ball.vz < 1 && ball.z < 1) return null;
+    const height = strikes === 0 ? (this.info.meetAt ?? BALL_RADIUS) : BALL_RADIUS;
+    const ghost = copyBall(ball);
+    for (let step = 1; step <= 5 * STEPS_PER_SECOND; step++) {
+      const falling = ghost.vz < 0;
+      stepBall(ghost, this.#world);
+      if (ghost.x > GOAL_LINE || Math.abs(ghost.y) > PITCH_WIDTH / 2) return null;
+      if (falling && (ghost.z <= height + 0.01 || ghost.vz >= 0)) {
+        return { x: ghost.x, y: ghost.y, z: ghost.z, at: worldSteps + step };
+      }
+    }
+    return null;
+  }
+
   get #beside(): number {
     return this.setup.foot === 'right' ? -FOOT_SIDE : FOOT_SIDE;
   }
 
   /** Copy of the ball at the place where it will be struck. */
   ballToStrike(): Ball {
-    const { me, ball, owner } = this.state;
+    const { me, ball, owner, phase, landing } = this.state;
     const copy = copyBall(ball);
     if (this.setPiece) return copy;
+    if (phase === 'meet' && landing) {
+      return Object.assign(copy, { x: landing.x, y: landing.y, z: landing.z });
+    }
     if (owner === 0) {
       copy.x = me.x + cos(me.facing) * 0.45 - sin(me.facing) * this.#beside;
       copy.y = me.y + sin(me.facing) * 0.45 + cos(me.facing) * this.#beside;
@@ -472,8 +567,36 @@ export class Moment {
         return;
       case 'contact':
         if (s.phase === 'contact') this.#choose(command.cx, command.cy);
+        else if (s.phase === 'meet') this.#hit(command.cx, command.cy);
         return;
     }
+  }
+
+  /**
+   * A tap on a ball from the air. It flies away from the side that was hit: from the left
+   * side to the right, from the top down into the ground.
+   */
+  #hit(tapX: number, tapY: number): void {
+    const s = this.state;
+    const { landing } = s;
+    if (!landing) return;
+    const cx = clamp(tapX, -1, 1);
+    const cy = clamp(tapY, -1, 1);
+    const heading = this.defending
+      ? PI - cx * 1.1
+      : atan2(cx * MEET_WIDTH - landing.y, GOAL_LINE - landing.x);
+    const thin = isBadContact(cx, cy) ? 0.75 : 1;
+    s.pending = { heading, power: meetPower(s.met ?? 0) * thin, cx: 0, cy };
+    this.#enter('live');
+  }
+
+  /** The ball was not hit in time. */
+  #letPass(): void {
+    const { me } = this.state;
+    me.touchIn = 80;
+    this.state.verdict = 'missed';
+    this.state.met = 0;
+    this.#enter('live');
   }
 
   /** The point of contact is chosen: strike now, or as soon as the ball arrives. */
@@ -546,9 +669,11 @@ export class Moment {
     s.intended = intended;
     s.touchedBy = null;
     s.blockedBy = null;
+    s.landing = this.#findLanding();
     by.touchIn = 45;
+    const fromSetPiece = this.info.setPiece && s.strikes === 1 && by.id === 0;
     s.offside =
-      by.side === 'attack' && !shot && !this.setPiece
+      by.side === 'attack' && !this.defending && !shot && !fromSetPiece
         ? offsidePlayers(by, this.#side('attack'), this.#side('defence'), s.keeper.x)
         : [];
     s.shot = shot || (by.side === 'attack' && this.#headsForGoal());
@@ -591,7 +716,10 @@ export class Moment {
     s.pending = null;
     s.me.facing = input.heading;
     s.strikes++;
-    const shot = !this.defending && result.kind === 'shot' && this.info.objective !== 'feed';
+    s.until = Math.max(s.until, s.liveSteps + SECOND_CHANCE * STEPS_PER_SECOND);
+    // Everything after a rebound is about the goal, also when the task was a pass.
+    const forGoal = this.info.objective !== 'feed' || s.rebounds > 0;
+    const shot = !this.defending && result.kind === 'shot' && forGoal;
     const receiver = shot || this.defending ? null : this.#likelyReceiver(result.velocity);
     this.#kick(s.me, result.velocity, result.spin, shot, receiver);
     const wall = this.#random('wall');
@@ -701,6 +829,10 @@ export class Moment {
       this.#windDown();
       return;
     }
+    if (s.ending && s.ending.in-- <= 0) {
+      this.#finish(s.ending.outcome);
+      return;
+    }
     if (s.feintIn > 0) s.feintIn--;
     if (s.called > 0) s.called--;
     for (const player of this.#everyone()) {
@@ -715,7 +847,7 @@ export class Moment {
     }
     s.liveSteps++;
     if (s.owner !== null) s.meeting = null;
-    else if (s.worldSteps % 6 === 0 || s.worldSteps - s.kickedAt < 2)
+    else if (s.liveSteps % 6 === 0 || s.worldSteps - s.kickedAt < 2)
       s.meeting = this.#findMeeting();
     this.#moveMe();
     this.#think();
@@ -725,13 +857,80 @@ export class Moment {
     this.#keepApart();
     this.#moveKeeper();
     if (this.state.phase === ('over' as Phase)) return;
+    if (s.ending) {
+      if (s.owner !== null) this.#carry(this.#player(s.owner));
+      return;
+    }
     if (s.owner !== null) this.#duel();
     else this.#looseBall();
-    if ((s.phase as Phase) === 'over') return;
-    if (!this.setPiece && s.liveSteps >= this.info.seconds * STEPS_PER_SECOND && !s.shot) {
-      const inTime = s.owner === null && s.worldSteps - s.kickedAt < 1.5 * STEPS_PER_SECOND;
-      if (!inTime) this.#finish(this.defending ? 'stopped' : 'late');
+    if ((s.phase as Phase) === 'over' || s.ending) return;
+    if (s.liveSteps >= s.until && !s.shot) this.#timeIsUp();
+  }
+
+  #timeIsUp(): void {
+    const s = this.state;
+    if (s.phase === 'meet' || s.pending) return;
+    const loose = s.owner === null;
+    if (loose && s.worldSteps - s.kickedAt < 1.5 * STEPS_PER_SECOND) return;
+    if (!this.defending) {
+      this.#finish(s.verdict ?? this.#soFar('late'));
+      return;
     }
+    // An attack is over when the ball is won or shot, not when the clock says so.
+    const late = s.liveSteps > s.until + SECOND_CHANCE * STEPS_PER_SECOND;
+    const owner = loose ? null : this.#player(s.owner ?? 0);
+    if (owner && owner.id !== 0 && GOAL_LINE - owner.x < 28) this.#shoot(owner);
+    else if (late) this.#finish(s.verdict ?? 'stopped');
+  }
+
+  /**
+   * The ball is still in play after a shot, a tackle or a clearance: everybody goes for it.
+   * The verdict stands unless something better happens.
+   */
+  #playOn(verdict: Outcome): void {
+    const s = this.state;
+    s.verdict = verdict;
+    s.rebounds++;
+    s.shot = false;
+    s.intended = null;
+    s.script = null;
+    s.offside = [];
+    s.until = Math.max(s.until, s.liveSteps + SECOND_CHANCE * STEPS_PER_SECOND);
+    for (const player of s.others) {
+      player.inWall = false;
+      player.decideIn = Math.min(player.decideIn, 12);
+    }
+    const { keeper } = s;
+    keeper.settled = true;
+    keeper.leanZ = 0;
+    keeper.decideIn = 0;
+    if (keeper.mode === 'dive') {
+      // He has to get up first.
+      keeper.mode = 'down';
+      keeper.downFor = Math.round((0.9 - 0.003 * keeper.skill) * STEPS_PER_SECOND);
+    }
+    this.#wake();
+  }
+
+  /** The played person may move again after his kick. */
+  #wake(): void {
+    if (this.state.phase === 'flight') this.#enter('live');
+  }
+
+  /** A pass that arrived was worth something, except where the ball had to come back. */
+  #soFar(otherwise: Outcome): Outcome {
+    return this.state.fed && this.info.objective !== 'receive' ? 'chance' : otherwise;
+  }
+
+  /** A ball from the air was hit and is still on its way to the played person. */
+  get #tapped(): boolean {
+    const { pending, met, strikes } = this.state;
+    return pending !== null && (met ?? 0) > 0 && strikes === 0;
+  }
+
+  /** Shows the ball at the feet of its new owner before the result. */
+  #settle(outcome: Outcome): void {
+    this.state.ending ??= { outcome, in: Math.round(0.35 * STEPS_PER_SECOND) };
   }
 
   /** After the result: everybody slows down and the ball rolls out. */
@@ -780,7 +979,7 @@ export class Moment {
       wantX = (s.moveX / push) * speed;
       wantY = (s.moveY / push) * speed;
     }
-    let limit = acceleration(attributes.pace) * TURN_GRIP;
+    let limit = acceleration(attributes.pace) * TURN_GRIP * (this.#tapped ? 3 : 1);
     if (s.phase === 'flight') limit = 6;
     if (s.burst > 0) {
       s.burst--;
@@ -802,8 +1001,15 @@ export class Moment {
     const s = this.state;
     if (s.owner !== null) return null;
     const steering = length(s.moveX, s.moveY) >= 0.1;
+    if (this.#tapped && s.landing) {
+      // The last step to a ball that was hit in the air.
+      const seconds = Math.max(1, s.landing.at - s.worldSteps) * STEP_SECONDS;
+      return { x: (s.landing.x - s.me.x) / seconds, y: (s.landing.y - s.me.y) / seconds };
+    }
+    if (this.waitsForBall) return null;
     const committed = s.pending !== null || s.phase === 'aim' || s.phase === 'contact';
-    const helped = !steering && !this.defending && (s.intended === 0 || this.info.firstTime);
+    const meant = !this.defending && (s.intended === 0 || this.info.firstTime);
+    const helped = !steering && (meant || s.rebounds > 0);
     if (!committed && !helped) return null;
     const { meeting } = s;
     if (!meeting) return null;
@@ -822,11 +1028,12 @@ export class Moment {
     const s = this.state;
     const { owner, ball } = s;
     const chasers = owner === null ? this.#chasers() : null;
-    if (s.worldSteps % 18 === 1) this.#organiseDefence(chasers);
+    // Counted from the kick at set pieces, so that waiting before it changes nothing.
+    if (s.liveSteps % 18 === 1) this.#organiseDefence(chasers);
     for (const player of s.others) {
       if (player.inWall) continue;
       if (chasers?.has(player.id)) {
-        if (s.worldSteps % 6 !== player.id % 6) continue;
+        if (s.liveSteps % 6 !== player.id % 6) continue;
         const meeting = meetBall(ball, player, topSpeed(player.skill), 2.3, 4, this.#world);
         if (meeting) {
           player.targetX = meeting.x;
@@ -837,6 +1044,7 @@ export class Moment {
       }
       if (player.decideIn-- > 0) continue;
       player.decideIn = thinkingSteps(player.skill);
+      if (player.id === owner && s.ending) continue;
       if (player.id === owner) this.#playBall(player);
       else if (player.side === 'attack') this.#support(player);
       if ((s.phase as Phase) === 'over') return;
@@ -1093,7 +1301,7 @@ export class Moment {
     }
     if (!withBall && speed < 1) {
       // Nobody stands still while the ball is in play: small steps on the spot.
-      const phase = s.worldSteps * STEP_SECONDS * 2.4 + player.id * 1.7;
+      const phase = s.liveSteps * STEP_SECONDS * 2.4 + player.id * 1.7;
       wantX += cos(phase) * 0.9;
       wantY += sin(phase) * 0.9;
     }
@@ -1199,7 +1407,8 @@ export class Moment {
     s.owner = null;
     Object.assign(s.ball, { x: s.keeper.x, y: s.keeper.y, vx: 0, vy: 0, vz: 0 });
     this.#onEvent({ type: 'save', held: true });
-    if (this.defending) this.#finish('stopped');
+    if (this.defending) this.#finish(s.verdict ?? 'stopped');
+    else if (s.verdict) this.#finish(s.verdict);
     else
       this.#finish(s.lastKicker === 0 && s.strikes > 0 && !s.fed ? this.#lostPass() : 'smothered');
   }
@@ -1263,7 +1472,7 @@ export class Moment {
       this.#finish('through');
     } else if (s.ball.x > GOAL_LINE || Math.abs(s.ball.y) > PITCH_WIDTH / 2) {
       this.#kick(owner, [owner.vx, owner.vy, 0], [0, 0, 0], false, null);
-      this.#finish(this.defending ? 'stopped' : 'out');
+      this.#finish(this.defending ? (s.verdict ?? 'stopped') : 'out');
     }
   }
 
@@ -1301,6 +1510,8 @@ export class Moment {
   /** The ball is knocked away from its owner by an opponent. */
   #loseBall(winner: Player, luck: Rng): void {
     const s = this.state;
+    const loser = this.#player(s.owner ?? 0);
+    loser.offBalance = Math.max(loser.offBalance, Math.round(0.5 * STEPS_PER_SECOND));
     s.owner = null;
     s.lastKicker = winner.id;
     s.kickedAt = s.worldSteps;
@@ -1310,8 +1521,9 @@ export class Moment {
       winner.vy * 0.4 + luck.range(-5, 5),
       0,
     ]);
-    if (this.defending) this.#finish(winner.id === 0 ? 'won' : 'stopped');
-    else this.#finish(s.fed ? 'chance' : 'tackled');
+    // Nobody has the ball yet, so nothing is decided.
+    if (this.defending) this.#playOn(winner.id === 0 ? 'won' : 'stopped');
+    else this.#playOn(this.#soFar('tackled'));
   }
 
   // Loose ball ------------------------------------------------------------------------
@@ -1322,15 +1534,19 @@ export class Moment {
     if (s.intended !== null && s.worldSteps - s.kickedAt === 50) {
       if (this.#isOffside(this.#player(s.intended))) return;
     }
+    if (this.waitsForBall && s.landing && s.landing.at - s.worldSteps <= MEET_LEAD) {
+      this.#arrive(s.landing);
+      return;
+    }
     if (this.#touchBall()) return;
     this.#fly();
     if (s.phase === 'over') return;
     const { ball } = s;
-    if (s.pending) {
+    if (s.pending && !this.#tapped) {
       // The ball has passed or died before it could be struck.
       if (!s.meeting && distance(s.me, ball) > REACH) {
         s.pending = null;
-        if (this.info.firstTime && !this.defending) this.#finish('missed');
+        if (this.info.firstTime) s.verdict = 'missed';
       }
     }
     if (this.info.objective === 'clear' && s.lastKicker === 0) {
@@ -1339,10 +1555,27 @@ export class Moment {
     }
   }
 
+  /** The ball is about to come down: whoever stands in the circle may hit it. */
+  #arrive(landing: Landing): void {
+    const s = this.state;
+    const away = distance(s.me, landing);
+    const ready = away < MEET_RADIUS && s.me.offBalance === 0 && s.me.sliding === 0;
+    s.met = ready ? 1 - away / MEET_RADIUS : 0;
+    if (ready) this.#enter('meet');
+    else s.verdict = 'missed';
+  }
+
   /** Somebody reaches the loose ball: a strike, a header, or control. */
   #touchBall(): boolean {
     const s = this.state;
     const { ball, me } = s;
+    if (s.phase === 'meet') return false;
+    if (s.pending && this.#tapped) {
+      // He was there first, so nobody takes this ball from him any more.
+      if (!s.landing || s.worldSteps < s.landing.at) return false;
+      this.#strike(s.pending);
+      return true;
+    }
     if (s.pending && distance(me, ball) < REACH && ball.z < 2.45) {
       // Waits for the ball to come closer while it still does.
       const leaving =
@@ -1356,7 +1589,12 @@ export class Moment {
     if (s.shot && speed > 10) return false;
     const near = this.#everyone()
       .filter(
-        (p) => p.touchIn === 0 && p.offBalance === 0 && !p.inWall && distance(p, ball) < REACH,
+        (p) =>
+          p.touchIn === 0 &&
+          p.offBalance === 0 &&
+          !p.inWall &&
+          !(p.id === 0 && this.waitsForBall) &&
+          distance(p, ball) < REACH,
       )
       .sort((a, b) => distance(a, ball) - distance(b, ball));
     if (near.length === 0) return false;
@@ -1432,7 +1670,7 @@ export class Moment {
   #isOffside(player: Player): boolean {
     const s = this.state;
     if (!s.offside.includes(player.id)) return false;
-    this.#finish(this.defending ? 'stopped' : 'offside');
+    this.#finish('offside');
     return true;
   }
 
@@ -1442,12 +1680,18 @@ export class Moment {
     if (s.lastKicker === 0 && player.id !== 0 && this.#isMate(player)) s.fed = true;
   }
 
-  /** The defence got to the ball. */
+  /** The defence headed or kicked the ball away without controlling it. */
   #defenceTouched(player: Player): void {
-    if (this.defending) {
-      // A clearance must be made by the played person; anything else counts as stopped.
-      this.#finish(player.id === 0 ? 'won' : 'stopped');
-    } else this.#finish(this.state.fed ? 'chance' : 'intercepted');
+    const s = this.state;
+    if (this.defending) this.#playOn(player.id === 0 ? 'won' : (s.verdict ?? 'stopped'));
+    else this.#playOn(s.verdict ?? this.#soFar('intercepted'));
+  }
+
+  /** The defence has the ball under control, which ends every attack. */
+  #defenceControls(player: Player): void {
+    const { verdict } = this.state;
+    if (this.defending) this.#settle(player.id === 0 ? 'won' : (verdict ?? 'stopped'));
+    else this.#settle(verdict ?? this.#soFar('intercepted'));
   }
 
   #control(player: Player): void {
@@ -1458,28 +1702,44 @@ export class Moment {
     s.owner = player.id;
     s.intended = null;
     s.shot = false;
+    s.landing = null;
+    if (player.id !== 0) {
+      // Too late for a kick that was still being prepared.
+      s.pending = null;
+      if (s.phase === 'aim' || s.phase === 'contact') this.#enter('live');
+    }
     // The next decision comes after the first touch.
     player.decideIn = 24;
     this.#onEvent({ type: 'control', by: player.id });
     if (player.side === 'defence') {
-      this.#defenceTouched(player);
+      this.#defenceControls(player);
       return;
     }
     const { kind } = this.setup;
     if (this.defending) {
       // The pass that had to be prevented has arrived.
-      if (meant && (kind === 'interception' || kind === 'track')) this.#finish('escaped');
+      const passed = meant && (kind === 'interception' || kind === 'track');
+      if (passed) this.#settle('escaped');
       return;
     }
     if (player.id === 0) {
-      if (this.info.objective === 'receive' && (kind !== 'oneTwo' || s.fed))
-        this.#finish('received');
+      // A new attempt: a poor end of the last one is forgotten, a created chance is not.
+      if (s.verdict && !isSuccess(s.verdict)) s.verdict = null;
+      const arrived = this.info.objective === 'receive' && (kind !== 'oneTwo' || s.fed);
+      if (arrived) this.#settle('received');
       return;
     }
     if (kind === 'switchPlay' && s.fed) {
       const flank = this.state.me.y >= 0 ? -1 : 1;
-      this.#finish(player.y * flank > 8 ? 'completed' : 'short');
-    } else if (kind === 'oneTwo') player.decideIn = 6;
+      this.#settle(player.y * flank > 8 ? 'completed' : 'short');
+      return;
+    }
+    if (s.fed && kind !== 'oneTwo') {
+      s.verdict = 'chance';
+      s.until = Math.max(s.until, s.liveSteps + SECOND_CHANCE * STEPS_PER_SECOND);
+      this.#wake();
+    }
+    if (kind === 'oneTwo') player.decideIn = 6;
   }
 
   /** Ball in the air or rolling, until something settles it. */
@@ -1487,19 +1747,24 @@ export class Moment {
     const s = this.state;
     const { ball } = s;
     const kicker = s.lastKicker === null ? null : this.#player(s.lastKicker);
+    // Nobody gets in the way of a ball that is about to be hit in the air.
+    const free = s.phase === 'meet' || this.#tapped;
     const bodies = this.#everyone().filter(
-      (p) => p.offBalance === 0 && p.sliding === 0 && kicker !== null && p.side !== kicker.side,
+      (p) =>
+        !free && p.offBalance === 0 && p.sliding === 0 && kicker !== null && p.side !== kicker.side,
     );
     let goal = false;
     stepBall(ball, { ...this.#world, bodies }, (event) => {
       this.#onEvent(event);
       if (event.type === 'goal') goal = true;
+      if (event.type === 'bounce') s.landing = null;
       if (event.type === 'post' || event.type === 'bar') s.touchedBy ??= event.type;
       if (event.type === 'body') {
         s.touchedBy = 'body';
         s.blockedBy = bodies[event.body]?.id ?? null;
       }
       if (event.type === 'post' || event.type === 'bar' || event.type === 'body') {
+        s.landing = null;
         // The path changed, so the keeper has to react again from where he is.
         const { keeper } = s;
         if (!keeper.settled && s.shot) {
@@ -1520,12 +1785,16 @@ export class Moment {
       return;
     }
     const out = ball.x > GOAL_LINE + BALL_RADIUS || Math.abs(ball.y) > PITCH_WIDTH / 2;
-    const dead = ball.grounded && length(ball.vx, ball.vy) < 0.3;
-    if (!out && age < MAX_FLIGHT_STEPS && !(dead && s.phase === 'flight')) return;
-    if (this.defending) this.#finish(s.lastKicker === 0 ? 'cleared' : 'stopped');
-    else if (s.lastKicker === 0 || out) {
-      this.#finish(s.fed ? 'chance' : out ? 'out' : 'short');
+    const slow = ball.grounded && length(ball.vx, ball.vy) < 1.5;
+    if (s.phase === 'flight' && (slow || age >= MAX_FLIGHT_STEPS)) {
+      this.#playOn(this.defending ? 'cleared' : this.#soFar('short'));
+      return;
     }
+    const away = GOAL_LINE - ball.x > SAFE_DISTANCE && s.rebounds > 0;
+    if (!out && !away) return;
+    if (this.defending) {
+      this.#finish(s.verdict ?? (s.lastKicker === 0 ? 'cleared' : 'stopped'));
+    } else this.#finish(s.verdict ?? this.#soFar('out'));
   }
 
   #shotIsOver(age: number): boolean {
@@ -1533,29 +1802,34 @@ export class Moment {
     const stopped = ball.grounded && length(ball.vx, ball.vy) < 0.8;
     const out = ball.x > GOAL_LINE + BALL_RADIUS && ball.inGoal === 0;
     const sideOut = Math.abs(ball.y) > PITCH_WIDTH / 2;
-    const cleared = touchedBy !== null && ball.vx < 0 && age > 0.5 * STEPS_PER_SECOND;
+    // It came back off somebody or something, so it is anybody's ball.
+    const cleared = touchedBy !== null && ball.vx < 0;
     return stopped || out || sideOut || cleared || age >= MAX_FLIGHT_STEPS;
   }
 
-  /** The result of a shot that did not go in. */
+  /** A shot did not go in. Play goes on unless the ball is out or in the keeper's hands. */
   #settleShot(): void {
-    const s = this.state;
-    const { ball, touchedBy } = s;
+    const { ball, keeper } = this.state;
+    const verdict = this.#shotVerdict();
+    const out = ball.x > GOAL_LINE + BALL_RADIUS || Math.abs(ball.y) > PITCH_WIDTH / 2;
+    if (out || keeper.mode === 'hold') this.#finish(verdict);
+    else this.#playOn(verdict);
+  }
+
+  #shotVerdict(): Outcome {
+    const { ball, touchedBy, blockedBy, lastKicker } = this.state;
     if (this.defending) {
-      if (touchedBy === 'body') this.#finish(s.blockedBy === 0 ? 'block' : 'stopped');
-      else this.#finish('escaped');
-      return;
+      if (touchedBy === 'body') return blockedBy === 0 ? 'block' : 'stopped';
+      return 'escaped';
     }
-    if (s.lastKicker !== 0) {
-      this.#finish('chance');
-      return;
+    if (lastKicker !== 0) return 'chance';
+    if (touchedBy === 'keeper') return 'saved';
+    if (touchedBy === 'body') return 'blocked';
+    if (touchedBy !== null) return touchedBy;
+    if (ball.x > GOAL_LINE) {
+      return Math.abs(ball.y) < POST_Y && ball.z > BAR_Z ? 'over' : 'wide';
     }
-    if (touchedBy === 'keeper') this.#finish('saved');
-    else if (touchedBy === 'body') this.#finish('blocked');
-    else if (touchedBy !== null) this.#finish(touchedBy);
-    else if (ball.x > GOAL_LINE) {
-      this.#finish(Math.abs(ball.y) < POST_Y && ball.z > BAR_Z ? 'over' : 'wide');
-    } else this.#finish(Math.abs(ball.y) > PITCH_WIDTH / 2 ? 'wide' : 'short');
+    return Math.abs(ball.y) > PITCH_WIDTH / 2 ? 'wide' : 'short';
   }
 
   #finish(outcome: Outcome): void {
@@ -1564,7 +1838,7 @@ export class Moment {
     s.outcome = outcome;
     this.#enter('over');
     const shot = this.info.objective === 'score' && !this.defending && !s.fed;
-    if (!isSuccess(outcome) && shot && this.#replay) s.cause = this.#explain();
+    if (shot && this.#replay && SHOT_ENDS.includes(outcome)) s.cause = this.#explain();
     this.#onEvent({ type: 'result', outcome });
   }
 
@@ -1583,7 +1857,10 @@ export class Moment {
       const again = new Moment(this.setup, JSON.parse(state) as MomentState);
       again.#ignored = cause;
       again.#strike(input);
-      for (let i = 0; i < 6 * STEPS_PER_SECOND && again.state.phase !== 'over'; i++) again.step();
+      // Only the shot itself counts, not what might come of a rebound.
+      const { rebounds } = again.state;
+      const open = (): boolean => again.state.phase !== 'over' && again.state.rebounds === rebounds;
+      for (let i = 0; i < 8 * STEPS_PER_SECOND && open(); i++) again.step();
       if (again.state.outcome === 'goal') return cause;
     }
     return null;
@@ -1655,6 +1932,12 @@ function createState(setup: MomentSetup): MomentState {
     called: 0,
     pending: null,
     meeting: null,
+    landing: null,
+    met: null,
+    until: MOMENT_KINDS[setup.kind].seconds * STEPS_PER_SECOND,
+    verdict: null,
+    rebounds: 0,
+    ending: null,
     moveX: layout.move.x,
     moveY: layout.move.y,
     aim: { heading: me.facing, power: 0 },

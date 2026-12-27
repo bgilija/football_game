@@ -1,5 +1,5 @@
 import type { Command } from '@pk/core';
-import { GestureReader, PULL_FULL, type TouchContext } from '@pk/game';
+import { fullPull, GestureReader, meetPath, PULL_FULL, type TouchContext } from '@pk/game';
 import { describe, expect, it } from 'vitest';
 
 const live: TouchContext = {
@@ -11,6 +11,9 @@ const live: TouchContext = {
   player: { x: 200, y: 400 },
   facing: 0,
   pad: { x: 195, y: 600, radius: 70 },
+  kick: { x: 316, y: 590, radius: 60 },
+  width: 390,
+  height: 844,
 };
 
 const last = (commands: Command[]): Command | undefined => commands.at(-1);
@@ -30,6 +33,14 @@ describe('running', () => {
     const soft = last(reader.move(1, 100, 680, 300)) as { x: number };
     expect(soft.x).toBeCloseTo(20 / 46, 5);
     expect(reader.up(1, 400)).toEqual([]);
+  });
+
+  it('stops when the stick returns to its middle, but not when the finger comes down', () => {
+    const reader = new GestureReader();
+    reader.down(1, 100, 700, 0, live);
+    expect(reader.move(1, 102, 699, 50)).toEqual([]);
+    reader.move(1, 100, 660, 200);
+    expect(last(reader.move(1, 101, 698, 600))).toEqual({ type: 'move', x: 0, y: 0 });
   });
 
   it('turns a sideways jerk into one feint, but not a slow slide', () => {
@@ -119,6 +130,51 @@ describe('aiming', () => {
     const reader = new GestureReader();
     expect(reader.down(1, 20, 800, 0, { ...live, setPiece: true })[0]?.type).toBe('aim');
   });
+
+  it('starts on the button that never moves, also while another finger runs', () => {
+    const reader = new GestureReader();
+    reader.down(1, 100, 700, 0, live);
+    expect(reader.down(2, 340, 610, 10, live)).toEqual([{ type: 'aim', heading: 0, power: 0 }]);
+    expect(last(reader.move(1, 100, 654, 20))?.type).toBe('move');
+    const aim = last(reader.move(2, 340, 610 + PULL_FULL, 60));
+    expect(aim).toEqual({ type: 'aim', heading: 0, power: 1 });
+    expect(last(reader.up(2, 70))).toEqual({ type: 'release' });
+    expect(reader.stick).not.toBeNull();
+    expect(reader.up(1, 400)).toEqual([]);
+  });
+
+  it('gives full power on the way to a near edge of the screen', () => {
+    const screen = { width: 390, height: 844 };
+    expect(fullPull({ x: 195, y: 500 }, 0, 1, screen)).toBe(PULL_FULL);
+    // A corner from the right: the kick goes left, so the finger goes right.
+    expect(fullPull({ x: 312, y: 500 }, 1, 0, screen)).toBeCloseTo(70, 6);
+    const reader = new GestureReader();
+    reader.down(1, 312, 500, 0, { ...live, setPiece: true });
+    expect(last(reader.move(1, 382, 500, 60))).toMatchObject({ power: 1 });
+  });
+});
+
+describe('a ball from the air', () => {
+  const meet = { ...live, phase: 'meet' as const };
+
+  it('is hit by the first touch, even while the other finger still runs', () => {
+    const reader = new GestureReader();
+    reader.down(1, 100, 700, 0, live);
+    expect(reader.down(2, 195 - 35, 600 - 35, 500, meet)).toEqual([
+      { type: 'contact', cx: -0.5, cy: 0.5 },
+    ]);
+    expect(reader.down(3, 20, 100, 510, meet)).toEqual([]);
+  });
+
+  it('crosses the whole screen and hangs in the middle', () => {
+    const at = (t: number): number => meetPath(t, true).x;
+    expect(at(0)).toBeLessThan(-0.1);
+    expect(at(1)).toBeGreaterThan(1.1);
+    expect(at(0.5)).toBeCloseTo(0.5, 6);
+    for (let t = 0; t < 1; t += 0.02) expect(at(t + 0.02)).toBeGreaterThan(at(t));
+    expect(at(0.55) - at(0.45)).toBeLessThan((at(0.1) - at(0)) * 0.4);
+    expect(meetPath(0.2, false).x).toBeCloseTo(1 - at(0.2), 6);
+  });
 });
 
 describe('contact', () => {
@@ -142,10 +198,10 @@ describe('contact', () => {
     expect(reader.up(1, 20)).toEqual([{ type: 'contact', cx: 1, cy: -0 }]);
   });
 
-  it('follows only the first finger', () => {
+  it('ignores a second finger on the grass', () => {
     const reader = new GestureReader();
     reader.down(1, 100, 700, 0, live);
-    expect(reader.down(2, 200, 400, 10, live)).toEqual([]);
+    expect(reader.down(2, 60, 500, 10, live)).toEqual([]);
     expect(reader.move(2, 0, 0, 20)).toEqual([]);
     expect(reader.up(2, 30)).toEqual([]);
   });

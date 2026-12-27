@@ -143,6 +143,7 @@ function watch(
   onEvent: (event: MomentEvent, moment: Moment) => void = () => {},
 ): void {
   const seen: { moment: Moment | null } = { moment: null };
+  let step = -1;
   playMoment(
     momentSetup(kind, level(seed), seed),
     level(seed),
@@ -152,7 +153,10 @@ function watch(
     0,
     (moment) => {
       seen.moment = moment;
-      if (moment.state.phase !== 'over' && moment.state.phase !== 'intro') look(moment);
+      const { phase, worldSteps } = moment.state;
+      // Seconds on the pitch count, not those of the player who watches in slow motion.
+      if (phase !== 'over' && phase !== 'intro' && worldSteps !== step) look(moment);
+      step = worldSteps;
     },
   );
 }
@@ -194,7 +198,8 @@ function centreBackGoalSide(seed: number): boolean {
   let duel = false;
   watch('counter', seed, ({ state }) => {
     duel ||= state.others.some(({ role, offBalance }) => role === 'centreBack' && offBalance > 0);
-    if (duel || state.shot || state.liveSteps < 60) return;
+    duel ||= state.shot || state.rebounds > 0;
+    if (duel || state.liveSteps < 60) return;
     steps++;
     const { ball } = state;
     const between = state.others.some((player) => {

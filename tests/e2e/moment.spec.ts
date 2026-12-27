@@ -1,6 +1,18 @@
 import type { MomentKind } from '@pk/core';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { Thumb } from '../support/thumb.ts';
+
+/** From a shown result to the next moment. */
+async function next(page: Page, index: number): Promise<void> {
+  const result = page.locator('.result');
+  // The button ignores touches for a moment after a result, so a player may tap twice.
+  await expect(async () => {
+    if (await result.isVisible()) await result.tap({ timeout: 1000 });
+    await expect(page.locator('main')).toHaveAttribute('data-index', String(index), {
+      timeout: 300,
+    });
+  }).toPass({ timeout: 10_000 });
+}
 
 for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
   test(`${kind}: a goal can be scored by touch alone`, async ({ page }) => {
@@ -30,13 +42,7 @@ for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
       await result.waitFor();
       outcomes.push((await result.getAttribute('data-outcome')) ?? '');
       if (outcomes.at(-1) === 'goal') break;
-      // The button ignores touches for a moment after a result, so a player may tap twice.
-      await expect(async () => {
-        if (await result.isVisible()) await result.tap({ timeout: 1000 });
-        await expect(page.locator('main')).toHaveAttribute('data-index', String(attempt + 1), {
-          timeout: 300,
-        });
-      }).toPass({ timeout: 10_000 });
+      await next(page, attempt + 1);
     }
     expect(outcomes, outcomes.join(' ')).toContain('goal');
     await expect(page.locator('.score')).toHaveAttribute('data-successes', '1');
@@ -56,16 +62,16 @@ test('a moment can be left at any time, even when its result is shown', async ({
 const OTHERS = {
   finalPass: 'kick',
   cross: 'kick',
-  volley: 'kick',
-  header: 'kick',
+  volley: 'meet',
+  header: 'meet',
   corner: 'kick',
-  clearance: 'kick',
+  clearance: 'meet',
   interception: 'run',
   block: 'run',
   getOpen: 'run',
   beatOffside: 'run',
   wingRun: 'run',
-} as const satisfies Partial<Record<MomentKind, 'kick' | 'run'>>;
+} as const satisfies Partial<Record<MomentKind, 'kick' | 'run' | 'meet'>>;
 
 for (const [kind, control] of Object.entries(OTHERS)) {
   test(`${kind}: can be played by touch to a result`, async ({ page }) => {
@@ -76,6 +82,18 @@ for (const [kind, control] of Object.entries(OTHERS)) {
     await thumb.waitFor('live');
     if (control === 'run') {
       await thumb.push(kind === 'getOpen' ? -45 : 0, kind === 'interception' ? 45 : -45, 1200);
+    } else if (control === 'meet') {
+      await thumb.meet();
+      // On a busy computer the thumb steers late and may miss the circle, so it tries again.
+      for (let attempt = 1; attempt < 6 && (await thumb.phase()) !== 'meet'; attempt++) {
+        await page.locator('.result').waitFor({ timeout: 20_000 });
+        await next(page, attempt);
+        await thumb.waitFor('live');
+        await thumb.meet();
+      }
+      expect(await thumb.phase()).toBe('meet');
+      await thumb.tapBall(-0.4, 0.2);
+      await expect(page.locator('.pitch')).not.toHaveAttribute('data-phase', 'meet');
     } else if (await thumb.ready()) {
       await thumb.pull(0.8, -1);
       await thumb.waitFor('contact', 'over');

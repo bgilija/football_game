@@ -3,10 +3,13 @@ import { COLOR, css } from './palette.ts';
 
 /** The big ball is drawn on a coarse grid, so that it belongs to the same pixel world. */
 const GRID = 31;
-const KEY = 'pad';
 
-/** Texture of the ball for choosing the point of contact, with arrows for what it does. */
-export function createPadTexture(scene: Phaser.Scene): string {
+/**
+ * Texture of the ball for choosing the point of contact, with arrows for what it does.
+ * A ball in the air can also be hit down, so it has one more arrow.
+ */
+export function createPadTexture(scene: Phaser.Scene, airborne = false): string {
+  const KEY = airborne ? 'pad-air' : 'pad';
   if (scene.textures.exists(KEY)) return KEY;
   const texture = scene.textures.createCanvas(KEY, GRID, GRID);
   if (!texture) throw new Error('cannot create the big ball');
@@ -68,6 +71,18 @@ export function createPadTexture(scene: Phaser.Scene): string {
     [25, m],
     [26, m],
   ]);
+  if (airborne) {
+    arrow([
+      [m, 7],
+      [m - 1, 6],
+      [m + 1, 6],
+      [m - 2, 5],
+      [m + 2, 5],
+      [m, 4],
+      [m, 5],
+      [m, 6],
+    ]);
+  }
   texture.refresh();
   return KEY;
 }

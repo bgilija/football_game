@@ -8,6 +8,8 @@ import {
   groundPassSpeed,
   hashState,
   isSuccess,
+  MEET_WIDTH,
+  meetPower,
   Moment,
   offsideLine,
   passChance,
@@ -151,12 +153,36 @@ export function playMoment(
         aimFor = 50;
       } else commands.push(...run(moment, hand, variation));
     }
+    if (phase === 'meet' && moment.state.phaseSteps === 80) {
+      commands.push(meet(moment, profile, hand, variation));
+    }
     if (phase === 'aim' && --aimFor <= 0) commands.push({ type: 'release' });
     if (phase === 'contact' && contact) commands.push(contact);
     onStep(moment);
     moment.step(commands, onEvent);
   }
   return moment;
+}
+
+/** Hits a ball from the air: into a corner of the goal, or far away from the own one. */
+function meet(moment: Moment, profile: BotProfile, hand: Rng, variation: number): Command {
+  const { keeper, met } = moment.state;
+  const place = moment.ballToStrike();
+  let cx: number;
+  let cy = -0.5;
+  if (moment.defending) cx = [0.4, -0.4, 0, 0.7][variation] ?? 0;
+  else {
+    const shadow = keeper.y - bisectorPoint(place.x, place.y, GOAL_LINE - keeper.x).y * 0.2;
+    let side = shadow > place.y * 0.25 ? -1 : 1;
+    if (variation % 2 === 1) side = -side;
+    const targetY = side * (POST_Y - profile.margin);
+    const height = variation < 2 ? 0.5 : 1.5;
+    cx = targetY / MEET_WIDTH;
+    cy = planShot(moment, targetY, height, meetPower(met ?? 0)).cy;
+  }
+  // The ball moves, so the finger is less exact than on a resting one.
+  const error = profile.contactError * 1.3;
+  return { type: 'contact', cx: cx + hand.normal(0, error), cy: cy + hand.normal(0, error) };
 }
 
 const opponentsOf = (moment: Moment): Player[] =>
@@ -185,6 +211,8 @@ function strikeIntent(
     return { plan: planShot(moment, side * (POST_Y - profile.margin), height, power) };
   };
 
+  // After a rebound any of these situations is simply a chance to score.
+  if (!moment.defending && moment.state.rebounds > 0 && !moment.setPiece) return shot(0.9);
   if (moment.defending) {
     // Away from the goal, high, to the nearer side.
     if (owner !== 0 && moment.info.objective !== 'clear') return null;
@@ -202,7 +230,7 @@ function strikeIntent(
     case 'volley':
     case 'header':
     case 'rebound':
-      return shot(kind === 'rebound' ? 0.8 : 0.95, kind === 'header' ? 0.6 : hand.range(0.3, 1.2));
+      return shot(0.8, hand.range(0.3, 1.2));
     case 'corner':
     case 'cross':
       return cross(moment, variation);
@@ -227,7 +255,7 @@ function strikeIntent(
     }
     case 'oneTwo': {
       const [mate] = matesOf(moment);
-      if (!mate) return null;
+      if (!mate || moment.state.fed) return null;
       if (passChance(ball, mate, opponents) < 0.45 && moment.state.liveSteps < 240) return null;
       return ground(moment, mate.x + mate.vx * 0.3, mate.y + mate.vy * 0.3);
     }
@@ -309,6 +337,8 @@ function run(moment: Moment, hand: Rng, variation: number): Command[] {
   const { kind } = moment.setup;
   const opponents = opponentsOf(moment);
   if (moment.setPiece) return [];
+  const place = moment.meetingPlace;
+  if (place) return [towards(me, place.x, place.y)];
   if (moment.defending) return defend(moment, variation);
 
   if (owner === 0) {
@@ -337,6 +367,8 @@ function run(moment: Moment, hand: Rng, variation: number): Command[] {
     return commands;
   }
 
+  if (moment.state.rebounds > 0) return [{ type: 'move', x: 0, y: 0 }];
+  if (kind === 'oneTwo' && moment.state.intended === 0) return [{ type: 'move', x: 0, y: 0 }];
   if (kind === 'oneTwo') return [towards(me, me.x + 6, me.y * 0.9 + (me.y >= 0 ? 1.5 : -1.5))];
   if (kind === 'beatOffside') {
     if (moment.state.intended === 0) return [{ type: 'move', x: 0, y: 0 }];

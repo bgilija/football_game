@@ -83,9 +83,12 @@ export class MomentGame {
     const context = this.#ready ? this.#scene.touchContext() : null;
     if (!context) return null;
     const zoom = this.#zoom;
-    const { player, pad } = context;
+    const { player, pad, kick } = context;
     return {
       ...context,
+      kick: { x: kick.x * zoom, y: kick.y * zoom, radius: kick.radius * zoom },
+      width: context.width * zoom,
+      height: context.height * zoom,
       player: { x: player.x * zoom, y: player.y * zoom },
       pad: { x: pad.x * zoom, y: pad.y * zoom, radius: pad.radius * zoom },
     };
@@ -130,7 +133,7 @@ export class MomentGame {
 
   /** CSS pixels per logical pixel. */
   get #zoom(): number {
-    return this.#game.scale.zoom * this.#scene.density;
+    return this.#scene.fingerScale;
   }
 
   /** Lets browser tests see where things are, as a player would. */
@@ -141,6 +144,9 @@ export class MomentGame {
     this.#show('ready', String(context.canStrike));
     this.#show('player', list(context.player.x, context.player.y));
     this.#show('pad', list(context.pad.x, context.pad.y, context.pad.radius));
+    this.#show('kick', list(context.kick.x, context.kick.y));
+    const { spot } = this.#scene;
+    this.#show('spot', spot ? list(spot.x * this.#zoom, spot.y * this.#zoom) : '');
     this.#show('goal', list(goal.x * this.#zoom, goal.y * this.#zoom));
     this.#show('metre', (goal.metre * this.#zoom).toFixed(2));
   }
