@@ -112,10 +112,19 @@ Newest last. Each entry: what, why, alternative.
 54. **Two fixed controls at the bottom, the owner's idea**: the stick on the left, a button on the right. This
     replaces the floating stick of plan section 4.1 and the pull on the player (decision 46), because the
     player kept getting under the finger. Decisions 22 and 38 no longer apply: he stops when the thumb lifts.
-55. **The button works only with the ball at the feet** and is grey otherwise. A finger that already waits on it
+55. _(Partly replaced by 58.)_ **The button works only with the ball at the feet** and is grey otherwise. A finger that already waits on it
     starts the kick when the ball arrives. Shooting a rolling ball before controlling it is gone, for bots too.
 56. **In defence the button slides** the way he runs, or faces when he stands. The swipe is gone.
 57. **The played person stays near the middle of the picture**, at most 16% of the width to a side, and above
     the controls. Kinds that need a wider view are shown smaller, and for passes
     on small phones he may be 32% to the side, or the receivers would not be seen. Near the touchline the end of the
     stadium still pushes him to the side.
+58. **The button slides whenever he does not have the ball**, also in attack, instead of turning grey, by the
+    owner's wish. It is see-through only while he gets up. A slide reaches loose balls 1.6 m away, and he
+    needs 0.3 s to get up with one. A finger waiting on the button no longer starts a kick.
+59. **The controls are measured in CSS pixels** and sit close to the bottom edge. Before, they grew with the
+    pixels of the picture, about 40% on dense screens, which the owner saw as too large. Downwards there
+    is now less room to pull, so full power takes 78 pixels instead of 120 (decision 47).
+60. **Hints are above the controls**, because thumbs covered them below.
+61. **The view follows a shot into the goal** and zooms in half a step, with the goal always in the picture. It
+    returns to the player when play goes on after a rebound.

@@ -234,6 +234,25 @@ button:focus-visible {
   background: var(--panel);
 }
 
+/* The stick and the button end 128 pixels above the edge, see MomentScene.ts. */
+.hint.over-controls {
+  bottom: 142px;
+  padding: 7px 10px;
+  font-size: 16px;
+}
+
+.hint.over-ball {
+  bottom: calc(22% + 92px);
+  padding: 7px 10px;
+  font-size: 16px;
+}
+
+.hint.top {
+  inset: calc(env(safe-area-inset-top) + 82px) 12px auto;
+  padding: 7px 10px;
+  font-size: 16px;
+}
+
 .flash {
   inset: 56% 0 auto;
   font-size: 22px;

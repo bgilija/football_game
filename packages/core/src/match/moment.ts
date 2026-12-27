@@ -99,8 +99,9 @@ export type Cause = 'pressure' | 'tired' | 'weakFoot' | 'badContact';
 export type Command =
   /** Direction to run in the pitch frame. Length 0-1; from 0.8 it is a sprint. */
   | { readonly type: 'move'; readonly x: number; readonly y: number }
-  /** A jerk to one side: a feint with the ball, a slide tackle while defending. */
+  /** A feint with the ball. */
   | { readonly type: 'feint'; readonly side: -1 | 1 }
+  /** A slide, for the ball at the feet of an opponent or for a loose one. */
   | { readonly type: 'slide'; readonly heading: number }
   /** Asks a teammate for the ball. */
   | { readonly type: 'call' }
@@ -231,6 +232,7 @@ const SLIDE_STEPS = Math.round(0.5 * STEPS_PER_SECOND);
 /** Seconds within which a flying ball must arrive to be struck first time. */
 const FIRST_TIME_SECONDS = 2.2;
 const REACH = 1;
+const SLIDE_REACH = 1.6;
 
 /** Where a player can meet a moving ball. */
 export interface Meeting {
@@ -335,6 +337,13 @@ export class Moment {
     const { owner, pending, ending } = this.state;
     if (pending || ending || this.waitsForBall) return false;
     return owner === 0;
+  }
+
+  /** Whether a slide can start now: always while somebody else or nobody has the ball. */
+  get canSlide(): boolean {
+    const { me, owner, phase, pending, ending } = this.state;
+    if (phase !== 'live' || owner === 0 || pending || ending || this.setPiece) return false;
+    return me.sliding === 0 && me.offBalance === 0;
   }
 
   /** One real step of 1/120 s with the commands that arrived in it. */
@@ -535,16 +544,12 @@ export class Moment {
         return;
       }
       case 'feint':
-        if (s.phase !== 'live' || this.setPiece) return;
-        if (s.owner === 0) {
-          if (s.feintIn === 0) this.#feint(command.side);
-        } else if (this.defending) {
-          // A jerk to the side while defending is a slide that way.
-          this.#slide(s.me.facing + command.side * (PI / 2));
+        if (s.phase === 'live' && s.owner === 0 && s.feintIn === 0 && !this.setPiece) {
+          this.#feint(command.side);
         }
         return;
       case 'slide':
-        if (s.phase === 'live' && this.defending) this.#slide(command.heading);
+        if (this.canSlide) this.#slide(command.heading);
         return;
       case 'call':
         if (s.phase === 'live' && !this.defending && s.owner !== 0) {
@@ -609,7 +614,6 @@ export class Moment {
 
   #slide(heading: number): void {
     const s = this.state;
-    if (s.me.sliding > 0 || s.me.offBalance > 0) return;
     s.me.sliding = SLIDE_STEPS;
     s.slideHeading = heading;
     s.me.facing = heading;
@@ -1581,7 +1585,8 @@ export class Moment {
           p.offBalance === 0 &&
           !p.inWall &&
           !(p.id === 0 && this.waitsForBall) &&
-          distance(p, ball) < REACH,
+          // A stretched leg gets to balls that a runner would miss.
+          distance(p, ball) < (p.sliding > 0 ? SLIDE_REACH : REACH),
       )
       .sort((a, b) => distance(a, ball) - distance(b, ball));
     if (near.length === 0) return false;
@@ -1692,6 +1697,10 @@ export class Moment {
     if (player.id !== 0) {
       s.pending = null;
       this.#dropKick();
+    } else if (player.sliding > 0) {
+      // He won the ball on the ground and has to get up with it.
+      player.sliding = 0;
+      player.offBalance = Math.round(0.3 * STEPS_PER_SECOND);
     }
     // The next decision comes after the first touch.
     player.decideIn = 24;

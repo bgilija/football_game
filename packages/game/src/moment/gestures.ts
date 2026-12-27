@@ -6,7 +6,7 @@ export interface TouchContext {
   readonly setPiece: boolean;
   /** The ball is at the feet, so a kick can be drawn back. */
   readonly canStrike: boolean;
-  /** The button on the right makes a slide tackle instead of a kick. */
+  /** Without the ball the same button makes a slide. */
   readonly canSlide: boolean;
   readonly hasBall: boolean;
   readonly defending: boolean;
@@ -76,8 +76,7 @@ export class GestureReader {
   #runner: number | null = null;
   /** The finger that draws a kick back or rests on the big ball. */
   #kicker: number | null = null;
-  /** early: the finger already waits on the button for the ball to arrive. */
-  #mode: 'early' | 'pull' | 'ball' | null = null;
+  #mode: 'pull' | 'ball' | null = null;
   #pad = { x: 0, y: 0, radius: 1 };
   /** Point on the big ball under the finger. Lifting the finger strikes there. */
   contact: { cx: number; cy: number } | null = null;
@@ -136,18 +135,17 @@ export class GestureReader {
     const onAction = Math.hypot(x - action.x, y - action.y) < action.radius * ACTION_REACH;
     if (context.phase === 'live' && (context.setPiece || onAction)) {
       if (this.#kicker !== null) return [];
-      if (context.defending && !context.hasBall) {
+      if (!context.canStrike) {
         return context.canSlide
           ? [{ type: 'slide', heading: this.#runningTo(context.facing) }]
           : [];
       }
       this.#kicker = id;
-      this.#mode = context.canStrike ? 'pull' : 'early';
+      this.#mode = 'pull';
       this.#pullFrom = this.#pullAt = { x, y };
       this.#pulls = [{ x, y, time }];
       this.#size = { width, height };
       this.pull = 0;
-      if (this.#mode === 'early') return [];
       // Time slows as soon as the button is touched, before any pull.
       return [{ type: 'aim', heading: context.facing, power: 0 }];
     }
@@ -170,13 +168,8 @@ export class GestureReader {
   }
 
   /** Tells the reader about changes while a finger is down, such as getting the ball. */
-  update(context: TouchContext): Command[] {
+  update(context: TouchContext): void {
     if (this.#runner !== null) this.#context = context;
-    if (this.#mode !== 'early' || !context.canStrike || context.phase !== 'live') return [];
-    this.#mode = 'pull';
-    const aim = this.#aimAt(this.#pullAt.x, this.#pullAt.y);
-    this.pull = aim?.power ?? 0;
-    return [aim ?? { type: 'aim', heading: context.facing, power: 0 }];
   }
 
   move(id: number, x: number, y: number, time: number): Command[] {
@@ -188,7 +181,6 @@ export class GestureReader {
       this.#pullAt = { x, y };
       this.#pulls.push({ x, y, time });
       if (this.#pulls.length > 60) this.#pulls.shift();
-      if (this.#mode === 'early') return [];
       const aim = this.#aimAt(x, y);
       this.pull = aim?.power ?? 0;
       return aim ? [aim] : [];
@@ -237,7 +229,6 @@ export class GestureReader {
         this.contact = null;
         return contact ? [{ type: 'contact', ...contact }] : [];
       }
-      if (mode === 'early') return [];
       if (this.pull <= 0) return [{ type: 'cancel' }];
       return steady ? [steady, { type: 'release' }] : [{ type: 'release' }];
     }

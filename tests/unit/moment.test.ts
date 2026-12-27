@@ -443,6 +443,27 @@ describe('team play', () => {
     expect(fouls).toBeGreaterThan(20);
   });
 
+  it('lets him slide for a loose ball in attack, but not with the ball', () => {
+    let won = 0;
+    for (let seed = 0; seed < 40; seed++) {
+      const moment = new Moment({ ...momentSetup('oneOnOne', 'avg', seed), opponents: 0 });
+      until(moment, 'live');
+      const { state } = moment;
+      expect(moment.canSlide).toBe(false);
+      moment.step([{ type: 'slide', heading: 0 }]);
+      expect(state.me.sliding).toBe(0);
+      // The ball lies a slide away.
+      state.owner = null;
+      Object.assign(state.ball, { x: state.me.x + 4.5, y: state.me.y, vx: 0, vy: 0 });
+      expect(moment.canSlide).toBe(true);
+      moment.step([{ type: 'slide', heading: 0 }]);
+      expect(moment.canSlide).toBe(false);
+      for (let i = 0; i < 100 && state.owner !== 0; i++) moment.step();
+      if (state.owner === 0) won++;
+    }
+    expect(won).toBeGreaterThan(25);
+  });
+
   it.each(Object.keys(AI_SCENARIOS) as ScenarioName[])('%s, plan section 6.2', (name) => {
     const { min = 100 } = thresholds[`ai.${name}.percent`] ?? {};
     // The gate uses 200 other seeds and the exact limit.

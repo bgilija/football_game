@@ -94,25 +94,17 @@ describe('without the ball', () => {
     expect(reader.down(3, press.x + 4, press.y + 2, 1500, waiting)).toEqual([]);
   });
 
-  it('keeps the button asleep, but a waiting finger shoots once the ball arrives', () => {
+  it('gives the button nothing to do while he can neither kick nor slide', () => {
     const reader = new GestureReader();
     expect(reader.down(1, button.x, button.y, 0, waiting)).toEqual([]);
     expect(reader.move(1, button.x, button.y + 60, 100)).toEqual([]);
     expect(reader.sling).toBeNull();
-    expect(reader.update(waiting)).toEqual([]);
-    const [aim] = reader.update(live) as [{ type: string; power: number }];
-    expect(aim.type).toBe('aim');
-    expect(aim.power).toBeGreaterThan(0.3);
-    expect(reader.update(live)).toEqual([]);
-    expect(last(reader.up(1, 300))).toEqual({ type: 'release' });
-
-    const early = new GestureReader();
-    early.down(1, button.x, button.y, 0, waiting);
-    expect(early.up(1, 50)).toEqual([]);
+    expect(reader.up(1, 200)).toEqual([]);
   });
 });
 
 describe('sliding', () => {
+  /** The same in attack and in defence: only the ball matters. */
   const defending: TouchContext = {
     ...live,
     canStrike: false,

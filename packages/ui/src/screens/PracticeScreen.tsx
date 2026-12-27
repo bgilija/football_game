@@ -102,6 +102,13 @@ function liveHint(moment: Moment, hasBall: boolean, away: number): MessageKey {
   return away < 17 ? 'hint.shoot' : 'hint.run';
 }
 
+/** Never under the thumb: above the controls, above the big ball, or away from its way. */
+function hintPlace(phase: string, setPiece: boolean): string {
+  if (phase === 'contact') return 'over-ball';
+  if (phase === 'meet') return 'top';
+  return setPiece ? '' : 'over-controls';
+}
+
 export function PracticeScreen({ language, onBack }: Props) {
   const canvas = useRef<HTMLDivElement>(null);
   const timer = useRef<HTMLDivElement>(null);
@@ -239,7 +246,9 @@ export function PracticeScreen({ language, onBack }: Props) {
           {text('feint.fooled')}
         </p>
       )}
-      {hint && timed && index < HINTED_MOMENTS && <p class="hint">{text(hint)}</p>}
+      {hint && timed && index < HINTED_MOMENTS && (
+        <p class={`hint ${hintPlace(phase, setPiece)}`}>{text(hint)}</p>
+      )}
       {result && (
         <button
           type="button"

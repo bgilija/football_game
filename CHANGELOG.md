@@ -19,3 +19,5 @@
   that goes on after rebounds. Defending no longer ends before the ball is won.
 - Fixed controls: a stick on the left, and a button on the right that shoots, passes or slides. The view keeps
   the played person near the middle and clear of the thumbs.
+- Smaller controls near the bottom edge with hints above them, a slide whenever the ball is not at his feet, and
+  a view that follows a shot into the goal.

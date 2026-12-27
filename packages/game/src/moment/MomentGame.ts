@@ -40,7 +40,7 @@ export class MomentGame {
     this.#game.events.on(Phaser.Core.Events.POST_STEP, () => {
       const context = this.#context();
       if (!context) return;
-      this.#scene.send(this.#gestures.update(context));
+      this.#gestures.update(context);
       this.#publish(context);
     });
     this.#listen();
