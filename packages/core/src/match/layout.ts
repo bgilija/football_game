@@ -406,7 +406,9 @@ function placeKeeper(
   const start = setup.kind !== 'freeKick' && !setup.spot ? Math.min(out, 2.5) : out;
   Object.assign(keeper, bisectorPoint(ball.x, ball.y, start));
   if (others.some(({ inWall }) => inWall)) {
-    keeper.shade = ball.y >= 0 ? -1.4 : 1.4;
+    // Weaker keepers trust the wall more and leave the corner behind it open.
+    const trust = 1.4 - setup.keeperSkill * 0.01;
+    keeper.shade = ball.y >= 0 ? -trust : trust;
     keeper.y += keeper.shade;
   }
   return keeper;

@@ -1,5 +1,3 @@
-import { renderChant } from './chant.ts';
-
 /** Resonances of an open mouth, which turn a buzz into a vowel. Hertz. */
 const VOWELS = {
   aah: [760, 1250],
@@ -23,7 +21,7 @@ export class Crowd {
   /** Resolves when the chant has been rendered and plays. */
   readonly ready: Promise<void>;
 
-  constructor(context: BaseAudioContext, output: AudioNode) {
+  constructor(context: BaseAudioContext, output: AudioNode, chant: Promise<AudioBuffer>) {
     this.#context = context;
     this.#output = output;
     // Brown noise: each sample drifts from the one before, so there is almost no hiss.
@@ -54,7 +52,7 @@ export class Crowd {
     this.#chant = context.createGain();
     this.#chant.gain.value = CHANT;
     this.#chant.connect(output);
-    this.ready = renderChant().then((loop) => {
+    this.ready = chant.then((loop) => {
       const singers = context.createBufferSource();
       singers.buffer = loop;
       singers.loop = true;

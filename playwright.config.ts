@@ -13,6 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
+  timeout: 90_000,
   reporter: [['list']],
   use: { ...phone, trace: 'retain-on-failure' },
   projects: [

@@ -76,10 +76,20 @@ export async function renderChant(): Promise<AudioBuffer> {
 
   for (let beat = 0; beat < 24; beat += 2) drum(context, stand, beat * BEAT, 1);
   for (let beat = 16; beat < 24; beat += 2) drum(context, stand, (beat + 1) * BEAT, 0.6);
+  const palm = context.createBiquadFilter();
+  palm.type = 'bandpass';
+  palm.frequency.value = 1050;
+  palm.Q.value = 1.4;
+  const claps = context.createGain();
+  claps.gain.value = 0.34;
+  palm.connect(claps).connect(stand);
+  const sounds = clapSounds(context);
   for (const start of [16, 24]) {
     for (const clap of CLAPS) {
       const last = start + clap;
-      for (let i = 0; i < CLAPPERS; i++) hands(context, stand, last * BEAT);
+      for (let i = 0; i < CLAPPERS; i++) {
+        hands(context, palm, sounds[i % sounds.length], last * BEAT);
+      }
     }
   }
   return context.startRendering();
@@ -136,23 +146,30 @@ function drum(context: BaseAudioContext, output: AudioNode, start: number, volum
   }
 }
 
-function hands(context: BaseAudioContext, output: AudioNode, beat: number): void {
-  const length = 0.035;
-  const buffer = context.createBuffer(
-    1,
-    Math.round(length * context.sampleRate),
-    context.sampleRate,
-  );
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = spread(1) * (1 - i / data.length) ** 3;
+/** A few recorded-like claps are enough: they are mixed at different times and pitches. */
+function clapSounds(context: BaseAudioContext): AudioBuffer[] {
+  return Array.from({ length: 6 }, () => {
+    const buffer = context.createBuffer(
+      1,
+      Math.round(0.035 * context.sampleRate),
+      context.sampleRate,
+    );
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = spread(1) * (1 - i / data.length) ** 3;
+    return buffer;
+  });
+}
+
+function hands(
+  context: BaseAudioContext,
+  output: AudioNode,
+  sound: AudioBuffer | undefined,
+  beat: number,
+): void {
+  if (!sound) return;
   const source = context.createBufferSource();
-  source.buffer = buffer;
-  const palm = context.createBiquadFilter();
-  palm.type = 'bandpass';
-  palm.frequency.value = 1050 + spread(250);
-  palm.Q.value = 1.6;
-  const level = context.createGain();
-  level.gain.value = 0.34;
-  source.connect(palm).connect(level).connect(output);
+  source.buffer = sound;
+  source.playbackRate.value = 1 + spread(0.2);
+  source.connect(output);
   source.start(Math.max(0, beat + 0.02 + spread(0.02)));
 }

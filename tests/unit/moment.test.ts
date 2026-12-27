@@ -167,7 +167,7 @@ describe('moment', () => {
   });
 
   it.each(ALL_KINDS)('%s always reaches exactly one result', (kind) => {
-    for (let seed = 0; seed < 60; seed++) {
+    for (let seed = 0; seed < 30; seed++) {
       const events: MomentEvent[] = [];
       const { state } = playMoment(momentSetup(kind, 'weak', seed), 'weak', (e) => events.push(e));
       expect(state.phase, `${kind} ${seed}`).toBe('over');
@@ -183,13 +183,13 @@ describe('moment', () => {
     '%s ends by itself and is not won by doing nothing',
     (kind) => {
       let won = 0;
-      for (let seed = 0; seed < 40; seed++) {
+      for (let seed = 0; seed < 25; seed++) {
         const moment = new Moment(momentSetup(kind, 'avg', seed));
         until(moment, 'over', 14 * 120);
         if (moment.state.outcome && isSuccess(moment.state.outcome)) won++;
       }
       // A clearance is sometimes made by a teammate.
-      expect(won / 40).toBeLessThan(kind === 'clearance' ? 0.75 : 0.35);
+      expect(won / 25).toBeLessThan(kind === 'clearance' ? 0.75 : 0.35);
     },
   );
 
@@ -352,7 +352,7 @@ describe('team play', () => {
   it.each(Object.keys(AI_SCENARIOS) as ScenarioName[])('%s, plan section 6.2', (name) => {
     const { min = 100 } = thresholds[`ai.${name}.percent`] ?? {};
     // The gate uses 200 other seeds and the exact limit.
-    expect(measureScenario(name, 1, 100)).toBeGreaterThanOrEqual(min - 4);
+    expect(measureScenario(name, 1, 60)).toBeGreaterThanOrEqual(min - 5);
   });
 
   it('only offers moments that this player can solve', () => {

@@ -61,6 +61,23 @@ function planOverWall(moment: Moment, targetY: number): PlannedShot {
   return plan;
 }
 
+/** The last planned free kick: the same place is tried many times with different luck. */
+let planned: { readonly key: string; readonly intent: Intent } | null = null;
+
+function freeKick(moment: Moment, targetY: number, variation: number): Intent {
+  const { ball } = moment.state;
+  const { shooting, technique } = moment.setup.attributes;
+  const key = [ball.x, ball.y, targetY, variation, shooting, technique].join(' ');
+  if (planned?.key !== key) {
+    const intent =
+      variation === 0
+        ? { plan: planOverWall(moment, targetY) }
+        : bentFreeKick(moment, targetY, variation);
+    planned = { key, intent };
+  }
+  return planned.intent;
+}
+
 /** Bends the ball round or over the wall into the corner that the wall protects. */
 function bentFreeKick(moment: Moment, targetY: number, variation: number): Intent {
   // From outside the wall towards the near post, or over it with some bend.
@@ -180,8 +197,7 @@ function strikeIntent(
       return shot(0.9);
     case 'freeKick': {
       const near = me.y >= 0 ? 1 : -1;
-      if (variation === 0) return { plan: planOverWall(moment, near * (POST_Y - profile.margin)) };
-      return bentFreeKick(moment, near * (POST_Y - profile.margin), variation);
+      return freeKick(moment, near * (POST_Y - profile.margin), variation);
     }
     case 'volley':
     case 'header':

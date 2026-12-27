@@ -1,4 +1,4 @@
-import type { MomentSetup } from '@pk/core';
+import { Rng, type MomentSetup } from '@pk/core';
 import { successRate, VARIATIONS } from './player.ts';
 import type { BotProfile } from './shooter.ts';
 
@@ -37,12 +37,21 @@ export interface GeneratedMoment {
   readonly rejected: number;
 }
 
-const MAX_TRIES = 60;
+const MAX_TRIES = 80;
+const NEARER_AFTER = 15;
+
+/** A weak player gets a free kick from closer when the usual places are hopeless. */
+function bringNearer(setup: MomentSetup, seed: number): MomentSetup {
+  if (setup.kind !== 'freeKick') return { ...setup, seed };
+  const place = Rng.fromSeed(seed).fork('nearer');
+  return { ...setup, seed, spot: { distance: place.range(16.6, 17.6), side: place.range(-6, 6) } };
+}
 
 /** Changes the seed until the moment can be solved with the skill of this player. */
 export function generateMoment(setup: MomentSetup): GeneratedMoment {
   for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
-    const candidate = { ...setup, seed: (setup.seed + attempt * 7919) >>> 0 };
+    const seed = (setup.seed + attempt * 7919) >>> 0;
+    const candidate = attempt < NEARER_AFTER ? { ...setup, seed } : bringNearer(setup, seed);
     const variation = solve(candidate);
     if (variation !== null) return { setup: candidate, variation, rejected: attempt };
   }

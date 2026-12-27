@@ -78,6 +78,8 @@ export class MomentScene extends Phaser.Scene {
   #moment: Moment | null = null;
   #before!: Snapshot;
   #net = new Net(1);
+  /** The net hangs still and is already drawn that way. */
+  #netStill = false;
   #stepper = new FixedStepper();
   #phase: Phase | null = null;
 
@@ -142,6 +144,7 @@ export class MomentScene extends Phaser.Scene {
     this.#moment = new Moment(setup);
     this.#before = snapshot(this.#moment.state);
     this.#net = new Net(1);
+    this.#netStill = false;
     this.#stepper = new FixedStepper();
     this.#phase = null;
     this.#queue.length = 0;
@@ -556,10 +559,15 @@ export class MomentScene extends Phaser.Scene {
     for (const image of this.#figures.slice(used)) image.setVisible(false);
 
     // Net and frame
-    drawNet(this.#netBehind.clear(), this.#net, 'back');
-    const front = this.#netFront.clear();
-    for (const face of ['left', 'right', 'roof'] as const) drawNet(front, this.#net, face);
-    drawFrame(front);
+    // A still net is drawn once: its many threads are the most expensive thing on the pitch.
+    const moving = this.#net.movement() > 0.004;
+    if (moving || !this.#netStill) {
+      drawNet(this.#netBehind.clear(), this.#net, 'back');
+      const front = this.#netFront.clear();
+      for (const face of ['left', 'right', 'roof'] as const) drawNet(front, this.#net, face);
+      drawFrame(front);
+      this.#netStill = !moving;
+    }
 
     // Ball
     const point = {

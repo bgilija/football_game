@@ -1,3 +1,4 @@
+import { renderChant } from './chant.ts';
 import { Crowd } from './crowd.ts';
 
 /** Synthesised placeholder sounds. M11 replaces them, the interface stays. */
@@ -22,10 +23,14 @@ export class Sound {
   #crowd: Crowd | null = null;
   #master: GainNode | null = null;
   readonly #createContext: () => AudioContext;
+  readonly #chant: Promise<AudioBuffer>;
   muted = false;
 
   constructor(createContext = () => new AudioContext()) {
     this.#createContext = createContext;
+    // Prepared while the game loads. Doing it at the first touch made the picture stop.
+    this.#chant =
+      typeof OfflineAudioContext === 'undefined' ? new Promise(() => {}) : renderChant();
   }
 
   /** Browsers allow sound only after a touch, so call this from a pointer event. */
@@ -45,7 +50,7 @@ export class Sound {
     this.#context = context;
     this.#master = master;
     this.#noise = noise;
-    this.#crowd = new Crowd(context, master);
+    this.#crowd = new Crowd(context, master, this.#chant);
   }
 
   setMuted(muted: boolean): void {

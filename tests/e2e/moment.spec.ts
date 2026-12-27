@@ -12,7 +12,7 @@ for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
     });
     // A free kick is hard on purpose. With this seed the same gesture scores even when the
     // finger is a little off, so the test checks the way from touch to goal, not luck.
-    await page.goto(`/?seed=${kind === 'freeKick' ? 180 : 11}&moment=${kind}`);
+    await page.goto(`/?seed=${kind === 'freeKick' ? 74 : 11}&moment=${kind}`);
     const thumb = await Thumb.start(page);
     const outcomes: string[] = [];
     // Errors of the foot and the keeper are part of the game, so it takes a few tries.

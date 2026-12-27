@@ -73,9 +73,9 @@ Newest last. Each entry: what, why, alternative.
     Practice therefore counts successes instead of goals.
 36. **The generator asks for more than the 15% of the plan** and confirms doubtful moments with new luck,
     because a sample can flatter. The gate measures again with luck the generator never saw.
-37. **Free kicks became a little easier** (about 15% for the `avg` bot, before 9%): the keeper sees the ball
-    0.38 s late instead of 0.3 and stands 1.4 m to the open side. Otherwise too few of them reach the
-    15% that the plan demands for every moment.
+37. **Free kicks stay hard** (about 11% for the `avg` bot, 9% before M3), as the owner wants. The generator
+    leaves out the places from which this player has no fair chance, and brings the ball nearer for a
+    weak one. Weaker keepers leave the corner behind the wall more open.
 38. **A slide is a jerk that ends with a lifted finger.** Without lifting, the start of a run was mistaken
     for a slide.
 39. **Without the ball, a lifted thumb stops steering**, and the player goes for a pass that is meant for him.

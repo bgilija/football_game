@@ -135,13 +135,18 @@ export class MomentGame {
 
   /** Lets browser tests see where things are, as a player would. */
   #publish(context: TouchContext): void {
-    const data = this.#parent.dataset;
-    data.phase = context.phase;
-    data.ready = String(context.canStrike);
-    data.player = `${Math.round(context.player.x)},${Math.round(context.player.y)}`;
-    data.pad = `${Math.round(context.pad.x)},${Math.round(context.pad.y)},${Math.round(context.pad.radius)}`;
     const goal = this.#scene.goalInView;
-    data.goal = `${Math.round(goal.x * this.#zoom)},${Math.round(goal.y * this.#zoom)}`;
-    data.metre = (goal.metre * this.#zoom).toFixed(2);
+    const list = (...values: number[]): string => values.map(Math.round).join(',');
+    this.#show('phase', context.phase);
+    this.#show('ready', String(context.canStrike));
+    this.#show('player', list(context.player.x, context.player.y));
+    this.#show('pad', list(context.pad.x, context.pad.y, context.pad.radius));
+    this.#show('goal', list(goal.x * this.#zoom, goal.y * this.#zoom));
+    this.#show('metre', (goal.metre * this.#zoom).toFixed(2));
+  }
+
+  #show(name: string, value: string): void {
+    const { dataset } = this.#parent;
+    if (dataset[name] !== value) dataset[name] = value;
   }
 }
