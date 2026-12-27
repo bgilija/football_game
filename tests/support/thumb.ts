@@ -23,7 +23,7 @@ export class Thumb {
 
   async waitFor(...phases: string[]): Promise<void> {
     const selector = phases.map((phase) => `.pitch[data-phase="${phase}"]`).join(',');
-    await this.#page.locator(selector).waitFor({ timeout: 15_000 });
+    await this.#page.locator(selector).waitFor({ timeout: 45_000 });
   }
 
   /** Waits until a kick can start, or until the moment is over. */

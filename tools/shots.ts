@@ -1,4 +1,5 @@
 import { mkdir, rm } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { chromium, type Page } from '@playwright/test';
 import { ALL_KINDS, MOMENT_KINDS, type MomentKind } from '@pk/core';
 import { languages } from '@pk/ui';
@@ -166,20 +167,30 @@ try {
       return parts.map((kinds, part) => ({ language, viewport, kinds, first: part === 0 }));
     }),
   );
+  // Every page draws a whole game. More of them than processors would almost stand still.
+  const shoot = async ({
+    language,
+    viewport,
+    kinds,
+    first,
+  }: (typeof jobs)[number]): Promise<void> => {
+    const context = await browser.newContext({
+      viewport,
+      deviceScaleFactor: 3,
+      hasTouch: true,
+      isMobile: true,
+      locale: language,
+    });
+    const page = await context.newPage();
+    const suffix = `${language}-${viewport.width}x${viewport.height}`;
+    if (first) await saveScreens(page, suffix);
+    await playMoments(page, suffix, kinds);
+    await context.close();
+  };
+  const queue = [...jobs];
   await Promise.all(
-    jobs.map(async ({ language, viewport, kinds, first }) => {
-      const context = await browser.newContext({
-        viewport,
-        deviceScaleFactor: 3,
-        hasTouch: true,
-        isMobile: true,
-        locale: language,
-      });
-      const page = await context.newPage();
-      const suffix = `${language}-${viewport.width}x${viewport.height}`;
-      if (first) await saveScreens(page, suffix);
-      await playMoments(page, suffix, kinds);
-      await context.close();
+    Array.from({ length: Math.min(jobs.length, availableParallelism()) }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) await shoot(job);
     }),
   );
   const lab = await browser.newPage({
