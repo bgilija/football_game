@@ -7,8 +7,11 @@ export interface ClubName {
   readonly short: string;
 }
 
-/** Invented clubs from invented towns, until the world of M5 is generated. */
+/** Invented clubs from invented towns for the quick match. */
 export const CLUBS: readonly ClubName[] = clubs;
 
 /** Common surnames, used without first names. */
 export const SURNAMES: readonly string[] = surnames;
+
+export * from './look.ts';
+export { SYMBOLS } from './symbols.ts';

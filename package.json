@@ -23,7 +23,8 @@
     "gate": "node tools/gate.ts",
     "shots": "node tools/shots.ts",
     "play": "node tools/not-ready.ts play M2",
-    "season": "node tools/not-ready.ts season M5",
+    "season": "node tools/season.ts",
+    "world": "node tools/world/build.ts",
     "build:android": "node tools/not-ready.ts build:android M13"
   },
   "devDependencies": {

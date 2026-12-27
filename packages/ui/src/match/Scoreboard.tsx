@@ -23,7 +23,7 @@ export function Scoreboard({ language, fixture, match }: Props) {
     ];
     return (
       <div class={own ? 'ours' : ''}>
-        <Crest name={fixture.clubs[side].name} own={own} />
+        <Crest look={fixture.clubs[side].look} />
         <p>
           <span>{fixture.clubs[side].name}</span>
           <small>{own ? translate(language, 'match.yourTeam') : '\u00a0'}</small>

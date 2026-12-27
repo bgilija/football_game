@@ -36,7 +36,7 @@ for (const bench of [false, true]) {
 
 test('leaving a match asks first', async ({ page }) => {
   await page.goto('/?seed=5');
-  await page.getByRole('button', { name: /^(Play|Igraj)$/ }).tap();
+  await page.getByRole('button', { name: /^(Quick match|Brza utakmica)$/ }).tap();
   await page.locator('.setup .play').tap();
   await page.locator('.live header button').first().tap();
   const dialog = page.getByRole('dialog');

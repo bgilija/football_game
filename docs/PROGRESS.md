@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M5 (the world). M4 is finished.
+**Current milestone:** M6 (the career). M5 is finished.
 
 | Milestone | State       |
 | --------- | ----------- |
@@ -9,12 +9,14 @@
 | M2        | finished    |
 | M3        | finished    |
 | M4        | finished    |
-| M5–M14    | not started |
+| M5        | finished    |
+| M6–M14    | not started |
 
 ## Next step
 
-M5, plan section 8: countries, leagues, clubs and players from free sources, checked against real names, and
-the simulation of whole seasons. `createSquad` and the names in `packages/content` are placeholders for it.
+M6, plan section 9: growth of attributes with age and training, contracts, transfers, national team, injuries and
+retirement. `GameScreen.tsx` already plays seasons with fixed attributes from `world/fixture.ts`, which the career
+replaces. Raise `SAVE_VERSION` when the save gets a person. `squadOf` needs a way to hold transferred players.
 
 ## Known bugs
 

@@ -17,7 +17,7 @@ export async function playWholeMatch(
     readonly onStage?: (stage: string) => Promise<void>;
   } = {},
 ): Promise<TouchedMatch> {
-  await page.getByRole('button', { name: /^(Play|Igraj)$/ }).tap();
+  await page.getByRole('button', { name: /^(Quick match|Brza utakmica)$/ }).tap();
   await options.onStage?.('setup');
   if (options.bench) await page.getByRole('button', { name: /^(On the bench|Sa klupe)$/ }).tap();
   await page.locator('.setup .play').tap();

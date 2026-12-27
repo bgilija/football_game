@@ -150,3 +150,24 @@ Newest last. Each entry: what, why, alternative.
 72. **A result in a match goes on by itself after 2.6 s**, so that a match lasts 2.5 to 4 minutes.
 73. **The pixel font Jersey 15 arrived in M4** instead of M10, because the independent review asked for it. Six open
     fonts were compared. Pixelify Sans was tried first, but its 2 and 8 and its 5 and S look alike.
+74. **City names in Europe are written by hand** in their own language, the others come from Natural Earth. It knows
+    too few cities of small countries and uses English names, and the free Wikidata server could not answer
+    for whole countries. A city may have several clubs.
+75. **Lists of real names are committed only as test data** (`tests/data`): 11,762 clubs from openfootball (CC0) and
+    1,442 famous players from Wikidata (CC0), in a normalized form that is of no use for anything else.
+76. **Results are calculated when somebody looks at them.** They follow from the seed, the strengths and the
+    leagues, which only change once a year. The save holds no tables, so twenty years need less than 100 KB,
+    and every league of the world is played match by match. The plan expected short cuts for far countries.
+77. **Played matches overrule calculated ones.** Only results of the followed club are stored, until the season ends.
+78. **Players are calculated as well.** Every place in a squad has generations with their own seed, so people age,
+    leave and are replaced without being saved. Transfers in M6 will need exceptions to this.
+79. **Small leagues meet more often**: four times with ten clubs, three times with eleven or twelve.
+80. **The average strength of a country never changes.** Clubs rise and fall within it. Otherwise the noise of many
+    years would move whole countries.
+81. **Seasons can already be played with a club**, before careers exist. The person plays or skips the matches of
+    the club and has fixed attributes a little above it. This makes the world playable now.
+82. **zod checks name packs** (its small build). Saves are checked by a hash and a version, because only the game
+    writes them.
+83. **Changed names are kept outside of the saves**, for all games together, so a bad pack can never damage one.
+84. **Disputed territories are left out** of the list of countries and of the cities, so that the game takes no side.
+    The owner can change both lists in `tools/world`.

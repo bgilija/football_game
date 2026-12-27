@@ -15,7 +15,16 @@ import {
   type ScenarioName,
   type Situation,
 } from '@pk/bots';
-import { ALL_KINDS, type PlayablePosition } from '@pk/core';
+import { WORLD } from '@pk/content/world';
+import {
+  ALL_KINDS,
+  createWorld,
+  hashState,
+  readSave,
+  World,
+  writeSave,
+  type PlayablePosition,
+} from '@pk/core';
 import { matchSeconds } from '@pk/ui';
 
 export type ShotJob =
@@ -35,6 +44,7 @@ export type ShotJob =
     }
   | { readonly task: 'solvable'; readonly first: number; readonly count: number }
   | { readonly task: 'league'; readonly seed: number; readonly seasons: number }
+  | { readonly task: 'world'; readonly seed: number; readonly seasons: number }
   | {
       readonly task: 'matches';
       readonly bot: BotName;
@@ -42,6 +52,49 @@ export type ShotJob =
       readonly seed: number;
       readonly matches: number;
     };
+
+/** Seasons that a world plays without a fault, with a save and a check after each of them. */
+function playSeasons(seed: number, seasons: number): { seasons: number; fault: string | null } {
+  let world = createWorld(WORLD, seed, 2026);
+  world.state.club = seed;
+  const clubs = WORLD.strengths.length;
+  for (let done = 0; done < seasons; done++) {
+    try {
+      for (let week = 0; week < 52; week++) {
+        for (const appointment of world.appointments()) {
+          const { score, winner } = world.outcome(appointment);
+          world.record(appointment, score, appointment.knockout ? winner : null);
+        }
+        world.advance();
+      }
+      const all = world.state.leagues.flat(2);
+      if (all.length !== clubs || new Set(all).size !== clubs) throw new Error('a club is lost');
+      if (world.state.honours.at(-2)?.countries.some((each) => each === null)) {
+        throw new Error('a country has no champion');
+      }
+      WORLD.countries.forEach((_, country) => {
+        world.state.leagues[country]?.forEach((_clubs, level) => {
+          const rows = world.table(country, level);
+          const goals = rows.reduce((sum, row) => sum + row.scored - row.conceded, 0);
+          const games = rows.reduce((sum, row) => sum + row.won - row.lost, 0);
+          if (goals !== 0 || games !== 0) throw new Error(`wrong table ${country}/${level}`);
+        });
+      });
+      const text = writeSave(
+        { world: world.state, position: 'striker', match: null, ratings: [] },
+        0,
+      );
+      const saved = readSave(text);
+      if (!saved.ok) throw new Error(`the save is ${saved.problem}`);
+      if (hashState(saved.game.world) !== hashState(world.state))
+        throw new Error('the save differs');
+      world = new World(WORLD, saved.game.world);
+    } catch (error) {
+      return { seasons: done, fault: `seed ${seed}, season ${done + 1}: ${String(error)}` };
+    }
+  }
+  return { seasons, fault: null };
+}
 
 /** Matches of a bot who starts in one position. */
 export interface MatchSample {
@@ -107,6 +160,8 @@ function run(job: ShotJob): unknown {
       return measureScenario(job.scenario, job.seed, job.seeds);
     case 'league':
       return simulateLeagues(job.seed, job.seasons);
+    case 'world':
+      return playSeasons(job.seed, job.seasons);
     case 'matches':
       return playMatches(job.bot, job.position, job.seed, job.matches);
     case 'solvable':

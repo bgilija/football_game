@@ -1,4 +1,5 @@
 import { CLUBS, SURNAMES } from '@pk/content';
+import { PEOPLE, WORLD_CLUBS } from '@pk/content/world';
 import { languages } from '@pk/ui';
 import { expect, test } from '@playwright/test';
 import { appConfig } from '../../app.config.ts';
@@ -33,6 +34,8 @@ test('the pixel font has every letter of both languages', async ({ page }) => {
       [
         ...Object.values(languages).flatMap(({ messages }) => Object.values(messages)),
         ...SURNAMES,
+        ...WORLD_CLUBS.flatMap(({ name, city }) => [name, city]),
+        ...Object.values(PEOPLE).flatMap(({ first, last }) => [...first, ...last]),
         ...CLUBS.map(({ name }) => name),
       ].join(''),
     ),

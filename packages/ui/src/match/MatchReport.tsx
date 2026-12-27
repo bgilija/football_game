@@ -1,4 +1,4 @@
-import { clockOf, type Match, type TeamSide } from '@pk/core';
+import { clockOf, type Match, type Score, type TeamSide } from '@pk/core';
 import { Icon } from '../Icon.tsx';
 import { translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { summary } from './feed.ts';
@@ -10,18 +10,29 @@ interface Props {
   readonly language: Language;
   readonly fixture: Fixture;
   readonly match: Match;
-  readonly onAgain: () => void;
+  readonly nextLabel: MessageKey;
+  readonly penalties: Score | null;
+  readonly onNext: () => void;
   readonly onBack: () => void;
 }
 
 /** Events that are worth reading after the match. */
 const IMPORTANT = new Set(['goal', 'secondYellow', 'red']);
 
-export function MatchReport({ language, fixture, match, onAgain, onBack }: Props) {
+export function MatchReport({
+  language,
+  fixture,
+  match,
+  nextLabel,
+  penalties,
+  onNext,
+  onBack,
+}: Props) {
   const text = (key: MessageKey): string => translate(language, key);
   const { score, teams, me, events, stoppage } = match.state;
   const mySide: TeamSide = fixture.setup.me?.side ?? 0;
-  const lead = score[mySide] - score[mySide === 0 ? 1 : 0];
+  const decided = penalties ?? score;
+  const lead = decided[mySide] - decided[mySide === 0 ? 1 : 0];
   const verdict = lead > 0 ? 'match.win' : lead < 0 ? 'match.loss' : 'match.draw';
   const total = Math.max(1, teams[0].stats.possession + teams[1].stats.possession);
   const rows: readonly (readonly [MessageKey, (side: TeamSide) => string])[] = [
@@ -51,6 +62,11 @@ export function MatchReport({ language, fixture, match, onAgain, onBack }: Props
       <ResultPicture mood={lead > 0 ? 'win' : lead < 0 ? 'loss' : 'draw'} />
       <h2 class={lead > 0 ? 'win' : lead < 0 ? 'loss' : ''}>{text(verdict)}</h2>
       <Scoreboard language={language} fixture={fixture} match={match} />
+      {penalties && (
+        <p class="penalties">
+          {text('match.penalties')} {penalties[0]}:{penalties[1]}
+        </p>
+      )}
       {me && (
         <div class="my-result">
           <p
@@ -102,8 +118,8 @@ export function MatchReport({ language, fixture, match, onAgain, onBack }: Props
         <button type="button" onClick={onBack}>
           {text('moment.back')}
         </button>
-        <button type="button" class="keep" onClick={onAgain}>
-          {text('match.again')}
+        <button type="button" class="keep" onClick={onNext}>
+          {text(nextLabel)}
         </button>
       </footer>
     </section>

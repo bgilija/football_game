@@ -4,8 +4,8 @@ A retro football career game for phones. You guide one player from the age of 16
 retirement: play the key moments of each match with realistic ball physics, and live
 the player's life between matches. Offline, portrait, English and Serbian.
 
-**Status:** early development. All 21 kinds of chances can be played, with teammates and opponents.
-There is no whole match, season or career yet.
+**Status:** early development. Whole matches and seasons can be played with any of 3,037 invented clubs, with leagues,
+cups and continental cups. The player's own career does not exist yet.
 Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and the full specification, in
 Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 
@@ -20,14 +20,16 @@ Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 
 ## Commands
 
-| Command                 | What it does                                                         |
-| ----------------------- | -------------------------------------------------------------------- |
-| `npm run dev`           | development server                                                   |
-| `npm run verify`        | lint, types, unit tests, commit rules and browser tests              |
-| `npm run gate -- M3`    | every check up to a milestone, ending in `GATE M3: PASS` or `FAIL`   |
-| `npm run shots`         | screenshots of all screens in 3 phone sizes, into `artifacts/shots/` |
-| `npm run check:commits` | author and wording rules for the commit history                      |
-| `npm run format`        | formats all files                                                    |
+| Command                  | What it does                                                         |
+| ------------------------ | -------------------------------------------------------------------- |
+| `npm run dev`            | development server                                                   |
+| `npm run verify`         | lint, types, unit tests, commit rules and browser tests              |
+| `npm run gate -- M3`     | every check up to a milestone, ending in `GATE M3: PASS` or `FAIL`   |
+| `npm run shots`          | screenshots of all screens in 3 phone sizes, into `artifacts/shots/` |
+| `npm run season -- RS 3` | tables of a country for some seasons, here three in Serbia           |
+| `npm run world`          | makes the committed clubs and leagues again from their sources       |
+| `npm run check:commits`  | author and wording rules for the commit history                      |
+| `npm run format`         | formats all files                                                    |
 
 `npm run play`, `season` and `build:android` are reserved and explain when they arrive.
 

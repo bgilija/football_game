@@ -56,8 +56,9 @@ async function saveMenu(page: Page, file: string): Promise<void> {
   const clipped = await page.evaluate(
     () =>
       [...document.querySelectorAll('body *')].filter((element) => {
-        // Lists may be longer than the screen, and the pitch waits behind other screens.
-        if (element.closest('.feed, .details, .match > .moment')) return false;
+        // Long lists scroll, and the pitch waits behind other screens.
+        if (element.closest('.feed, .details, .match > .moment, .scroll > *, .hidden'))
+          return false;
         const box = element.getBoundingClientRect();
         return (
           element.scrollWidth > element.clientWidth + 1 ||
@@ -92,6 +93,63 @@ async function saveMatch(page: Page, suffix: string): Promise<void> {
         await save({ setup: '0-setup', announce: '1-chance', report: '4-report' }[stage] ?? stage);
     },
   });
+}
+
+/** A new game and every page of the season and the world. */
+async function saveSeason(page: Page, suffix: string): Promise<void> {
+  await page.goto('http://localhost:4174/?seed=7');
+  let count = 0;
+  const save = async (name: string): Promise<void> => {
+    await page.waitForTimeout(200);
+    const number = String(++count).padStart(2, '0');
+    await saveMenu(page, `${outDir}/season-${number}-${name}-${suffix}.png`);
+  };
+  const tap = (selector: string): Promise<void> => page.locator(selector).first().tap();
+  const back = (): Promise<void> => tap('.page > header button');
+  await tap('.title .play');
+  await page.locator('[data-slot="1"]').waitFor();
+  await tap('[data-slot="1"]');
+  await save('position');
+  await tap('.page > footer button');
+  await save('club');
+  await tap('[data-choose="country"]');
+  await save('country');
+  await tap('[data-country="RS"]');
+  await tap('[data-club]');
+  // Results only, up to the winter, so that every page has something to show.
+  for (let i = 0; i < 17; i++) {
+    const skip = page.locator('.next-match .quiet');
+    if (await skip.count()) await skip.tap();
+    else await tap('.next-match .play');
+    await page.waitForTimeout(80);
+  }
+  await save('season');
+  await tap('[data-go="country"]');
+  await save('table');
+  for (const [index, name] of ['results', 'cup'].entries()) {
+    await page
+      .locator('.tabs')
+      .first()
+      .locator('button')
+      .nth(index + 1)
+      .tap();
+    await save(name);
+  }
+  await back();
+  await tap('[data-go="world"]');
+  await save('world');
+  await tap('.page .wide');
+  await save('continent');
+  await back();
+  await back();
+  await tap('.team');
+  await save('club-page');
+  await page.locator('.actions button').last().tap();
+  await save('editor');
+  await page.goto('http://localhost:4174/');
+  await tap('.title .play');
+  await page.locator('.slots .game').waitFor();
+  await save('slots');
 }
 
 /** Plays every kind of moment by touch and stops at the situations worth judging. */
@@ -217,7 +275,10 @@ try {
     const page = await context.newPage();
     const suffix = `${language}-${viewport.width}x${viewport.height}`;
     if (first) await saveScreens(page, suffix);
-    if (first && named.length === 0) await saveMatch(page, suffix);
+    if (first && named.length === 0) {
+      await saveSeason(page, suffix);
+      await saveMatch(page, suffix);
+    }
     await playMoments(page, suffix, kinds);
     await context.close();
   };

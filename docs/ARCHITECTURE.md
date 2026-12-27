@@ -9,13 +9,13 @@ app.config.ts ──► ui ──► game ──► core
 
 An arrow means "imports". `core` imports nothing, so bots can play thousands of matches in Node.
 
-| Package   | Responsibility                                              | State                  |
-| --------- | ----------------------------------------------------------- | ---------------------- |
-| `core`    | physics, AI, match, world, career, life, economy, save      | physics, AI, match     |
-| `content` | items, events, sponsors and leagues as JSON, with schemas   | club names, surnames   |
-| `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab      |
-| `ui`      | Preact screens in a DOM layer above the canvas, translation | title, match, practice |
-| `bots`    | automatic players and balance measurements                  | moments, matches       |
+| Package   | Responsibility                                              | State                |
+| --------- | ----------------------------------------------------------- | -------------------- |
+| `core`    | physics, AI, match, world, career, life, economy, save      | up to world and save |
+| `content` | items, events, sponsors and leagues as JSON, with schemas   | world, crests, names |
+| `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab    |
+| `ui`      | Preact screens in a DOM layer above the canvas, translation | match, season, world |
+| `bots`    | automatic players and balance measurements                  | moments, matches     |
 
 Packages are npm workspaces that export TypeScript source. Vite bundles them for the app, and Node
 runs them directly by stripping types, so there is no separate build step for tools.
@@ -113,6 +113,29 @@ its events. When `state.request` is set, the moment has to be played and its `su
 `packages/bots/src/match-play.ts` plays whole matches and `season.ts` whole leagues. In `packages/ui`,
 `match/feed.ts` puts events into words, `match/pace.ts` decides how long they stay, and `MatchScreen.tsx`
 switches between the report and `MomentStage.tsx`, which practice uses too.
+
+## The world
+
+`npm run world` makes `packages/content/src/world.json` from `tools/world`: `countries.ts` and `cities.ts` say what
+exists, `words.ts` holds the dictionaries, `fetch.ts` downloads the sources into `artifacts/sources`, and
+`names.ts` refuses everything that is too near to a real name. The result is committed. Changing any of these
+changes the world for everybody, so do it only before the first release.
+
+`packages/core/src/world` knows clubs only as numbers:
+
+- `calendar.ts`: 52 weeks from July. Each country has a _phase_, the weeks since its season began.
+- `league.ts` and `results.ts`: fixtures, tables, quick results and penalties.
+- `world.ts`: `World` answers questions (`table`, `leagueRound`, `cup`, `groups`, `knockouts`) for the present week
+  and `advance()` goes to the next one. `appointments()` are the matches of the followed club, `record()` writes a
+  played result down, and `outcome()` tells how a match ends when nobody plays it.
+- `people.ts`: `squadOf` calculates the players of a club for a year.
+
+`packages/core/src/save` writes and reads files with a version, a hash and migrations. **To change what is saved,
+raise `SAVE_VERSION` and add a migration.** `packages/ui/src/world/storage.ts` keeps three slots in IndexedDB: a new
+file is read back before it replaces the old one, which stays as a backup.
+
+`packages/content/src/pack.ts` checks files with changed names. `Names` in `packages/ui/src/world/names.ts` turns
+numbers into words with these changes applied. `npm run season -- RS 3` prints tables in the terminal.
 
 ## On the screen
 

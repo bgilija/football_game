@@ -1,8 +1,9 @@
-import { CLUBS, SURNAMES, type ClubName } from '@pk/content';
+import { CLUBS, lookFrom, SURNAMES, type Look } from '@pk/content';
 import {
   createSquad,
   evenAttributes,
   Rng,
+  seedFromText,
   type MatchSetup,
   type PlayablePosition,
   type TeamSide,
@@ -17,10 +18,17 @@ export interface Choices {
   readonly starts: boolean;
 }
 
+export interface TeamName {
+  readonly name: string;
+  /** Three letters for the scoreboard. */
+  readonly short: string;
+  readonly look: Look;
+}
+
 /** A match with the names that the core does not know. */
 export interface Fixture {
   readonly setup: MatchSetup;
-  readonly clubs: readonly [ClubName, ClubName];
+  readonly clubs: readonly [TeamName, TeamName];
   readonly names: readonly [ReadonlyMap<number, string>, ReadonlyMap<number, string>];
 }
 
@@ -34,10 +42,12 @@ const NUMBERS: Readonly<Record<PlayablePosition, readonly [first: number, bench:
 
 const STRENGTH = 58;
 
-/** A single match without a career around it, which comes in M6. */
+/** A quick match outside of the world. */
 export function createFixture(seed: number, choices: Choices): Fixture {
   const rng = Rng.fromSeed(seed).fork('fixture');
-  const [mine, theirs] = rng.shuffle(CLUBS) as [ClubName, ClubName];
+  const [mine, theirs] = rng
+    .shuffle(CLUBS)
+    .map((club) => ({ ...club, look: lookFrom(seedFromText(club.name)) })) as [TeamName, TeamName];
   const surnames = rng.shuffle(SURNAMES);
   const side: TeamSide = rng.chance(0.5) ? 0 : 1;
   const own = createSquad(STRENGTH, rng.fork('own'));

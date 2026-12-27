@@ -24,3 +24,7 @@
 - Slides look like slides: feet first in every direction, with torn grass behind them.
 - Whole matches: a minute-by-minute report with a small pitch, three to nine chances of your own, rating, energy,
   cards, injuries and substitutions, a start from the bench and a report at the end.
+- The world: 143 countries, 207 leagues and 3,037 invented clubs with badges and squads. Leagues, cups, promotion,
+  continental cups and tournaments of nations, played as whole seasons with a club of your choice.
+- Three saved games with backups. A match that was left goes on after the last chance.
+- Every club, league and player can be renamed, and names can be taken to another device.
