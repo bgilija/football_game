@@ -34,8 +34,8 @@ these. A player who does nothing succeeds in 0-15%.
 | freeKick     | 12%     |
 | corner       | 60%     |
 | interception | 81%     |
-| slideTackle  | 73%     |
-| block        | 67%     |
+| slideTackle  | 79%     |
+| block        | 75%     |
 | track        | 77%     |
 | clearance    | 78%     |
 | getOpen      | 100%    |
