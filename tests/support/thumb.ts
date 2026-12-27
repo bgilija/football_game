@@ -97,19 +97,40 @@ export class Thumb {
     const { width, height } = this.#page.viewportSize() ?? { width: 390, height: 844 };
     const x = width / 2;
     const y = height * 0.9;
+    const [metre = 8] = await this.#read('metre');
     let down = false;
     let shown = false;
-    for (let i = 0; i < 200 && (await this.phase()) === 'live'; i++) {
-      const [playerX = 0, playerY = 0] = await this.#read('player');
-      const [spotX, spotY] = await this.#read('spot');
-      if (spotX === undefined || spotY === undefined) break;
+    let last = { dx: 0, dy: 0, time: 0 };
+    let speed = { x: 0, y: 0, delay: 0 };
+    const end = Date.now() + 20_000;
+    while (Date.now() < end) {
+      // Both places from the same picture: the view moves between two of them.
+      const seen = await this.#page.locator('.pitch').evaluate((pitch) => {
+        const { phase, player = '', spot = '' } = (pitch as HTMLElement).dataset;
+        return { phase, player: player.split(',').map(Number), spot: spot.split(',').map(Number) };
+      });
+      const [playerX = 0, playerY = 0] = seen.player;
+      const [spotX, spotY] = seen.spot;
+      if (seen.phase !== 'live' || spotX === undefined || spotY === undefined) break;
       const dx = spotX - playerX;
       const dy = spotY - playerY;
       const away = Math.hypot(dx, dy);
+      const time = Date.now();
+      if (last.time > 0 && (dx !== last.dx || dy !== last.dy)) {
+        const delay = Math.max(1, time - last.time);
+        speed = { x: (dx - last.dx) / delay, y: (dy - last.dy) / delay, delay };
+      }
+      if (last.time === 0 || dx !== last.dx || dy !== last.dy) last = { dx, dy, time };
+      // Where he will be when this touch shows: a slow computer draws only a few pictures.
+      const ahead = Math.min(1000, speed.delay + 60);
+      const restX = dx + speed.x * ahead;
+      const restY = dy + speed.y * ahead;
+      const rest = Math.hypot(restX, restY);
       if (!down) await this.#touch('touchStart', x, y);
       down = true;
-      const push = away < 6 ? 0 : Math.min(45, 8 + away * 0.8) / away;
-      await this.#touch('touchMove', x + dx * push, y + dy * push);
+      // The circle has a radius of 1.6 m, so there is no need to be exact.
+      const push = rest < 0.8 * metre ? 0 : Math.min(45, 8 + rest * 0.8) / rest;
+      await this.#touch('touchMove', x + restX * push, y + restY * push);
       if (during && !shown && away < 10) {
         shown = true;
         // Stands still meanwhile, or he would run out of the circle again.

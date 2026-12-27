@@ -75,6 +75,7 @@ const OTHERS = {
 
 for (const [kind, control] of Object.entries(OTHERS)) {
   test(`${kind}: can be played by touch to a result`, async ({ page }) => {
+    test.setTimeout(150_000);
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
     await page.goto(`/?seed=21&moment=${kind}`);
@@ -85,7 +86,7 @@ for (const [kind, control] of Object.entries(OTHERS)) {
     } else if (control === 'meet') {
       await thumb.meet();
       // On a busy computer the thumb steers late and may miss the circle, so it tries again.
-      for (let attempt = 1; attempt < 6 && (await thumb.phase()) !== 'meet'; attempt++) {
+      for (let attempt = 1; attempt < 8 && (await thumb.phase()) !== 'meet'; attempt++) {
         await page.locator('.result').waitFor({ timeout: 20_000 });
         await next(page, attempt);
         await thumb.waitFor('live');
