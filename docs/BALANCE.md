@@ -16,28 +16,28 @@ Measured by the gates with 6,000 shots each, aimed at a corner, without blocks. 
 ## Success in whole moments
 
 The `avg` bot over 1,000 seeds, before the generator removes hopeless ones. The plan has no targets for
-these. A player who does nothing succeeds in 0-13%, except for clearances (64%), which teammates also make.
+these. A player who does nothing succeeds in 0-15%.
 
 | Moment       | Success |
 | ------------ | ------- |
-| oneOnOne     | 72%     |
-| edgeShot     | 19%     |
-| volley       | 42%     |
-| header       | 67%     |
-| rebound      | 84%     |
-| finalPass    | 84%     |
-| cross        | 69%     |
+| oneOnOne     | 77%     |
+| edgeShot     | 36%     |
+| volley       | 52%     |
+| header       | 57%     |
+| rebound      | 85%     |
+| finalPass    | 83%     |
+| cross        | 70%     |
 | switchPlay   | 91%     |
-| oneTwo       | 70%     |
-| counter      | 35%     |
-| penalty      | 71%     |
-| freeKick     | 11%     |
-| corner       | 62%     |
-| interception | 96%     |
-| slideTackle  | 77%     |
-| block        | 76%     |
-| track        | 99%     |
-| clearance    | 86%     |
+| oneTwo       | 82%     |
+| counter      | 46%     |
+| penalty      | 82%     |
+| freeKick     | 12%     |
+| corner       | 60%     |
+| interception | 81%     |
+| slideTackle  | 73%     |
+| block        | 67%     |
+| track        | 77%     |
+| clearance    | 78%     |
 | getOpen      | 100%    |
-| beatOffside  | 32%     |
-| wingRun      | 75%     |
+| beatOffside  | 36%     |
+| wingRun      | 76%     |

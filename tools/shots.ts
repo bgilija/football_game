@@ -78,10 +78,19 @@ async function playMoments(
     };
     await page.goto(`http://localhost:4174/?seed=5&moment=${kind}`);
     let thumb = await Thumb.start(page);
+    /** On a slow computer a picture can outlast the moment. Then it is started again. */
+    const waitForPlay = async (): Promise<void> => {
+      await thumb.waitFor('live', 'over');
+      for (let i = 0; i < 4 && (await thumb.phase()) !== 'live'; i++) {
+        await page.reload();
+        thumb = await Thumb.start(page);
+        await thumb.waitFor('live', 'over');
+      }
+    };
     await thumb.waitFor('intro');
     await page.waitForTimeout(500);
     await save('1-intro');
-    await thumb.waitFor('live');
+    await waitForPlay();
     if (info.side === 'defence' && info.meetAt === null) {
       await thumb.push(0, -50, 700, () => save('2-run'));
     } else if (kind === 'oneOnOne' || kind === 'counter') {
@@ -94,7 +103,7 @@ async function playMoments(
       // Taking a picture lasts longer than the ball flies, so the tap needs a second try.
       await page.reload();
       thumb = await Thumb.start(page);
-      await thumb.waitFor('live');
+      await waitForPlay();
       await thumb.meet();
       if ((await thumb.phase()) === 'meet') await thumb.tapBall(-0.4, 0.2, () => save('4-ball'));
       await page.waitForTimeout(260);

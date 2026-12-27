@@ -106,3 +106,6 @@ Newest last. Each entry: what, why, alternative.
     the played person defends: that silently ended most interceptions before he reached the ball.
 52. **The schedule of computer players counts from the kick at set pieces**, so that waiting before a free kick
     does not change what happens after a rebound.
+53. **Teammates keep four metres apart instead of 3.6**, and push harder to do so. With longer moments, two
+    defenders running back side by side sometimes stayed too close, and the check of plan section 6.2
+    fell to 94.5%.

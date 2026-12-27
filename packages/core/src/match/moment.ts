@@ -1293,8 +1293,8 @@ export class Moment {
       for (const mate of s.others) {
         if (mate.id === player.id || mate.side !== player.side) continue;
         const gap = distance(mate, player);
-        if (gap > 3.6 || gap === 0) continue;
-        const push = (3 * (3.6 - gap)) / gap;
+        if (gap > 4 || gap === 0) continue;
+        const push = (4.5 * (4 - gap)) / gap;
         wantX += (player.x - mate.x) * push;
         wantY += (player.y - mate.y) * push;
       }
