@@ -1,3 +1,5 @@
+import { renderChant } from './chant.ts';
+
 /** Resonances of an open mouth, which turn a buzz into a vowel. Hertz. */
 const VOWELS = {
   aah: [760, 1250],
@@ -5,15 +7,21 @@ const VOWELS = {
 } as const;
 
 const VOICES = 18;
+/** Barely there: on its own a murmur sounds like hiss, so the chant carries the background. */
+const MURMUR = 0.035;
+const CHANT = 1;
 
 /**
- * Supporters without recordings: a deep murmur, and many slightly different voices that
+ * Supporters without recordings: a rhythmic chant in the background, and for goals many slightly different voices that
  * sing a vowel together. Plain filtered noise sounded like rustling.
  */
 export class Crowd {
   readonly #context: BaseAudioContext;
   readonly #output: AudioNode;
   readonly #murmur: GainNode;
+  readonly #chant: GainNode;
+  /** Resolves when the chant has been rendered and plays. */
+  readonly ready: Promise<void>;
 
   constructor(context: BaseAudioContext, output: AudioNode) {
     this.#context = context;
@@ -39,25 +47,39 @@ export class Crowd {
     soften.type = 'lowpass';
     soften.frequency.value = 700;
     this.#murmur = context.createGain();
-    this.#murmur.gain.value = 0.12;
+    this.#murmur.gain.value = MURMUR;
     source.connect(body).connect(soften).connect(this.#murmur).connect(output);
     source.start();
+
+    this.#chant = context.createGain();
+    this.#chant.gain.value = CHANT;
+    this.#chant.connect(output);
+    this.ready = renderChant().then((loop) => {
+      const singers = context.createBufferSource();
+      singers.buffer = loop;
+      singers.loop = true;
+      singers.connect(this.#chant);
+      singers.start();
+    });
   }
 
-  /** 0-1: the murmur grows while everybody waits for the shot. */
+  /** 0-1: the singing fades and a murmur grows while everybody waits for the shot. */
   tension(level: number): void {
     const { currentTime } = this.#context;
-    this.#murmur.gain.setTargetAtTime(0.12 + 0.2 * level, currentTime, 0.3);
+    this.#murmur.gain.setTargetAtTime(MURMUR + 0.12 * level, currentTime, 0.3);
+    this.#chant.gain.setTargetAtTime(CHANT * (1 - 0.75 * level), currentTime, 0.35);
   }
 
   goal(): void {
-    this.#sing('aah', { volume: 1.5, attack: 0.14, hold: 1.3, release: 1.6, glide: 1.12 });
-    this.#surge(0.55, 1.5);
+    this.#sing('aah', { volume: 3, attack: 0.14, hold: 1.3, release: 1.6, glide: 1.12 });
+    this.#surge(0.4, 1.5);
+    this.#pause(2.6);
   }
 
   miss(): void {
-    this.#sing('ooh', { volume: 0.8, attack: 0.1, hold: 0.25, release: 0.7, glide: 0.8 });
-    this.#surge(0.2, 0.3);
+    this.#sing('ooh', { volume: 1.5, attack: 0.1, hold: 0.25, release: 0.7, glide: 0.8 });
+    this.#surge(0.14, 0.3);
+    this.#pause(1);
   }
 
   #surge(level: number, seconds: number): void {
@@ -65,7 +87,16 @@ export class Crowd {
     const now = this.#context.currentTime;
     gain.cancelScheduledValues(now);
     gain.setTargetAtTime(level, now, 0.1);
-    gain.setTargetAtTime(0.12, now + seconds, 0.7);
+    gain.setTargetAtTime(MURMUR, now + seconds, 0.7);
+  }
+
+  /** The chant stops for a cheer or a groan and then comes back. */
+  #pause(seconds: number): void {
+    const { gain } = this.#chant;
+    const now = this.#context.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(0.0001, now, 0.08);
+    gain.setTargetAtTime(CHANT, now + seconds, 0.5);
   }
 
   #sing(

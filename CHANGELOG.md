@@ -11,3 +11,4 @@
 - After the first play on a phone: stronger curl, easier control of height, and a crowd that sings
   instead of hissing.
 - The game is now called Pixel Career.
+- Supporters sing, drum and clap in the background.

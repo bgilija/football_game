@@ -64,3 +64,6 @@ Newest last. Each entry: what, why, alternative.
     `com.pixelcareer.game`. The owner chose it on 2026-12-27 instead of the working title in the plan.
     No game with exactly this name was found in the App Store, on Google Play or on Steam. Trademarks
     were not checked.
+33. **Supporters chant in the background**, by the owner's wish: a sung tune of our own, a drum and
+    claps at 108 beats per minute. It is rendered once into a loop, fades while a shot is in the air
+    and stops for a goal. The earlier murmur alone was too quiet and still sounded like noise.

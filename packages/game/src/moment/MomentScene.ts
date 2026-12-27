@@ -238,7 +238,7 @@ export class MomentScene extends Phaser.Scene {
     switch (event.type) {
       case 'whistle':
         if (moment.setPiece) this.#sound.play('whistle');
-        this.#sound.tension(0.4);
+        this.#sound.tension(0.15);
         return;
       case 'touch':
         this.#sound.play('touch');

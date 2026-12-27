@@ -51,6 +51,11 @@ export class Sound {
     if (this.#master) this.#master.gain.value = muted ? 0 : 0.5;
   }
 
+  /** Resolves when the crowd sings. Used to measure the sound. */
+  get ready(): Promise<void> {
+    return this.#crowd?.ready ?? Promise.resolve();
+  }
+
   /** 0-1: how much the crowd holds its breath and murmurs. */
   tension(level: number): void {
     this.#crowd?.tension(level);
