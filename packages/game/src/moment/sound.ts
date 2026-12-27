@@ -12,6 +12,8 @@ export type SoundName =
   | 'tackle'
   | 'feint'
   | 'goal'
+  | 'success'
+  | 'call'
   | 'miss';
 
 export class Sound {
@@ -101,6 +103,14 @@ export class Sound {
         for (const [i, note] of [392, 523, 659, 784].entries()) {
           this.#tone('triangle', note, note, 0.22, 0.12, i * 0.1);
         }
+        return;
+      case 'success':
+        this.#crowd?.applaud();
+        this.#tone('triangle', 523, 523, 0.16, 0.12);
+        this.#tone('triangle', 659, 659, 0.2, 0.12, 0.11);
+        return;
+      case 'call':
+        this.#tone('sine', 620, 760, 0.14, 0.2);
         return;
       case 'miss':
         this.#crowd?.miss();

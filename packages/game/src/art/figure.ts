@@ -20,6 +20,13 @@ const OPPONENT = {
   socks: COLOR.chalk,
 } as const;
 
+const MATE = {
+  shirt: COLOR.red,
+  shade: COLOR.redDark,
+  shorts: COLOR.chalk,
+  socks: COLOR.red,
+} as const;
+
 export const KITS = {
   me: {
     shirt: COLOR.red,
@@ -30,6 +37,10 @@ export const KITS = {
     hair: 0x3b2417,
     number: 9,
   },
+  mate0: { ...MATE, skin: 0xc68a5c, hair: 0x1c1512, number: 7 },
+  mate1: { ...MATE, skin: 0xe8bd95, hair: 0xb5803a, number: 8 },
+  mate2: { ...MATE, skin: 0x8a5a3a, hair: 0x120d0b, number: 3 },
+  mate3: { ...MATE, skin: 0xe0ac7e, hair: 0x7a3b1c, number: 5 },
   opponent0: { ...OPPONENT, skin: 0xc68a5c, hair: 0x1c1512, number: 4 },
   opponent1: { ...OPPONENT, skin: 0xe8bd95, hair: 0xb5803a, number: 5 },
   opponent2: { ...OPPONENT, skin: 0x8a5a3a, hair: 0x120d0b, number: 2 },
@@ -101,6 +112,8 @@ const DIGITS: Readonly<Record<number, readonly string[]>> = {
   3: ['##.', '..#', '.#.', '..#', '##.'],
   4: ['#.#', '#.#', '###', '..#', '..#'],
   5: ['###', '#..', '##.', '..#', '##.'],
+  7: ['###', '..#', '.#.', '.#.', '.#.'],
+  8: ['###', '#.#', '###', '#.#', '###'],
   6: ['.##', '#..', '###', '#.#', '###'],
   9: ['###', '#.#', '###', '..#', '##.'],
 };

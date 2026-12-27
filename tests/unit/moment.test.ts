@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import {
   BOTS,
+  AI_SCENARIOS,
+  CALM,
+  generateMoment,
   hashMoments,
+  measureScenario,
+  SOLVER,
+  successRate,
+  type ScenarioName,
   measureShots,
   momentSetup,
   playMoment,
@@ -24,11 +31,23 @@ import {
   type MomentEvent,
   type MomentSetup,
   type MomentState,
+  ALL_KINDS,
+  isSuccess,
+  offsideLine,
+  passChance,
+  createPlayer,
+  threatAt,
+  THREAT,
+  loftedKick,
+  createBall,
+  kick,
+  stepBall,
 } from '@pk/core';
 import { describe, expect, it } from 'vitest';
 import type { Thresholds } from '../../gates/types.ts';
 import golden from '../golden.json' with { type: 'json' };
 
+const thresholds = JSON.parse(readFileSync('gates/thresholds.json', 'utf8')) as Thresholds;
 const calm = { pressure: 0, energy: 1, weakFoot: false };
 const from = { x: GOAL_LINE - 16, y: 0 };
 const noLuck = [0, 0, 0] as const;
@@ -147,21 +166,32 @@ describe('moment', () => {
     }
   });
 
-  it('always reaches exactly one result', () => {
-    for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
-      for (let seed = 0; seed < 150; seed++) {
-        const events: MomentEvent[] = [];
-        const { state } = playMoment(momentSetup(kind, 'weak', seed), 'weak', (e) =>
-          events.push(e),
-        );
-        expect(state.phase, `${kind} ${seed}`).toBe('over');
-        expect(events.filter(({ type }) => type === 'result')).toEqual([
-          { type: 'result', outcome: state.outcome },
-        ]);
-        expect(events.some(({ type }) => type === 'goal')).toBe(state.outcome === 'goal');
-      }
+  it.each(ALL_KINDS)('%s always reaches exactly one result', (kind) => {
+    for (let seed = 0; seed < 60; seed++) {
+      const events: MomentEvent[] = [];
+      const { state } = playMoment(momentSetup(kind, 'weak', seed), 'weak', (e) => events.push(e));
+      expect(state.phase, `${kind} ${seed}`).toBe('over');
+      expect(events.filter(({ type }) => type === 'result')).toEqual([
+        { type: 'result', outcome: state.outcome },
+      ]);
+      const scored = ['goal', 'assist', 'conceded'].includes(state.outcome ?? '');
+      expect(events.some(({ type }) => type === 'goal')).toBe(scored);
     }
   });
+
+  it.each(ALL_KINDS.filter((kind) => !['penalty', 'freeKick', 'corner'].includes(kind)))(
+    '%s ends by itself and is not won by doing nothing',
+    (kind) => {
+      let won = 0;
+      for (let seed = 0; seed < 40; seed++) {
+        const moment = new Moment(momentSetup(kind, 'avg', seed));
+        until(moment, 'over', 14 * 120);
+        if (moment.state.outcome && isSuccess(moment.state.outcome)) won++;
+      }
+      // A clearance is sometimes made by a teammate.
+      expect(won / 40).toBeLessThan(kind === 'clearance' ? 0.75 : 0.35);
+    },
+  );
 
   it('survives random commands in any order', () => {
     const all: Command[] = [
@@ -173,12 +203,14 @@ describe('moment', () => {
       { type: 'release' },
       { type: 'contact', cx: -5, cy: 0.3 },
     ];
-    for (let seed = 0; seed < 60; seed++) {
-      const moment = new Moment(momentSetup('oneOnOne', 'avg', seed));
+    all.push({ type: 'slide', heading: 3 }, { type: 'call' });
+    for (let seed = 0; seed < 84; seed++) {
+      const kind = ALL_KINDS[seed % ALL_KINDS.length] ?? 'oneOnOne';
+      const moment = new Moment(momentSetup(kind, 'avg', seed));
       for (let i = 0; i < 2400; i++) {
         moment.step((i * 7 + seed) % 23 === 0 ? [all[(i + seed) % all.length] as Command] : []);
       }
-      expect(moment.state.phase).toBe('over');
+      if (!moment.setPiece) expect(moment.state.phase, kind).toBe('over');
       expect(() => hashState(moment.state)).not.toThrow();
     }
   });
@@ -194,7 +226,7 @@ describe('moment', () => {
       copy.step(script(i));
     }
     expect(hashState(copy.state)).toBe(hashState(moment.state));
-    expect(hashMoments(1, 60)).toBe(golden.moments60);
+    expect(hashMoments(1, 63)).toBe(golden.moments);
   });
 
   it('names pressure as the cause only when it decided the shot', () => {
@@ -231,11 +263,10 @@ describe('moment', () => {
 });
 
 describe('conversion', () => {
-  const thresholds = JSON.parse(readFileSync('gates/thresholds.json', 'utf8')) as Thresholds;
   const cases = Object.keys(BOTS).flatMap((bot) =>
-    (Object.keys(SITUATIONS) as Situation[])
-      .filter((situation) => situation !== 'shot25m') // its gate is M3
-      .map((situation) => [situation, bot as BotName] as const),
+    (Object.keys(SITUATIONS) as Situation[]).map(
+      (situation) => [situation, bot as BotName] as const,
+    ),
   );
   it.each(cases)('%s by %s is near the target', (situation, bot) => {
     const { min = 0, max = 0 } = thresholds[`conversion.${situation}.${bot}.percent`] ?? {};
@@ -243,5 +274,92 @@ describe('conversion', () => {
     // A small sample: the gate measures precisely.
     expect(percent).toBeGreaterThan(min - 6);
     expect(percent).toBeLessThan(max + 6);
+  });
+});
+
+describe('team play', () => {
+  const man = (id: number, side: 'attack' | 'defence', x: number, y: number) =>
+    createPlayer(id, side, 'midfielder', 60, x, y);
+
+  it('knows where the threat is', () => {
+    expect(THREAT).toHaveLength(12);
+    expect(THREAT[0]).toHaveLength(8);
+    expect(threatAt(45, 0)).toBeGreaterThan(threatAt(30, 0) * 2);
+    expect(threatAt(45, 0)).toBeGreaterThan(threatAt(45, 25));
+    expect(threatAt(30, 12)).toBeCloseTo(threatAt(30, -12), 10);
+  });
+
+  it('rates a pass by who can reach it', () => {
+    const from = { x: 0, y: 0 };
+    const to = { x: 15, y: 0 };
+    expect(passChance(from, to, [])).toBe(1);
+    expect(passChance(from, to, [man(1, 'defence', 8, 0.5)])).toBeLessThan(0.1);
+    expect(passChance(from, to, [man(1, 'defence', 8, 9)])).toBeGreaterThan(0.9);
+  });
+
+  it('counts the keeper for the offside line', () => {
+    const defenders = [man(1, 'defence', 30, 0), man(2, 'defence', 34, 5)];
+    expect(offsideLine(defenders, 51)).toBe(34);
+    expect(offsideLine(defenders, 20)).toBe(30);
+  });
+
+  it('drops a high ball where it was meant to', () => {
+    for (const metres of [12, 20, 30, 38]) {
+      const ball = createBall();
+      kick(ball, loftedKick({ x: 0, y: 0 }, { x: metres, y: 0 }, 1, 0.55));
+      while (ball.vz > 0 || ball.z > 1) stepBall(ball, CALM);
+      expect(Math.abs(ball.x - metres)).toBeLessThan(1.2);
+    }
+  });
+
+  it('whistles for offside', () => {
+    let offside = 0;
+    for (let seed = 0; seed < 60; seed++) {
+      const moment = new Moment(momentSetup('beatOffside', 'avg', seed));
+      until(moment, 'live');
+      // Walks behind the line and only then asks for the ball.
+      for (let i = 0; i < 960 && moment.state.phase !== 'over'; i++) {
+        const beyond = moment.state.me.x > (moment.offsideX ?? 0) + 1;
+        moment.step(
+          beyond
+            ? [{ type: 'move', x: 0, y: 0 }, { type: 'call' }]
+            : [{ type: 'move', x: 0.15, y: 0 }],
+        );
+      }
+      if (moment.state.outcome === 'offside') offside++;
+    }
+    expect(offside).toBeGreaterThan(5);
+  });
+
+  it('punishes a slide from behind with a foul', () => {
+    let fouls = 0;
+    for (let seed = 0; seed < 80; seed++) {
+      const moment = new Moment(momentSetup('slideTackle', 'avg', seed));
+      until(moment, 'live');
+      const { me, others } = moment.state;
+      const runner = others[0];
+      if (!runner) throw new Error('no runner');
+      const speed = Math.hypot(runner.vx, runner.vy);
+      me.x = runner.x - (runner.vx / speed) * 1;
+      me.y = runner.y - (runner.vy / speed) * 1;
+      moment.step([{ type: 'slide', heading: Math.atan2(runner.vy, runner.vx) }]);
+      until(moment, 'over', 1400);
+      if (moment.state.outcome === 'foul') fouls++;
+    }
+    expect(fouls).toBeGreaterThan(20);
+  });
+
+  it.each(Object.keys(AI_SCENARIOS) as ScenarioName[])('%s, plan section 6.2', (name) => {
+    const { min = 100 } = thresholds[`ai.${name}.percent`] ?? {};
+    // The gate uses 200 other seeds and the exact limit.
+    expect(measureScenario(name, 1, 100)).toBeGreaterThanOrEqual(min - 4);
+  });
+
+  it('only offers moments that this player can solve', () => {
+    for (const [i, kind] of ALL_KINDS.entries()) {
+      const { setup, variation } = generateMoment(momentSetup(kind, 'weak', 300 + i));
+      const { successes } = successRate(setup, SOLVER, variation, 60, 9, 40_000);
+      expect(successes, kind).toBe(9); // 15% of 60
+    }
   });
 });

@@ -1,5 +1,6 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { chromium, type Page } from '@playwright/test';
+import { ALL_KINDS, MOMENT_KINDS, type MomentKind } from '@pk/core';
 import { languages } from '@pk/ui';
 import { build, preview } from 'vite';
 import { Thumb } from '../tests/support/thumb.ts';
@@ -12,6 +13,7 @@ const sizes = [
   { width: 430, height: 932 },
 ];
 let problems = false;
+const MAIN_KINDS: readonly MomentKind[] = ['oneOnOne', 'freeKick', 'penalty', 'cross'];
 
 /** Add every new screen here. */
 const screens = [{ name: 'title', path: '/' }];
@@ -27,9 +29,42 @@ const labShots = [
   { shot: 'body', at: 0.8 },
 ];
 
-/** Plays one of each moment by touch and stops at the situations worth judging. */
-async function playMoments(page: Page, suffix: string): Promise<void> {
-  for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
+function split<T>(items: readonly T[], parts: number): T[][] {
+  return Array.from({ length: parts }, (_, part) => items.filter((_, i) => i % parts === part));
+}
+
+/** Menus, with a check that nothing sticks out of the picture. */
+async function saveScreens(page: Page, suffix: string): Promise<void> {
+  for (const { name, path } of screens) {
+    await page.goto(`http://localhost:4174${path}`);
+    await page.locator(`[data-screen="${name}"]`).waitFor();
+    const file = `${outDir}/${name}-${suffix}.png`;
+    await page.screenshot({ path: file });
+    const clipped = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('body *')].filter((element) => {
+          const box = element.getBoundingClientRect();
+          return (
+            element.scrollWidth > element.clientWidth + 1 ||
+            box.right > innerWidth + 1 ||
+            box.bottom > innerHeight + 1 ||
+            box.left < -1
+          );
+        }).length,
+    );
+    if (clipped > 0) problems = true;
+    console.log(`${file}${clipped > 0 ? `  OVERFLOW in ${clipped} elements` : ''}`);
+  }
+}
+
+/** Plays every kind of moment by touch and stops at the situations worth judging. */
+async function playMoments(
+  page: Page,
+  suffix: string,
+  kinds: readonly MomentKind[],
+): Promise<void> {
+  for (const kind of kinds) {
+    const info = MOMENT_KINDS[kind];
     const save = async (stage: string): Promise<void> => {
       const file = `${outDir}/${kind}-${stage}-${suffix}.png`;
       const image = await page.screenshot({ path: file });
@@ -40,19 +75,32 @@ async function playMoments(page: Page, suffix: string): Promise<void> {
     await page.goto(`http://localhost:4174/?seed=5&moment=${kind}`);
     const thumb = await Thumb.start(page);
     await thumb.waitFor('intro');
-    await page.waitForTimeout(650);
+    await page.waitForTimeout(500);
     await save('1-intro');
     await thumb.waitFor('live');
-    if (kind === 'oneOnOne') await thumb.run(900, () => save('2-run'));
-    await thumb.pull(kind === 'freeKick' ? 0.78 : 0.9, -1, () => save('3-aim'));
-    await thumb.waitFor('contact');
-    await thumb.strike(0, kind === 'freeKick' ? -0.42 : -0.05, async () => {
-      await page.waitForTimeout(150);
-      await save('4-contact');
-    });
-    await page.waitForTimeout(260);
-    await save('5-flight');
-    await page.locator('.result').waitFor();
+    if (info.side === 'defence') {
+      await thumb.push(0, -50, 700, () => save('2-run'));
+    } else if (kind === 'oneOnOne' || kind === 'counter') {
+      await thumb.run(900, () => save('2-run'));
+    } else if (info.group === 'movement') {
+      await thumb.push(kind === 'getOpen' ? -45 : 0, -45, 900, () => save('2-run'));
+    }
+    if (info.group !== 'movement' && (info.side === 'attack' || kind === 'clearance')) {
+      if (await thumb.ready()) {
+        const high = kind === 'freeKick' || kind === 'corner' || kind === 'cross';
+        await thumb.pull(high ? 0.78 : 0.85, -1, () => save('3-aim'));
+        await thumb.waitFor('contact', 'over');
+        if ((await thumb.phase()) === 'contact') {
+          await thumb.strike(0, high ? -0.42 : 0.1, async () => {
+            await page.waitForTimeout(150);
+            await save('4-contact');
+          });
+          await page.waitForTimeout(260);
+          await save('5-flight');
+        }
+      }
+    }
+    await page.locator('.result').waitFor({ timeout: 20_000 });
     await page.waitForTimeout(400);
     await save('6-result');
   }
@@ -89,10 +137,14 @@ await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 try {
   const jobs = Object.keys(languages).flatMap((language) =>
-    sizes.map((viewport) => ({ language, viewport })),
+    sizes.flatMap((viewport) => {
+      // Every kind once per language, shared between a few pages, and the main ones on every phone.
+      const parts = viewport.width === 390 ? split(ALL_KINDS, 3) : [MAIN_KINDS];
+      return parts.map((kinds, part) => ({ language, viewport, kinds, first: part === 0 }));
+    }),
   );
   await Promise.all(
-    jobs.map(async ({ language, viewport }) => {
+    jobs.map(async ({ language, viewport, kinds, first }) => {
       const context = await browser.newContext({
         viewport,
         deviceScaleFactor: 3,
@@ -101,27 +153,9 @@ try {
         locale: language,
       });
       const page = await context.newPage();
-      for (const { name, path } of screens) {
-        await page.goto(`http://localhost:4174${path}`);
-        await page.locator(`[data-screen="${name}"]`).waitFor();
-        const file = `${outDir}/${name}-${language}-${viewport.width}x${viewport.height}.png`;
-        await page.screenshot({ path: file });
-        const clipped = await page.evaluate(
-          () =>
-            [...document.querySelectorAll('body *')].filter((element) => {
-              const box = element.getBoundingClientRect();
-              return (
-                element.scrollWidth > element.clientWidth + 1 ||
-                box.right > innerWidth + 1 ||
-                box.bottom > innerHeight + 1 ||
-                box.left < -1
-              );
-            }).length,
-        );
-        if (clipped > 0) problems = true;
-        console.log(`${file}${clipped > 0 ? `  OVERFLOW in ${clipped} elements` : ''}`);
-      }
-      await playMoments(page, `${language}-${viewport.width}x${viewport.height}`);
+      const suffix = `${language}-${viewport.width}x${viewport.height}`;
+      if (first) await saveScreens(page, suffix);
+      await playMoments(page, suffix, kinds);
       await context.close();
     }),
   );

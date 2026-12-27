@@ -9,7 +9,7 @@ const WIDTH = PITCH_WIDTH * S + 2 * MARGIN;
 /** Pixels from the goal line up to the advertising boards. */
 const RUN_OFF = 50;
 const BOARD = 9;
-const STAND = 96;
+const STAND = 208;
 const ABOVE = RUN_OFF + BOARD + STAND;
 /** The half of the pitch in front of the goal, with room for the camera below. */
 const BELOW = 80 * S;
@@ -156,6 +156,12 @@ function drawStand(g: CanvasRenderingContext2D, frame: number): void {
     const y = r * row;
     g.fillStyle = css(r % 2 === 0 ? COLOR.concrete : COLOR.concreteDark);
     g.fillRect(0, y + row - 2, WIDTH, 2);
+    // A walkway splits the stand into two tiers.
+    if (r === 12 || r === 13) {
+      g.fillStyle = css(r === 12 ? COLOR.concrete : COLOR.night);
+      g.fillRect(0, y, WIDTH, row);
+      continue;
+    }
     for (let seat = 0; seat * 6 < WIDTH; seat++) {
       if (seat % 21 === 20) continue; // stairs
       const n = noise(seat, r);

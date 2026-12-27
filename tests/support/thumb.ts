@@ -25,6 +25,31 @@ export class Thumb {
     await this.#page.locator(selector).waitFor({ timeout: 15_000 });
   }
 
+  /** Waits until a kick can start, or until the moment is over. */
+  async ready(): Promise<boolean> {
+    const pitch = '.pitch[data-phase="live"][data-ready="true"]';
+    await this.#page.locator(`${pitch}, .pitch[data-phase="over"]`).waitFor({ timeout: 15_000 });
+    return (await this.phase()) === 'live';
+  }
+
+  /** Runs up or down the screen, or to a side, and lifts the thumb. */
+  async push(
+    dx: number,
+    dy: number,
+    milliseconds: number,
+    during?: () => Promise<void>,
+  ): Promise<void> {
+    const { width, height } = this.#page.viewportSize() ?? { width: 390, height: 844 };
+    const x = width / 2;
+    const y = height * 0.9;
+    await this.#touch('touchStart', x, y);
+    for (let i = 1; i <= 4; i++) await this.#touch('touchMove', x + (dx * i) / 4, y + (dy * i) / 4);
+    await this.#page.waitForTimeout(milliseconds / 2);
+    await during?.();
+    await this.#page.waitForTimeout(milliseconds / 2);
+    await this.#touch('touchEnd');
+  }
+
   async phase(): Promise<string> {
     return (await this.#page.locator('.pitch').getAttribute('data-phase')) ?? '';
   }

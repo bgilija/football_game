@@ -16,7 +16,7 @@ export function drawTitlePicture(canvas: HTMLCanvasElement): void {
   const g = canvas.getContext('2d');
   if (!g) return;
   const left = -Math.floor(canvas.width / 2);
-  const top = STADIUM_TOP + 40;
+  const top = screenY(GOAL_LINE) - 115;
   g.save();
   g.translate(STADIUM_LEFT - left, STADIUM_TOP - top);
   drawStadium(g);

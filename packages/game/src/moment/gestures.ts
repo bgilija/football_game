@@ -4,6 +4,10 @@ import type { Command, Phase } from '@pk/core';
 export interface TouchContext {
   readonly phase: Phase;
   readonly setPiece: boolean;
+  /** A pull on the player would start a kick. */
+  readonly canStrike: boolean;
+  readonly hasBall: boolean;
+  readonly defending: boolean;
   readonly player: { readonly x: number; readonly y: number };
   /** Direction the player faces, radians in the pitch frame. */
   readonly facing: number;
@@ -21,6 +25,9 @@ const LIFT_DISTANCE = 12;
 const FLICK_MS = 100;
 const FLICK_DISTANCE = 38;
 const FLICK_PAUSE_MS = 450;
+const SWIPE_MS = 130;
+const TAP_MS = 220;
+const DOUBLE_TAP_MS = 380;
 
 interface Sample {
   readonly x: number;
@@ -39,6 +46,9 @@ export class GestureReader {
   #now = { x: 0, y: 0 };
   #samples: Sample[] = [];
   #lastFlick = -Infinity;
+  #lastTap = -Infinity;
+  #startedAt = 0;
+  #context: TouchContext | null = null;
   /** 0-1 */
   pull = 0;
 
@@ -72,7 +82,9 @@ export class GestureReader {
     this.#origin = { x, y };
     this.#now = { x, y };
     this.#samples = [{ x, y, time }];
-    if (context.phase === 'live' && (onPlayer || context.setPiece)) {
+    this.#startedAt = time;
+    this.#context = context;
+    if (context.phase === 'live' && context.canStrike && (onPlayer || context.setPiece)) {
       this.#mode = 'pull';
       this.pull = 0;
       // Time slows the moment the player is touched, before any pull.
@@ -83,7 +95,15 @@ export class GestureReader {
       return [];
     }
     this.#mode = 'stick';
-    return [];
+    // Two quick taps ask a teammate for the ball.
+    const again = time - this.#lastTap < DOUBLE_TAP_MS;
+    this.#lastTap = -Infinity;
+    return again && !context.hasBall && !context.defending ? [{ type: 'call' }] : [];
+  }
+
+  /** Tells the reader about changes while a finger is down, such as getting the ball. */
+  update(context: TouchContext): void {
+    if (this.#finger !== null) this.#context = context;
   }
 
   move(id: number, x: number, y: number, time: number): Command[] {
@@ -106,7 +126,9 @@ export class GestureReader {
     }
     const commands: Command[] = [];
     const flick = this.#flick(x, y, time);
-    if (flick !== 0) commands.push({ type: 'feint', side: flick });
+    if (flick && !this.#context?.defending && Math.abs(flick.dx) > 1.8 * Math.abs(flick.dy)) {
+      commands.push({ type: 'feint', side: flick.dx > 0 ? -1 : 1 });
+    }
     if (distance > STICK_RADIUS) {
       // The stick follows a finger that wanders off, so turning back is always quick.
       const extra = 1 - STICK_RADIUS / distance;
@@ -130,8 +152,17 @@ export class GestureReader {
       this.contact = null;
       return contact ? [{ type: 'contact', ...contact }] : [];
     }
-    // Lifting the thumb from the stick keeps the run going, so that it can reach the player.
-    if (mode !== 'pull') return [];
+    if (mode !== 'pull') {
+      // A jerk that ends with a lifted finger is a slide tackle that way. Lifting is what
+      // tells it from the start of a run.
+      const swipe = this.#context?.defending ? this.#lastMovement(time) : null;
+      if (swipe) return [{ type: 'slide', heading: Math.atan2(-swipe.dx, -swipe.dy) }];
+      const moved = Math.hypot(this.#now.x - this.#origin.x, this.#now.y - this.#origin.y);
+      if (time - this.#startedAt < TAP_MS && moved < STICK_DEAD_ZONE * 2) this.#lastTap = time;
+      // With the ball the run goes on, so that the thumb can reach the player. Without it he
+      // stops steering and goes for a ball that is meant for him.
+      return this.#context?.hasBall ? [] : [{ type: 'move', x: 0, y: 0 }];
+    }
     if (this.pull <= 0) return [{ type: 'cancel' }];
     return steady ? [steady, { type: 'release' }] : [{ type: 'release' }];
   }
@@ -168,16 +199,31 @@ export class GestureReader {
     return { cx: cx / inside, cy: cy / inside };
   }
 
-  /** -1 for a quick jerk to the right of the screen, 1 to the left, 0 for none. */
-  #flick(x: number, y: number, time: number): -1 | 0 | 1 {
+  /** How far the finger went in the last moments, when that was fast. */
+  #lastMovement(time: number): { dx: number; dy: number } | null {
+    const first = this.#samples.find((sample) => sample.time >= time - SWIPE_MS);
+    if (!first) return null;
+    const dx = this.#now.x - first.x;
+    const dy = this.#now.y - first.y;
+    return Math.hypot(dx, dy) < FLICK_DISTANCE * 0.8 ? null : { dx, dy };
+  }
+
+  /** A quick jerk of the thumb in the last moments, or null. */
+  #flick(x: number, y: number, time: number): { dx: number; dy: number } | null {
     this.#samples.push({ x, y, time });
-    while ((this.#samples[0]?.time ?? time) < time - FLICK_MS) this.#samples.shift();
+    while ((this.#samples[1]?.time ?? time) < time - FLICK_MS) this.#samples.shift();
+    const [old, next] = this.#samples;
+    // A resting thumb sends nothing, so the place where it rested counts if it left from there.
+    const rested = old && next && Math.hypot(next.x - old.x, next.y - old.y) < 14;
+    if (old && old.time < time - FLICK_MS && !rested) this.#samples.shift();
     const first = this.#samples[0];
-    if (!first || time - this.#lastFlick < FLICK_PAUSE_MS) return 0;
+    if (!first || time - this.#lastFlick < FLICK_PAUSE_MS) return null;
     const dx = x - first.x;
     const dy = y - first.y;
-    if (Math.abs(dx) < FLICK_DISTANCE || Math.abs(dx) < 1.8 * Math.abs(dy)) return 0;
+    // The first push of the stick is as quick as a jerk, but it starts from rest.
+    const settled = time - this.#startedAt > FLICK_MS * 1.5;
+    if (Math.hypot(dx, dy) < FLICK_DISTANCE || !settled) return null;
     this.#lastFlick = time;
-    return dx > 0 ? -1 : 1;
+    return { dx, dy };
   }
 }

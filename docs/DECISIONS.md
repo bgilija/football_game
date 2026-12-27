@@ -67,3 +67,22 @@ Newest last. Each entry: what, why, alternative.
 33. **Supporters chant in the background**, by the owner's wish: a sung tune of our own, a drum and
     claps at 108 beats per minute. It is rendered once into a loop, fades while a shot is in the air
     and stops for a goal. The earlier murmur alone was too quiet and still sounded like noise.
+34. **All kinds of moments share one engine and one direction.** The attack goes up the screen also when the
+    played person defends, so the goal is always at the top and the controls mean the same.
+35. **Ends besides goals count as success**: a chance created by a pass, a won ball, a spoiled attack.
+    Practice therefore counts successes instead of goals.
+36. **The generator asks for more than the 15% of the plan** and confirms doubtful moments with new luck,
+    because a sample can flatter. The gate measures again with luck the generator never saw.
+37. **Free kicks became a little easier** (about 15% for the `avg` bot, before 9%): the keeper sees the ball
+    0.38 s late instead of 0.3 and stands 1.4 m to the open side. Otherwise too few of them reach the
+    15% that the plan demands for every moment.
+38. **A slide is a jerk that ends with a lifted finger.** Without lifting, the start of a run was mistaken
+    for a slide.
+39. **Without the ball, a lifted thumb stops steering**, and the player goes for a pass that is meant for him.
+40. **The passer plays the through ball a moment after he sees the run**, so the runner has to time it.
+41. **The centre back scenario ends with the first duel.** A man who was just dribbled past cannot be
+    between the ball and the goal.
+42. **The canvas has two pixels per logical pixel** where the screen allows it, for a zoom of one and a half.
+43. **A dive is at most 3.65 m long.** The formula of the plan has no limit, so from 25 m a keeper reached
+    almost four metres to a side and the `top` bot scored just under the 6% of the plan. Changing the
+    power of the bots for long shots was tried and dropped, because it only hid the cause.

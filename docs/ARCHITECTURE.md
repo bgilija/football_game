@@ -55,30 +55,56 @@ every step.
 
 ## Moments
 
-`packages/core/src/match/moment.ts` holds one playable chance as a state machine:
+`packages/core/src/match` holds one playable chance as a state machine:
 
 `intro` (still picture) → `live` (running) → `aim` (slow time) → `contact` (point on the ball) →
 `flight` → `over`.
 
-- `Moment.step(commands, onEvent)` advances 1/120 s of real time. Slow motion runs fewer world steps.
-  Everything a player does is a `Command`, so touch, bots and replays use the same path.
-- `state` is plain data. `clone()` plays ahead. After a failed shot, `#explain` replays it without
-  pressure, tiredness and so on; the first factor whose removal gives a goal is shown to the player.
-- `strike.ts` is plan section 4.3, `ai/keeper.ts` section 6.1, `ai/defender.ts` the chasing opponent.
-- Random numbers come from named forks of the moment's seed, so timing does not change the luck.
+- `kinds.ts`: the 21 kinds with their group, side, objective and time. `isSuccess(outcome)` says which
+  ends are good.
+- `layout.ts`: where everybody starts, from the seed. A `Script` tells a computer player what this kind
+  of moment needs from him, for example a cross after half a second.
+- `moment.ts`: `Moment.step(commands, onEvent)` advances 1/120 s of real time. Slow motion runs fewer
+  world steps. Everything a player does is a `Command`, so touch, bots and replays use the same path.
+  The attack always goes towards +x, also when the played person defends.
+- `state` is plain data. `clone(luck)` plays ahead, if wanted with other random events. After a failed
+  shot, `#explain` replays it without pressure, tiredness and so on.
+- A ball in the air can be struck before it arrives: the strike waits in `state.pending`.
+- Random numbers come from named forks of the `luck` seed, so timing does not change the luck.
 
-`packages/game/src/moment` shows it: `gestures.ts` turns one finger into commands and is unit tested,
+### Computer players
+
+In `packages/core/src/ai`. Each decides several times a second, better ones more often.
+
+- `threat.ts`: chance of a goal from each of 12 × 8 fields. The match simulation will use the same map.
+- `passing.ts`: chance that a pass arrives, high balls, the offside line.
+- `attack.ts`: rates shooting, passing and dribbling with the ball, and looks for an open, onside and
+  dangerous place without it.
+- `defence.ts`: one presses, one covers, the others mark. The last men run back instead of diving in.
+- `keeper.ts`: position, saves, gathering loose balls.
+
+### Solvable moments
+
+`generateMoment` in `packages/bots` changes the seed until some way of playing works often enough with the
+attributes of this player. The practice screen does this in a web worker for the next moment while the
+current one is played.
+
+### On the screen
+
+`packages/game/src/moment`: `gestures.ts` turns one finger into commands and is unit tested,
 `MomentScene.ts` draws, `MomentGame.ts` connects both to the page. `packages/game/src/art` paints all
-placeholder graphics in code. `@pk/game/moment` is loaded only when a moment starts, because it
-contains Phaser.
+placeholder graphics in code. `@pk/game/moment` is loaded only when a moment starts, because it contains
+Phaser.
 
 `npm run dev`, then `/?moment=freeKick&seed=5` opens one kind of chance with a fixed seed.
 
 ### How to add a moment
 
-1. Add the kind to `MomentKind` and its start in `createState` and `randomSpot`.
-2. Teach `playMoment` in `packages/bots` to play it and check the outcomes over many seeds.
-3. Add `task.<kind>` to both languages, and the kind to `tools/shots.ts` and `tests/e2e/moment.spec.ts`.
+1. Add the kind to `kinds.ts`, and its place and players to `layout.ts`.
+2. Teach `strikeIntent` or `run` in `packages/bots/src/player.ts` to play it. Check the outcomes over many
+   seeds, also with a player who does nothing.
+3. Add `task.<kind>` to both languages and the kind to `ORDER` in `PracticeScreen.tsx`.
+4. Look at `npm run shots`, which includes every kind.
 
 ## Physics lab
 

@@ -1,12 +1,12 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { readFile } from 'node:fs/promises';
-import type { ShotJob } from './shots-worker.ts';
+import type { ShotJob } from './worker.ts';
 import type { Threshold, Thresholds } from './types.ts';
 
 function runJob<Result>(job: ShotJob): Promise<Result> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./shots-worker.ts', import.meta.url), { workerData: job });
+    const worker = new Worker(new URL('./worker.ts', import.meta.url), { workerData: job });
     worker.once('message', resolve);
     worker.once('error', reject);
   });
@@ -16,7 +16,7 @@ function runJob<Result>(job: ShotJob): Promise<Result> {
 export async function runJobs<Result>(jobs: readonly ShotJob[]): Promise<Result[]> {
   const results: Result[] = [];
   const queue = [...jobs.entries()];
-  const lanes = Math.min(4, Math.max(1, availableParallelism() - 1));
+  const lanes = Math.min(8, Math.max(1, availableParallelism() - 2));
   await Promise.all(
     Array.from({ length: lanes }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {

@@ -11,10 +11,10 @@ it('uses whole physical pixels on every phone', () => {
     [430, 3],
     [200, 1],
   ] as const) {
-    const { width, zoom } = pixelScale(css, 800, ratio);
+    const { width, zoom, density } = pixelScale(css, 800, ratio);
     expect(Number.isInteger(Number((zoom * ratio).toFixed(9)))).toBe(true);
     expect(width * zoom).toBeGreaterThanOrEqual(css);
-    if (css * ratio >= 270) expect(width).toBeGreaterThanOrEqual(270);
+    if (css * ratio >= 270) expect(width / density).toBeGreaterThanOrEqual(270);
   }
 });
 

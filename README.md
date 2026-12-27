@@ -4,8 +4,8 @@ A retro football career game for phones. You guide one player from the age of 16
 retirement: play the key moments of each match with realistic ball physics, and live
 the player's life between matches. Offline, portrait, English and Serbian.
 
-**Status:** early development. Three kinds of chances can be played: one-on-one, free kick and
-penalty. There is no match, season or career yet.
+**Status:** early development. All 21 kinds of chances can be played, with teammates and opponents.
+There is no whole match, season or career yet.
 Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and the full specification, in
 Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 
@@ -24,7 +24,7 @@ Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 | ----------------------- | -------------------------------------------------------------------- |
 | `npm run dev`           | development server                                                   |
 | `npm run verify`        | lint, types, unit tests, commit rules and browser tests              |
-| `npm run gate -- M2`    | every check up to a milestone, ending in `GATE M2: PASS` or `FAIL`   |
+| `npm run gate -- M3`    | every check up to a milestone, ending in `GATE M3: PASS` or `FAIL`   |
 | `npm run shots`         | screenshots of all screens in 3 phone sizes, into `artifacts/shots/` |
 | `npm run check:commits` | author and wording rules for the commit history                      |
 | `npm run format`        | formats all files                                                    |

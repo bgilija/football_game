@@ -267,9 +267,12 @@ button:focus-visible {
 }
 
 .result.good strong {
-  font-size: 48px;
   color: var(--night);
   background: var(--banner);
+}
+
+.result .huge {
+  font-size: 48px;
 }
 
 .result .cause {

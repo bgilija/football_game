@@ -3,6 +3,7 @@ import {
   BAR_Z,
   CONTACT_SECONDS,
   FixedStepper,
+  isSuccess,
   GOAL_DEPTH,
   GOAL_LINE,
   Moment,
@@ -11,7 +12,7 @@ import {
   STEPS_PER_SECOND,
   type Command,
   type Cause,
-  type Defender,
+  type Player,
   type MomentEvent,
   type MomentSetup,
   type MomentState,
@@ -58,14 +59,14 @@ const STAND_SHOWN = 46;
 /** Lowest place for the player, as a share of the picture. */
 const LOWEST = 0.88;
 
-type Snapshot = Pick<MomentState, 'me' | 'ball' | 'keeper' | 'defenders'>;
+type Snapshot = Pick<MomentState, 'me' | 'ball' | 'keeper' | 'others'>;
 
-function snapshot({ me, ball, keeper, defenders }: MomentState): Snapshot {
+function snapshot({ me, ball, keeper, others }: MomentState): Snapshot {
   return {
     me: { ...me },
     ball: { ...ball },
     keeper: { ...keeper },
-    defenders: defenders.map((d) => ({ ...d })),
+    others: others.map((player) => ({ ...player })),
   };
 }
 
@@ -99,10 +100,13 @@ export class MomentScene extends Phaser.Scene {
   #freeze = 0;
   #slowFor = 0;
   #shake = 0;
+  /** Canvas pixels per logical pixel. */
+  density: 1 | 2 = 1;
   /** Top left corner of the view in world pixels, before shaking. */
   #view = { x: 0, y: 0 };
   #zoom = 2;
   #kickedAt = -1;
+  #calledAt = -10;
   #roll = 0;
   #result: Outcome | null = null;
 
@@ -128,6 +132,7 @@ export class MomentScene extends Phaser.Scene {
     overlayCamera.ignore(
       this.children.list.filter((item) => item !== this.#overlay && item !== this.#padImage),
     );
+    overlayCamera.setOrigin(0, 0);
     this.cameras.main.ignore([this.#overlay, this.#padImage]).setOrigin(0, 0);
     this.#overlayCamera = overlayCamera;
     for (const name of Object.keys(KITS) as KitName[]) createFigureTexture(this, name);
@@ -166,10 +171,22 @@ export class MomentScene extends Phaser.Scene {
     return {
       phase,
       setPiece: this.#moment.setPiece,
+      canStrike: this.#moment.canStrike,
+      hasBall: this.#moment.state.owner === 0,
+      defending: this.#moment.defending,
       player,
       facing: me.facing,
       pad: this.#pad(),
     };
+  }
+
+  /** Size of the picture in logical pixels. */
+  get #width(): number {
+    return this.scale.width / this.density;
+  }
+
+  get #height(): number {
+    return this.scale.height / this.density;
   }
 
   /** World pixels to logical pixels of the picture. */
@@ -216,7 +233,7 @@ export class MomentScene extends Phaser.Scene {
     if (moment.state.worldSteps !== worldSteps) {
       this.#before = before;
       this.#net.step();
-      if (moment.state.strikes > 0) {
+      if (moment.state.owner === null) {
         const { x, y, z } = moment.state.ball;
         this.#trail.push({ x, y, z });
         if (this.#trail.length > 34) this.#trail.shift();
@@ -243,13 +260,25 @@ export class MomentScene extends Phaser.Scene {
       case 'touch':
         this.#sound.play('touch');
         return;
+      case 'control':
+        this.#sound.play('touch');
+        return;
+      case 'slide':
+        this.#sound.play('tackle', 0.5);
+        vibrate(10);
+        this.#burst(x, y, 8, [COLOR.grassLight, COLOR.grassDark], 40);
+        return;
+      case 'call':
+        this.#calledAt = this.#clock;
+        this.#sound.play('call');
+        return;
       case 'kick': {
         const strength = event.speed / 32;
         this.#sound.play('kick', strength);
         vibrate(Math.round(12 + 22 * strength));
         this.#freeze = 0.035 + 0.03 * strength;
-        this.#kickedAt = this.#clock;
-        this.#sound.tension(1);
+        if (event.by === 0) this.#kickedAt = this.#clock;
+        this.#sound.tension(event.shot ? 1 : 0.5);
         this.#burst(x, y + 2, 9, [COLOR.grassLight, COLOR.grassDark, COLOR.chalk], 34);
         return;
       }
@@ -297,17 +326,17 @@ export class MomentScene extends Phaser.Scene {
 
   #finish(outcome: Outcome, cause: Cause | null): void {
     this.#result = outcome;
-    if (outcome === 'goal') {
+    if (outcome === 'goal' || outcome === 'assist') {
       this.#sound.play('goal');
       vibrate([40, 40, 90]);
       this.#slowFor = 0.9;
       this.#shake = 0.5;
-      const { width } = this.scale;
+      const width = this.#width;
       const { scrollX, scrollY } = this.cameras.main;
       for (let i = 0; i < 120; i++) {
         this.#bits.push({
           x: scrollX + (Math.random() * width) / this.#zoom,
-          y: scrollY + Math.random() * (this.scale.height / this.#zoom) * 0.7 - 40,
+          y: scrollY + Math.random() * (this.#height / this.#zoom) * 0.7 - 40,
           vx: (Math.random() - 0.5) * 30,
           vy: 14 + Math.random() * 40,
           gravity: 8,
@@ -315,6 +344,9 @@ export class MomentScene extends Phaser.Scene {
           color: [COLOR.gold, COLOR.red, COLOR.white, COLOR.blue][i % 4] ?? COLOR.gold,
         });
       }
+    } else if (isSuccess(outcome)) {
+      this.#sound.play('success');
+      vibrate([20, 30, 20]);
     } else {
       this.#sound.play('miss');
     }
@@ -347,32 +379,67 @@ export class MomentScene extends Phaser.Scene {
     this.#bits = this.#bits.filter(({ life }) => life > 0);
   }
 
-  /** Double size unless the start and the goal would not fit together. */
+  /** Everybody who matters now: the played person, the ball, and the target of the script. */
+  #keyPlaces(state: MomentState): { x: number; y: number }[] {
+    const { me, ball, script, others } = state;
+    const places: { x: number; y: number }[] = [me, ball];
+    const objective = this.#moment?.info.objective;
+    if (script && script.to > 0) places.push(others[script.to - 1] ?? ball);
+    if (objective === 'feed') places.push(...others.filter(({ side }) => side === me.side));
+    return places;
+  }
+
+  /** The largest whole-pixel size at which the start and the goal fit into the picture. */
   #chooseZoom(): void {
     const moment = this.#moment;
     if (!moment) return;
-    const start = screenY(moment.state.me.x) - (GOAL_LINE_Y - NET_TOP - HUD / 2);
-    this.#zoom = start > (this.scale.height / 2) * LOWEST ? 1 : 2;
-    this.cameras.main.setZoom(this.#zoom);
+    const places = this.#keyPlaces(moment.state);
+    const ys = places.map(({ y }) => y);
+    const wide = (Math.max(...ys) - Math.min(...ys)) * PIXELS_PER_METRE + 26;
+    const lowest = Math.max(...places.map(({ x }) => screenY(x)));
+    const choices = this.density === 2 ? [2, 1.5, 1] : [2, 1];
+    this.#zoom =
+      choices.find((zoom) => {
+        const tall = lowest - (GOAL_LINE_Y - NET_TOP - HUD / zoom);
+        return wide <= this.#width / zoom && tall <= (this.#height / zoom) * LOWEST;
+      }) ?? 1;
+    this.cameras.main.setZoom(this.#zoom * this.density);
+    this.#overlayCamera.setZoom(this.density);
   }
 
   #wantedView(): { x: number; y: number } {
     const state = this.#moment?.state;
     if (!state) return this.#view;
-    const width = this.scale.width / this.#zoom;
-    const height = this.scale.height / this.#zoom;
-    const focus = state.strikes > 0 ? state.ball : state.me;
+    const width = this.#width / this.#zoom;
+    const height = this.#height / this.#zoom;
+    const flying = state.owner === null && state.strikes > 0;
+    const focus = flying ? state.ball : state.me;
     // The goal is always whole and below the score. With room to spare, more of the stand shows.
     const tight = GOAL_LINE_Y - NET_TOP - HUD / this.#zoom;
-    const roomy = Math.max(STADIUM_TOP, tight - STAND_SHOWN / this.#zoom);
-    const player = screenY(state.me.x);
+    const lowest = flying ? state.me : state.me.x < state.ball.x ? state.me : state.ball;
+    const player = screenY(lowest.x);
+    // On tall phones the action moves down from the top edge, towards the thumb.
+    const room = Math.max(STAND_SHOWN / this.#zoom, height * 0.5 - (player - tight));
+    const roomy = Math.max(STADIUM_TOP, tight - room);
     // The big ball needs the lower part of the picture, so the player moves up for it.
-    const high = state.phase === 'contact' ? tight : roomy;
-    const y = Phaser.Math.Clamp(player - height * 0.8, high, tight);
+    const high = state.phase === 'contact' ? Math.max(roomy, player - height * 0.55) : roomy;
+    // For a pass the goal matters less than the player who plays it.
+    const lookDown = state.phase === 'contact' && this.#moment?.info.objective !== 'score';
+    const bottom = lookDown ? Math.max(tight, player - height * 0.55) : tight;
+    const y = Phaser.Math.Clamp(player - height * 0.8, Math.min(high, bottom), bottom);
     // Sideways, the goal pulls the view more the closer it is.
     const near = Phaser.Math.Clamp(1 - (GOAL_LINE - focus.x) / 30, 0, 1);
-    const x = screenX(focus.y) * (1 - 0.55 * near) - width / 2;
-    return { x: Phaser.Math.Clamp(x, -290, 290 - width), y };
+    let middle = screenX(focus.y) * (1 - 0.55 * near);
+    if (!flying) {
+      // Room for everybody who matters, but never without the played person.
+      const xs = this.#keyPlaces(state).map((place) => screenX(place.y));
+      const low = Math.min(...xs);
+      const high = Math.max(...xs);
+      if (high - low > width * 0.35) middle = (low + high) / 2;
+      const mine = screenX(state.me.y);
+      middle = Phaser.Math.Clamp(middle, mine - width / 2 + 24, mine + width / 2 - 24);
+    }
+    return { x: Phaser.Math.Clamp(middle - width / 2, -300, 300 - width), y };
   }
 
   #aimCamera(seconds: number): void {
@@ -393,14 +460,15 @@ export class MomentScene extends Phaser.Scene {
 
   /** Nearest world position that falls on a whole logical pixel. */
   #snap(value: number): number {
-    return Math.round(value * this.#zoom) / this.#zoom;
+    const size = this.#zoom * this.density;
+    return Math.round(value * size) / size;
   }
 
   #draw(moment: Moment, seconds: number): void {
     const { state } = moment;
     const part = Math.min(1, state.worldFraction + this.#stepper.alpha * moment.timeScale);
     const mix = (from: number, to: number): number => from + (to - from) * part;
-    const { me, ball, keeper, defenders } = state;
+    const { me, ball, keeper, others } = state;
     const old = this.#before;
     const marks = this.#marks.clear();
 
@@ -436,13 +504,16 @@ export class MomentScene extends Phaser.Scene {
 
     const meX = mix(old.me.x, me.x);
     const meY = mix(old.me.y, me.y);
+    this.#drawOffside(marks, moment);
     this.#drawRing(this.#ring.clear(), meX, meY);
     // Above an opponent who stands beside him, below his own feet.
     this.#ring.setDepth(ACTION + screenY(meX) + 23);
 
     // Me
-    if (this.#result === 'goal') {
+    if (this.#result !== null && isSuccess(this.#result)) {
       figure('me', this.#clock % 0.5 < 0.25 ? 'cheer0' : 'cheer1', meX, meY, false);
+    } else if (me.sliding > 0 || (me.offBalance > 0 && moment.defending)) {
+      figure('me', 'fall', meX, meY, Math.sin(me.facing) < 0);
     } else if (this.#kickedAt >= 0 && this.#clock - this.#kickedAt < 0.32) {
       figure('me', 'kick', meX, meY, state.aim.heading > 0.15);
     } else if (state.outcome === 'tackled') {
@@ -454,19 +525,20 @@ export class MomentScene extends Phaser.Scene {
       figure('me', pose, meX, meY, flip);
     }
 
-    defenders.forEach((defender: Defender, i) => {
-      const from = old.defenders[i] ?? defender;
-      const kit = `opponent${(i % 4) as 0 | 1 | 2 | 3}` as const;
-      const x = mix(from.x, defender.x);
-      const y = mix(from.y, defender.y);
-      if (defender.offBalance > 0) {
+    others.forEach((player: Player, i) => {
+      const from = old.others[i] ?? player;
+      const x = mix(from.x, player.x);
+      const y = mix(from.y, player.y);
+      const kit =
+        `${player.side === me.side ? 'mate' : 'opponent'}${(i % 4) as 0 | 1 | 2 | 3}` as const;
+      if (player.offBalance > 0) {
         figure(kit, 'fall', x, y, i % 2 === 0);
         return;
       }
-      const [pose, flip] = defender.inWall
+      const [pose, flip] = player.inWall
         ? ['front-stand', false]
-        : this.#running(`d${i}`, defender.vx, defender.vy, 0, seconds * moment.timeScale);
-      figure(kit, pose, x, y, flip, defender.z * HEIGHT_PIXELS_PER_METRE);
+        : this.#running(`p${i}`, player.vx, player.vy, player.facing, seconds * moment.timeScale);
+      figure(kit, pose, x, y, flip, player.z * HEIGHT_PIXELS_PER_METRE);
     });
 
     // Keeper
@@ -499,7 +571,7 @@ export class MomentScene extends Phaser.Scene {
     if (keeper.mode !== 'hold') {
       this.#roll += Math.hypot(ball.vx, ball.vy) * seconds * moment.timeScale * 1.5;
       const speed = Math.hypot(ball.vx, ball.vy, ball.vz);
-      if (state.strikes > 0 && speed > 9) {
+      if (state.owner === null && speed > 9) {
         for (const [i, p] of this.#trail.entries()) {
           if (i % 3 !== 0) continue;
           this.#ball.fillStyle(COLOR.white, (0.35 * i) / this.#trail.length);
@@ -513,10 +585,12 @@ export class MomentScene extends Phaser.Scene {
       drawBall(this.#ball, { ...point, y }, this.#roll);
       // Inside the goal it is behind the frame and the roof, but in front of the back net.
       // At the feet it is drawn over the legs, or a running player would hide it.
-      const atFeet = me.hasBall ? 44 : 1;
+      const atFeet = state.owner === 0 ? 44 : 1;
       this.#ball.setDepth(ACTION + screenY(point.x) + (ball.inGoal !== 0 ? -0.5 : atFeet));
     }
-    this.#crowd.setVisible(this.#result === 'goal' && this.#clock % 0.4 < 0.2);
+    this.#crowd.setVisible(
+      (this.#result === 'goal' || this.#result === 'assist') && this.#clock % 0.4 < 0.2,
+    );
     this.#drawOverlay(moment);
   }
 
@@ -533,6 +607,16 @@ export class MomentScene extends Phaser.Scene {
     return [`${view}${Math.floor((covered / 2.6) * 6) % 6}`, flip];
   }
 
+  /** Dashed line that an attacker must not cross before the pass. */
+  #drawOffside(g: Phaser.GameObjects.Graphics, moment: Moment): void {
+    const line = moment.offsideX;
+    if (line === null || moment.state.phase === 'over' || moment.state.owner === 0) return;
+    const beyond = moment.state.me.x > line;
+    const y = this.#snap(screenY(line));
+    g.fillStyle(beyond ? COLOR.orange : COLOR.gold, 0.85);
+    for (let x = -272; x < 272; x += 9) g.fillRect(x, y, 5, 1);
+  }
+
   #drawRing(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
     const sx = this.#snap(screenX(y));
     const sy = this.#snap(screenY(x));
@@ -544,7 +628,8 @@ export class MomentScene extends Phaser.Scene {
   }
 
   #pad(): { x: number; y: number; radius: number } {
-    const { width, height } = this.scale;
+    const width = this.#width;
+    const height = this.#height;
     return {
       x: Math.round(width / 2),
       y: Math.round(height * 0.78),
@@ -575,6 +660,9 @@ export class MomentScene extends Phaser.Scene {
       });
     }
     if (this.#gestures.idle && phase === 'live') this.#drawFinger(g, moment);
+    if (phase === 'live' || phase === 'intro') this.#drawMarker(g, moment);
+    if (this.#clock - this.#calledAt < 0.7) this.#drawCall(g);
+    if (moment.defending && phase !== 'over') this.#drawTarget(g, moment);
     this.#padImage.setVisible(phase === 'contact');
     if (phase === 'aim' && aim.power > 0) {
       this.#drawPath(g, moment, 0, 0);
@@ -582,7 +670,7 @@ export class MomentScene extends Phaser.Scene {
     }
     if (phase === 'contact') {
       const { cx, cy } = this.#gestures.contact ?? { cx: 0, cy: 0 };
-      g.fillStyle(COLOR.night, 0.3).fillRect(0, 0, this.scale.width, this.scale.height);
+      g.fillStyle(COLOR.night, 0.3).fillRect(0, 0, this.#width, this.#height);
       this.#drawPath(g, moment, cx, cy);
       this.#drawPad(g, moment);
     }
@@ -612,6 +700,47 @@ export class MomentScene extends Phaser.Scene {
     }
   }
 
+  /** Arrow above the played person, because teammates wear the same shirt. */
+  #drawMarker(g: Phaser.GameObjects.Graphics, moment: Moment): void {
+    if (!moment.state.others.some(({ side }) => side === moment.state.me.side)) return;
+    const context = this.touchContext();
+    if (!context) return;
+    const x = Math.round(context.player.x);
+    const bob = this.#clock % 0.8 < 0.4 ? 0 : 1;
+    const y = Math.round(context.player.y - 21 * this.#zoom) - 4 - bob;
+    g.fillStyle(COLOR.night);
+    for (let i = 0; i < 6; i++) g.fillRect(x - 6 + i, y + i, 13 - 2 * i, 2);
+    g.fillStyle(COLOR.gold);
+    for (let i = 0; i < 4; i++) g.fillRect(x - 4 + i, y + 1 + i, 9 - 2 * i, 1);
+  }
+
+  /** Marks the opponent who is about to get the ball. */
+  #drawTarget(g: Phaser.GameObjects.Graphics, moment: Moment): void {
+    const { script, others, intended } = moment.state;
+    const id = script?.action === 'pass' ? script.to : intended;
+    const target = id === null || id === 0 ? null : others[id - 1];
+    if (!target) return;
+    const at = this.#toView(screenX(target.y), screenY(target.x) - 32);
+    const x = Math.round(at.x);
+    const y = Math.round(at.y);
+    g.fillStyle(COLOR.night).fillRect(x - 3, y - 12, 7, 12);
+    g.fillStyle(COLOR.orange)
+      .fillRect(x - 1, y - 10, 3, 5)
+      .fillRect(x - 1, y - 4, 3, 2);
+  }
+
+  /** The raised arm of somebody who wants the ball, as three short rays. */
+  #drawCall(g: Phaser.GameObjects.Graphics): void {
+    const context = this.touchContext();
+    if (!context) return;
+    const x = Math.round(context.player.x) + 9 * this.#zoom;
+    const y = Math.round(context.player.y - 16 * this.#zoom);
+    g.fillStyle(COLOR.white);
+    g.fillRect(x, y, 6, 2)
+      .fillRect(x - 2, y - 8, 2, 6)
+      .fillRect(x + 2, y - 5, 4, 2);
+  }
+
   /** A moving fingertip shows the next gesture while nobody touches the screen. */
   #drawFinger(g: Phaser.GameObjects.Graphics, moment: Moment): void {
     const context = this.touchContext();
@@ -619,9 +748,13 @@ export class MomentScene extends Phaser.Scene {
     const t = (this.#clock % 1.5) / 1.5;
     const slide = Math.min(1, Math.max(0, (t - 0.2) / 0.5));
     const eased = slide * slide * (3 - 2 * slide);
-    const { width, height } = this.scale;
+    const width = this.#width;
+    const height = this.#height;
     // Pull back from the player at set pieces and near the goal, otherwise push the stick.
-    const shoot = moment.setPiece || GOAL_LINE - moment.state.me.x < 17;
+    const { objective } = moment.info;
+    const passes = objective === 'feed' || moment.setup.kind === 'oneTwo';
+    const near = GOAL_LINE - moment.state.me.x < 17 && objective !== 'advance';
+    const shoot = moment.canStrike && (moment.setPiece || passes || near);
     const from = shoot
       ? { x: context.player.x, y: context.player.y + 8 }
       : { x: width / 2, y: height * 0.86 };
@@ -654,7 +787,9 @@ export class MomentScene extends Phaser.Scene {
     const context = this.touchContext();
     if (!context) return;
     const { power } = moment.state.aim;
-    const x = Math.round(context.player.x) + 14 * this.#zoom;
+    const beside = 14 * this.#zoom;
+    const fits = context.player.x + beside + 16 < this.#width;
+    const x = Math.round(context.player.x + (fits ? beside : -beside - 13));
     const y = Math.round(context.player.y) - 26;
     g.fillStyle(COLOR.night).fillRect(x, y, 13, 58);
     // Zones: placed, firm, full.

@@ -76,6 +76,12 @@ export class Crowd {
     this.#pause(2.6);
   }
 
+  /** Approval that is shorter and lower than for a goal. */
+  applaud(): void {
+    this.#sing('aah', { volume: 1.7, attack: 0.12, hold: 0.45, release: 0.8, glide: 1.06 });
+    this.#pause(1.4);
+  }
+
   miss(): void {
     this.#sing('ooh', { volume: 1.5, attack: 0.1, hold: 0.25, release: 0.7, glide: 0.8 });
     this.#surge(0.14, 0.3);

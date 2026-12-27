@@ -59,6 +59,8 @@ const BODY_REACH = 0.85;
 /** Height the hands start from. */
 const HANDS = 1;
 const GUESS_DELAY = 0.08;
+/** However much time there is, nobody dives further than this without extra steps. */
+const LONGEST_DIVE = 3.65;
 
 export function reactionSeconds(skill: number): number {
   return 0.3 - 0.0012 * skill;
@@ -204,7 +206,12 @@ function readShot(keeper: Keeper, ball: Ball, world: BallWorld): Sighting | null
 export type KeeperAction = 'catch' | 'parry' | 'beaten' | null;
 
 /** One step after the shot. Changes the ball when the keeper reaches it. */
-export function defendShot(keeper: Keeper, ball: Ball, world: BallWorld, rng: Rng): KeeperAction {
+export function defendShot(
+  keeper: Keeper,
+  ball: Ball,
+  world: BallWorld,
+  random: () => Rng,
+): KeeperAction {
   if (keeper.mode === 'hold' || keeper.downFor > 0) return null;
   keeper.shotAge++;
   const age = keeper.shotAge * STEP_SECONDS;
@@ -220,7 +227,7 @@ export function defendShot(keeper: Keeper, ball: Ball, world: BallWorld, rng: Rn
     // A shot that will miss narrowly still sends him across, but he never touches it.
     if (seen && !seen.onTarget) {
       keeper.plan = { y: seen.y, z: seen.z, distance: 9, reach: 0, saves: false };
-    } else if (seen) keeper.plan = planSave(keeper, seen, age, start, rng);
+    } else if (seen) keeper.plan = planSave(keeper, seen, age, start, random());
     else keeper.settled = true; // nothing to save unless the ball changes direction
   }
   if (keeper.plan) {
@@ -236,10 +243,11 @@ export function defendShot(keeper: Keeper, ball: Ball, world: BallWorld, rng: Rn
   if (!keeper.plan) {
     if (keeper.guess !== null || ball.inGoal !== 0) return null;
     // Too quick to dive for: only what the body and arms already cover.
-    keeper.plan = planSave(keeper, { y: ball.y, z: ball.z, seconds: 0 }, age, age, rng);
+    keeper.plan = planSave(keeper, { y: ball.y, z: ball.z, seconds: 0 }, age, age, random());
     keeper.mode = 'dive';
     keeper.leanY = clamp(ball.y - keeper.y, -0.4, 0.4);
   }
+  const rng = random().fork('hands');
   if (keeper.plan.saves) return handle(keeper, ball, rng);
   if (keeper.plan.distance < 0.6) {
     // Straight at him but not held: it squirms through and loses speed.
@@ -259,7 +267,8 @@ function planSave(
   const dy = seen.y - (keeper.y + keeper.leanY);
   const distance = length(dy, 0.8 * (seen.z - HANDS));
   const arrival = age + seen.seconds;
-  let reach = BODY_REACH + diveSpeed(keeper.skill) * Math.max(0, arrival - start);
+  const dive = BODY_REACH + diveSpeed(keeper.skill) * Math.max(0, arrival - start);
+  let reach = Math.min(LONGEST_DIVE, dive);
   if (keeper.guess !== null) {
     const side = Math.abs(dy) < 0.9 ? 0 : dy > 0 ? 1 : -1;
     // A wrong guess leaves only the legs behind.

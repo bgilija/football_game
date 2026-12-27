@@ -1,6 +1,6 @@
 import type { Command, MomentSetup } from '@pk/core';
 import Phaser from 'phaser';
-import { pixelScale } from '../pixel-scale.ts';
+import { pixelScale, type PixelScale } from '../pixel-scale.ts';
 import { GestureReader, type TouchContext } from './gestures.ts';
 import { MomentScene, type MomentCallbacks } from './MomentScene.ts';
 import { Sound } from './sound.ts';
@@ -20,6 +20,8 @@ export class MomentGame {
   constructor(parent: HTMLElement, callbacks: MomentCallbacks) {
     this.#parent = parent;
     this.#scene = new MomentScene(this.#gestures, this.sound, callbacks);
+    const { density, ...size } = this.#size();
+    this.#scene.density = density;
     this.#game = new Phaser.Game({
       type: Phaser.AUTO,
       parent,
@@ -28,17 +30,23 @@ export class MomentGame {
       pixelArt: true,
       audio: { noAudio: true },
       input: { mouse: false, touch: false, keyboard: false, gamepad: false },
-      scale: { mode: Phaser.Scale.NONE, ...this.#size() },
+      scale: { mode: Phaser.Scale.NONE, ...size },
       scene: this.#scene,
     });
     this.#game.events.once(Phaser.Core.Events.READY, () => {
       this.#scene.events.once(Phaser.Scenes.Events.CREATE, () => this.#begin());
       if (this.#scene.sys.isActive()) this.#begin();
     });
-    this.#game.events.on(Phaser.Core.Events.POST_STEP, () => this.#publish());
+    this.#game.events.on(Phaser.Core.Events.POST_STEP, () => {
+      const context = this.#context();
+      if (!context) return;
+      this.#gestures.update(context);
+      this.#publish(context);
+    });
     this.#listen();
     this.#resize = new ResizeObserver(() => {
       const next = this.#size();
+      this.#scene.density = next.density;
       const { scale } = this.#game;
       if (next.zoom !== scale.zoom) scale.setZoom(next.zoom);
       if (next.width !== scale.width || next.height !== scale.height) {
@@ -66,7 +74,7 @@ export class MomentGame {
     if (this.#waiting) this.#scene.start(this.#waiting);
   }
 
-  #size(): { width: number; height: number; zoom: number } {
+  #size(): PixelScale {
     return pixelScale(this.#parent.clientWidth, this.#parent.clientHeight, devicePixelRatio);
   }
 
@@ -74,7 +82,7 @@ export class MomentGame {
   #context(): TouchContext | null {
     const context = this.#ready ? this.#scene.touchContext() : null;
     if (!context) return null;
-    const { zoom } = this.#game.scale;
+    const zoom = this.#zoom;
     const { player, pad } = context;
     return {
       ...context,
@@ -120,16 +128,16 @@ export class MomentGame {
     }
   }
 
+  /** CSS pixels per logical pixel. */
   get #zoom(): number {
-    return this.#game.scale.zoom;
+    return this.#game.scale.zoom * this.#scene.density;
   }
 
   /** Lets browser tests see where things are, as a player would. */
-  #publish(): void {
-    const context = this.#context();
-    if (!context) return;
+  #publish(context: TouchContext): void {
     const data = this.#parent.dataset;
     data.phase = context.phase;
+    data.ready = String(context.canStrike);
     data.player = `${Math.round(context.player.x)},${Math.round(context.player.y)}`;
     data.pad = `${Math.round(context.pad.x)},${Math.round(context.pad.y)},${Math.round(context.pad.radius)}`;
     const goal = this.#scene.goalInView;

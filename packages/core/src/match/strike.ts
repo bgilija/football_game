@@ -12,12 +12,16 @@ export interface StrikeInput {
   readonly cy: number;
 }
 
+/** How the ball is met: rolling or lying, in the air with the foot, or with the head. */
+export type StrikeStyle = 'ground' | 'volley' | 'header';
+
 export interface StrikeConditions {
   /** 0-1, from the nearest opponent. */
   readonly pressure: number;
   /** 0-1 */
   readonly energy: number;
   readonly weakFoot: boolean;
+  readonly style?: StrikeStyle;
 }
 
 export interface Strike {
@@ -51,7 +55,8 @@ export function directionError(skill: number, conditions: StrikeConditions): num
     (6 * pow(1 - skill / 100, 1.2) + 0.6) *
     (1 + 0.5 * pressure) *
     (1 + 0.6 * (1 - energy)) *
-    (weakFoot ? 1.25 : 1)
+    (weakFoot ? 1.25 : 1) *
+    (conditions.style === 'volley' ? 1.2 : conditions.style === 'header' ? 1.3 : 1)
   );
 }
 
@@ -82,19 +87,27 @@ export function strike(
   const cx = clamp(input.cx, -1, 1);
   const cy = clamp(input.cy, -1, 1);
 
+  const header = conditions.style === 'header';
   const intended = strikeSpeed(kind, input.power, attributes.shooting);
   const speed =
-    intended * (isBadContact(cx, cy) ? 0.75 : 1) * Math.max(0.3, 1 + (luck[1] * 1.5 * error) / 100);
+    intended *
+    (header ? 0.68 : 1) *
+    (isBadContact(cx, cy) ? 0.75 : 1) *
+    Math.max(0.3, 1 + (luck[1] * 1.5 * error) / 100);
   const heading = input.heading + luck[0] * error * DEGREE;
   // Gentle near the middle, so that a slightly low contact does not become a balloon.
   const lift = cy >= 0 ? 6 * (1 - cy) : 6 + 32 * pow(-cy, LIFT_CURVE);
-  const elevation = Math.max(0, lift + luck[2] * error * VERTICAL_ERROR) * DEGREE;
+  // A header can go down as well as up: from 14 degrees below level to 24 above.
+  const aimed = header ? 2 - (cy >= 0 ? 16 : 22) * cy : lift;
+  const wobble = luck[2] * error * VERTICAL_ERROR;
+  const elevation = (header ? aimed + wobble : Math.max(0, aimed + wobble)) * DEGREE;
 
   const forwardX = cos(heading);
   const forwardY = sin(heading);
   const flat = speed * cos(elevation);
-  const side = 10 * cx * (0.5 + attributes.technique / 200) * TURN;
-  const back = (cy < 0 ? -5 * cy : -4 * cy) * TURN;
+  const grip = header ? 0 : 1;
+  const side = grip * 10 * cx * (0.5 + attributes.technique / 200) * TURN;
+  const back = grip * (cy < 0 ? -5 * cy : -4 * cy) * TURN;
   return {
     kind,
     velocity: [flat * forwardX, flat * forwardY, speed * sin(elevation)],

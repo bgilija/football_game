@@ -1,5 +1,5 @@
 import {
-  copyBall,
+  CURL_GAIN,
   dmath,
   evenAttributes,
   GOAL_LINE,
@@ -9,6 +9,7 @@ import {
   Rng,
   stepBall,
   strike,
+  strikeStyle,
   type Command,
   type MomentSetup,
   type Outcome,
@@ -42,17 +43,67 @@ export interface PlannedShot {
 
 /** Height at which an error-free ball passes a line across the pitch. */
 export function heightAt(moment: Moment, shot: PlannedShot, x: number): number {
-  const ghost = copyBall(moment.state.ball);
+  const ghost = moment.ballToStrike();
   const { velocity, spin } = strike(
-    moment.state.me,
+    ghost,
     { ...shot, cx: 0 },
     moment.setup.attributes,
-    { pressure: 0, energy: 1, weakFoot: false },
+    { pressure: 0, energy: 1, weakFoot: false, style: strikeStyle(ghost) },
     [0, 0, 0],
   );
   kick(ghost, velocity, spin);
   while (ghost.x < x && ghost.vx > 0.5) stepBall(ghost, CALM);
   return ghost.z;
+}
+
+/** Place and height at which an error-free ball crosses a line, with its bend. */
+function arrival(
+  moment: Moment,
+  shot: PlannedShot,
+  cx: number,
+  x: number,
+): { readonly y: number; readonly z: number } {
+  const ghost = moment.ballToStrike();
+  const { velocity, spin } = strike(
+    ghost,
+    { ...shot, cx },
+    moment.setup.attributes,
+    { pressure: 0, energy: 1, weakFoot: false },
+    [0, 0, 0],
+  );
+  kick(ghost, velocity, spin);
+  while (ghost.x < x && ghost.vx > 0.5) stepBall(ghost, { ...CALM, curlGain: CURL_GAIN });
+  return ghost;
+}
+
+/** A shot bent to a point on the goal line, corrected in a few rounds like by practice. */
+export function planCurled(
+  moment: Moment,
+  targetY: number,
+  targetZ: number,
+  power: number,
+  cx: number,
+): PlannedShot {
+  const straight = planShot(moment, targetY, targetZ, power);
+  let { heading, cy } = straight;
+  const ahead = GOAL_LINE - moment.state.ball.x;
+  for (let round = 0; round < 6; round++) {
+    const { y, z } = arrival(moment, { heading, power, cy }, cx, GOAL_LINE - 0.3);
+    heading += dmath.atan2(targetY - y, ahead) * 0.9;
+    cy = dmath.clamp(cy + (z - targetZ) * 0.09, -0.8, 0.9);
+  }
+  return { heading, power, cy };
+}
+
+/** How far a planned shot passes from the players of a wall, metres, negative when it hits. */
+export function wallClearance(moment: Moment, shot: PlannedShot, cx: number): number {
+  let least = Infinity;
+  for (const man of moment.state.others) {
+    if (!man.inWall) continue;
+    const { y, z } = arrival(moment, shot, cx, man.x);
+    least = Math.min(least, Math.max(Math.abs(y - man.y) - 0.5, z - 2.3));
+  }
+  return least;
 }
 
 /** Input that would send an error-free ball to a point on the goal line. */
@@ -62,7 +113,7 @@ export function planShot(
   targetZ: number,
   power: number,
 ): PlannedShot {
-  const { ball } = moment.state;
+  const ball = moment.ballToStrike();
   const heading = dmath.atan2(targetY - ball.y, GOAL_LINE - ball.x);
   let low = -1; // under the ball: high shot
   let high = 1;

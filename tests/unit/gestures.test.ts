@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest';
 const live: TouchContext = {
   phase: 'live',
   setPiece: false,
+  canStrike: true,
+  hasBall: true,
+  defending: false,
   player: { x: 200, y: 400 },
   facing: 0,
   pad: { x: 195, y: 600, radius: 70 },
@@ -40,6 +43,45 @@ describe('running', () => {
     slow.down(1, 100, 700, 0, live);
     const slide = Array.from({ length: 20 }, (_, i) => slow.move(1, 100 + i * 4, 700, i * 40));
     expect(slide.flat().some(({ type }) => type === 'feint')).toBe(false);
+  });
+});
+
+describe('without the ball', () => {
+  const waiting: TouchContext = { ...live, canStrike: false, hasBall: false };
+
+  it('stops steering when the thumb lifts, so that he can meet a pass', () => {
+    const reader = new GestureReader();
+    reader.down(1, 100, 700, 0, waiting);
+    reader.move(1, 100, 650, 200);
+    expect(reader.up(1, 400)).toEqual([{ type: 'move', x: 0, y: 0 }]);
+  });
+
+  it('calls for the ball with a double tap, and only then', () => {
+    const reader = new GestureReader();
+    expect(reader.down(1, 100, 700, 0, waiting)).toEqual([]);
+    reader.up(1, 80);
+    expect(reader.down(2, 104, 702, 220, waiting)).toEqual([{ type: 'call' }]);
+    reader.up(2, 300);
+    expect(reader.down(3, 104, 702, 1500, waiting)).toEqual([]);
+  });
+
+  it('slides when a jerk ends with a lifted finger, but not at the start of a run', () => {
+    const reader = new GestureReader();
+    const defending = { ...waiting, defending: true };
+    reader.down(1, 100, 700, 0, defending);
+    const start = [1, 2, 3, 4, 5].flatMap((i) => reader.move(1, 100, 700 - i * 10, i * 12));
+    expect(start.some(({ type }) => type === 'slide')).toBe(false);
+    for (let i = 1; i <= 5; i++) reader.move(1, 100 + i * 10, 650 - i * 8, 600 + i * 12);
+    const [slide] = reader.up(1, 670) as [{ type: string; heading: number }];
+    expect(slide.type).toBe('slide');
+    // Up and to the right on the screen: forward and to the right on the pitch.
+    expect(slide.heading).toBeCloseTo(-Math.atan2(10, 8), 1);
+  });
+
+  it('does not aim when there is nothing to kick', () => {
+    const reader = new GestureReader();
+    expect(reader.down(1, 200, 400, 0, waiting)).toEqual([]);
+    expect(reader.stick).not.toBeNull();
   });
 });
 

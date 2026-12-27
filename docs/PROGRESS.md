@@ -1,21 +1,20 @@
 # Progress
 
-**Current milestone:** M3 (AI and all kinds of moments). M2 is finished.
+**Current milestone:** M4 (the match). M3 is finished.
 
 | Milestone | State       |
 | --------- | ----------- |
 | M0        | finished    |
 | M1        | finished    |
 | M2        | finished    |
-| M3–M14    | not started |
+| M3        | finished    |
+| M4–M14    | not started |
 
 ## Next step
 
-M3 starts when the owner agrees; the feel of shooting comes first.
-
-M3, plan sections 4.2, 6.1 and 6.2: teammates, organised defence, all kinds of moments, and the check that
-every generated moment can be solved. `Moment.clone()` is meant for that search. Shots from 25 m by the
-`top` bot are at about 6.1%, just above the limit of 6%.
+M4, plan section 7: simulation of a match minute by minute, choice of moments by position and form,
+rating, the flow of a whole match, substitutions and cards. Use `THREAT` for the simulation and
+`generateMoment` for the moments. The fouls of `Moment` do not lead to cards or set pieces yet.
 
 ## Known bugs
 

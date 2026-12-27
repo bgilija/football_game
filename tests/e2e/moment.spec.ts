@@ -1,3 +1,4 @@
+import type { MomentKind } from '@pk/core';
 import { expect, test } from '@playwright/test';
 import { Thumb } from '../support/thumb.ts';
 
@@ -38,7 +39,7 @@ for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
       }).toPass({ timeout: 10_000 });
     }
     expect(outcomes, outcomes.join(' ')).toContain('goal');
-    await expect(page.locator('.score')).toHaveAttribute('data-goals', '1');
+    await expect(page.locator('.score')).toHaveAttribute('data-successes', '1');
     expect(problems).toEqual([]);
   });
 }
@@ -51,3 +52,38 @@ test('a moment can be left at any time, even when its result is shown', async ({
   await expect(page.locator('[data-screen="title"]')).toBeVisible();
   await expect(page.locator('.pitch')).toHaveCount(0);
 });
+
+const OTHERS = {
+  finalPass: 'kick',
+  cross: 'kick',
+  volley: 'kick',
+  header: 'kick',
+  corner: 'kick',
+  clearance: 'kick',
+  interception: 'run',
+  block: 'run',
+  getOpen: 'run',
+  beatOffside: 'run',
+  wingRun: 'run',
+} as const satisfies Partial<Record<MomentKind, 'kick' | 'run'>>;
+
+for (const [kind, control] of Object.entries(OTHERS)) {
+  test(`${kind}: can be played by touch to a result`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.goto(`/?seed=21&moment=${kind}`);
+    const thumb = await Thumb.start(page);
+    await thumb.waitFor('live');
+    if (control === 'run') {
+      await thumb.push(kind === 'getOpen' ? -45 : 0, kind === 'interception' ? 45 : -45, 1200);
+    } else if (await thumb.ready()) {
+      await thumb.pull(0.8, -1);
+      await thumb.waitFor('contact', 'over');
+      if ((await thumb.phase()) === 'contact') await thumb.strike(0, -0.2);
+    }
+    const result = page.locator('.result');
+    await result.waitFor({ timeout: 20_000 });
+    expect(await result.getAttribute('data-outcome')).toBeTruthy();
+    expect(problems).toEqual([]);
+  });
+}

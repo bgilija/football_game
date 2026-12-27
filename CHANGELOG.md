@@ -12,3 +12,5 @@
   instead of hissing.
 - The game is now called Pixel Career.
 - Supporters sing, drum and clap in the background.
+- Twenty-one kinds of chances with teammates and an organised defence: passes, crosses, volleys, headers,
+  corners, runs, tackles and more. Every chance is checked beforehand to be solvable.

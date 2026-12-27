@@ -18,7 +18,19 @@ function element(id: string): HTMLElement {
 const pitch = element('pitch');
 const readout = element('readout');
 const controls = element('controls');
-const size = () => pixelScale(pitch.clientWidth, pitch.clientHeight, devicePixelRatio);
+/** The lab draws at one canvas pixel per logical pixel. */
+const size = () => {
+  const { width, height, zoom, density } = pixelScale(
+    pitch.clientWidth,
+    pitch.clientHeight,
+    devicePixelRatio,
+  );
+  return {
+    width: Math.ceil(width / density),
+    height: Math.ceil(height / density),
+    zoom: zoom * density,
+  };
+};
 
 const scene = new LabScene();
 const query = new URLSearchParams(location.search);
