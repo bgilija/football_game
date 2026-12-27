@@ -117,6 +117,13 @@ describe('content', () => {
       expect(guard.match(name), name).not.toBeNull();
     }
     expect(guard.match('Grom Niš')).toBeNull();
+    // The quick way out never misses what a full comparison finds.
+    const words = list('real-clubs.txt').filter((_, i) => i % 60 === 0);
+    const quick = new NameGuard(words);
+    for (const word of words) {
+      const changed = `${word.slice(0, 2)}x${word.slice(3)}q`;
+      expect(quick.match(changed), changed).not.toBeNull();
+    }
     expect(within('kitten', 'sitting', 3)).toBe(true);
     expect(within('kitten', 'sitting', 2)).toBe(false);
   });

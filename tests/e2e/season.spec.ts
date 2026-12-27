@@ -2,6 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { Thumb } from '../support/thumb.ts';
 
+/** Everything is written, so the app may be closed. */
+const saved = (page: Page): Promise<void> =>
+  expect(page.locator('html:not([data-saving])')).toHaveCount(1);
+
 const screen = (page: Page, name: string) => page.locator(`[data-screen="${name}"]`);
 
 /** From the title to the season of a club in Serbia. */
@@ -41,6 +45,8 @@ test('a whole season can be followed, saved and continued', async ({ page }) => 
   expect(place).toBeLessThanOrEqual(16);
   const title = await page.locator('.page h2').textContent();
 
+  await saved(page);
+
   // Another start of the app continues at the same place.
   await expect(async () => {
     await page.reload();
@@ -73,6 +79,7 @@ test('a match that was left goes on after the last moment', async ({ page }) => 
   );
   await expect(match).toHaveAttribute('data-moments', '1');
   const tick = Number(await match.getAttribute('data-tick'));
+  await saved(page);
 
   await page.reload();
   await page.locator('.title .play').tap();
@@ -129,7 +136,7 @@ test('a damaged save is replaced by its backup', async ({ page }) => {
   await startGame(page);
   await goOn(page);
   await goOn(page);
-  await page.waitForTimeout(500);
+  await saved(page);
   const damage = (names: readonly string[]) =>
     page.evaluate(async (files) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {

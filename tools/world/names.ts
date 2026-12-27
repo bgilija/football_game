@@ -55,17 +55,36 @@ export function within(a: string, b: string, limit: number): boolean {
 
 export const LIMIT = 2;
 
+/** The letters of a word as bits, to tell most different words apart without comparing them. */
+function lettersOf(word: string): number {
+  let bits = 0;
+  for (let i = 0; i < word.length; i++) bits |= 1 << (word.charCodeAt(i) % 31);
+  return bits;
+}
+
+function countBits(bits: number): number {
+  let count = 0;
+  for (let rest = bits; rest !== 0; rest &= rest - 1) count++;
+  return count;
+}
+
+interface Known {
+  readonly name: string;
+  readonly letters: number;
+}
+
 /** Answers whether a name is too near to one of a long list. */
 export class NameGuard {
-  readonly #byLength = new Map<number, Set<string>>();
+  readonly #byLength = new Map<number, Known[]>();
   readonly #names: ReadonlySet<string>;
 
   /** @param names already normalized */
   constructor(names: Iterable<string>) {
     this.#names = new Set([...names].filter((name) => name.length > 3));
     for (const name of this.#names) {
-      const same = this.#byLength.get(name.length) ?? new Set();
-      this.#byLength.set(name.length, same.add(name));
+      const same = this.#byLength.get(name.length) ?? [];
+      same.push({ name, letters: lettersOf(name) });
+      this.#byLength.set(name.length, same);
     }
   }
 
@@ -73,9 +92,13 @@ export class NameGuard {
   match(name: string): string | null {
     const wanted = normalize(name);
     if (this.#names.has(wanted)) return wanted;
+    const letters = lettersOf(wanted);
     for (let length = wanted.length - LIMIT; length <= wanted.length + LIMIT; length++) {
-      for (const real of this.#byLength.get(length) ?? [])
-        if (within(wanted, real, LIMIT)) return real;
+      for (const real of this.#byLength.get(length) ?? []) {
+        // One change removes at most one letter from a word and adds at most one.
+        if (countBits(letters ^ real.letters) > 2 * LIMIT) continue;
+        if (within(wanted, real.name, LIMIT)) return real.name;
+      }
     }
     return null;
   }

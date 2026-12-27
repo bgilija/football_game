@@ -62,13 +62,26 @@ async function store(slot: Slot, game: SaveGame): Promise<void> {
 }
 
 let queue: Promise<unknown> = Promise.resolve();
+let waiting = 0;
+
+/** Lets the page, and tests, see that something is still being written. */
+function showWriting(): void {
+  document.documentElement.toggleAttribute('data-saving', waiting > 0);
+}
 
 /** Saves one after the other, also when two are asked for at once. */
 export function saveGame(slot: Slot, game: SaveGame): Promise<void> {
   // The game goes on while it is written, so the state of this moment is copied first.
   const copy = structuredClone(game);
   const next = queue.then(() => store(slot, copy));
-  queue = next.catch(() => {});
+  waiting++;
+  showWriting();
+  queue = next
+    .catch(() => {})
+    .then(() => {
+      waiting--;
+      showWriting();
+    });
   return next;
 }
 
