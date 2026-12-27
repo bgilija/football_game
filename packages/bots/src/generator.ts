@@ -38,6 +38,7 @@ export interface GeneratedMoment {
 }
 
 const MAX_TRIES = 80;
+const MATCH_TRIES = 24;
 const NEARER_AFTER = 15;
 
 /** A weak player gets a free kick from closer when the usual places are hopeless. */
@@ -49,11 +50,25 @@ function bringNearer(setup: MomentSetup, seed: number): MomentSetup {
 
 /** Changes the seed until the moment can be solved with the skill of this player. */
 export function generateMoment(setup: MomentSetup): GeneratedMoment {
-  for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
+  const found = search(setup, MAX_TRIES);
+  if (found) return found;
+  throw new Error(`no solvable ${setup.kind} from seed ${setup.seed}`);
+}
+
+/**
+ * For a match that has to go on: when a tired or weak player has no fair chance in this kind
+ * of moment, he gets another one, in which everybody has.
+ */
+export function generateMatchMoment(setup: MomentSetup): GeneratedMoment {
+  return search(setup, MATCH_TRIES) ?? generateMoment({ ...setup, kind: 'getOpen' });
+}
+
+function search(setup: MomentSetup, tries: number): GeneratedMoment | null {
+  for (let attempt = 0; attempt < tries; attempt++) {
     const seed = (setup.seed + attempt * 7919) >>> 0;
     const candidate = attempt < NEARER_AFTER ? { ...setup, seed } : bringNearer(setup, seed);
     const variation = solve(candidate);
     if (variation !== null) return { setup: candidate, variation, rejected: attempt };
   }
-  throw new Error(`no solvable ${setup.kind} from seed ${setup.seed}`);
+  return null;
 }

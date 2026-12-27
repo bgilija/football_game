@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M4 (the match). M3 is finished.
+**Current milestone:** M5 (the world). M4 is finished.
 
 | Milestone | State       |
 | --------- | ----------- |
@@ -8,13 +8,13 @@
 | M1        | finished    |
 | M2        | finished    |
 | M3        | finished    |
-| M4–M14    | not started |
+| M4        | finished    |
+| M5–M14    | not started |
 
 ## Next step
 
-M4, plan section 7: simulation of a match minute by minute, choice of moments by position and form,
-rating, the flow of a whole match, substitutions and cards. Use `THREAT` for the simulation and
-`generateMoment` for the moments. The fouls of `Moment` do not lead to cards or set pieces yet.
+M5, plan section 8: countries, leagues, clubs and players from free sources, checked against real names, and
+the simulation of whole seasons. `createSquad` and the names in `packages/content` are placeholders for it.
 
 ## Known bugs
 
@@ -28,3 +28,4 @@ None.
   second opinion. The game was renamed Pixel Career. General difficulty is left for when more people have played.
 - The owner played M3 on the same day. The remarks led to decisions 44-61, which wait for a second opinion:
   pace, kick button, small game for balls from the air, and play after rebounds.
+- M4 waits for the owner's opinion: length of a match, difficulty over a whole match, and the rating.

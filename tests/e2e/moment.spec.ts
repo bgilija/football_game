@@ -91,14 +91,17 @@ for (const [kind, control] of Object.entries(OTHERS)) {
       await expect(page.locator('.pitch')).toHaveAttribute('data-slide', 'false');
     } else if (control === 'meet') {
       await thumb.meet();
+      // Read once: the ball flies past while a second look is on its way.
+      let phase = await thumb.phase();
       // On a busy computer the thumb steers late and may miss the circle, so it tries again.
-      for (let attempt = 1; attempt < 8 && (await thumb.phase()) !== 'meet'; attempt++) {
+      for (let attempt = 1; attempt < 8 && phase !== 'meet'; attempt++) {
         await page.locator('.result').waitFor({ timeout: 20_000 });
         await next(page, attempt);
         await thumb.waitFor('live');
         await thumb.meet();
+        phase = await thumb.phase();
       }
-      expect(await thumb.phase()).toBe('meet');
+      expect(phase).toBe('meet');
       await thumb.tapBall(-0.4, 0.2);
       await expect(page.locator('.pitch')).not.toHaveAttribute('data-phase', 'meet');
     } else if (await thumb.ready()) {

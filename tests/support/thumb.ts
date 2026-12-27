@@ -1,4 +1,5 @@
 import type { CDPSession, Page } from '@playwright/test';
+import { MOMENT_KINDS, type MomentKind } from '@pk/core';
 import { fullPull } from '@pk/game';
 
 /**
@@ -14,16 +15,47 @@ export class Thumb {
     this.#session = session;
   }
 
-  /** From the title screen into the first moment. */
+  /** From the title screen into the first moment of practice. */
   static async start(page: Page): Promise<Thumb> {
     const thumb = new Thumb(page, await page.context().newCDPSession(page));
-    await page.getByRole('button', { name: /^(Play|Igraj)$/ }).tap();
+    await page.getByRole('button', { name: /^(Practice|Vežba)$/ }).tap();
     return thumb;
+  }
+
+  /** For a screen that is already open. */
+  static async on(page: Page): Promise<Thumb> {
+    return new Thumb(page, await page.context().newCDPSession(page));
+  }
+
+  /** Plays any kind of moment in a simple way until its result is shown. */
+  async playMoment(kind: MomentKind): Promise<void> {
+    const info = MOMENT_KINDS[kind];
+    const over = async (): Promise<boolean> => (await this.phase()) === 'over';
+    await this.waitFor('live', 'over');
+    if (info.meetAt !== null) {
+      await this.meet();
+      if ((await this.phase()) === 'meet') await this.tapBall(-0.45, 0.2);
+    } else if (info.side === 'defence') {
+      await this.push(0, 45, 500);
+      if (!(await over())) await this.tapAction();
+    } else if (info.group === 'movement') {
+      await this.push(kind === 'getOpen' ? -45 : 0, -45, 1500);
+    } else {
+      if (kind === 'oneOnOne' || kind === 'counter') await this.run(1000);
+      if (!(await over()) && (await this.ready())) {
+        const high = kind === 'freeKick' || kind === 'corner' || kind === 'cross';
+        await this.pull(high ? 0.78 : 0.88, -1);
+        await this.waitFor('contact', 'over', 'live');
+        if ((await this.phase()) === 'contact') await this.strike(0, high ? -0.4 : 0.05);
+      }
+    }
+    await this.waitFor('over');
   }
 
   async waitFor(...phases: string[]): Promise<void> {
     const selector = phases.map((phase) => `.pitch[data-phase="${phase}"]`).join(',');
-    await this.#page.locator(selector).waitFor({ timeout: 45_000 });
+    // Attached, not visible: in a match the pitch may already be covered by the next screen.
+    await this.#page.locator(selector).waitFor({ state: 'attached', timeout: 45_000 });
   }
 
   /** Waits until a kick can start, or until the moment is over. */
@@ -77,7 +109,10 @@ export class Thumb {
   /** Draws the shot back. corner is -1 for the left post on the screen and 1 for the right. */
   async pull(power: number, corner: -1 | 1, during?: () => Promise<void>): Promise<void> {
     const [playerX = 0, playerY = 0] = await this.#read('player');
-    const [x = 0, y = 0] = await this.#read('action');
+    const [x = 0, low = 0] = await this.#read('action');
+    // At a set piece the pull may start anywhere, so it stays clear of the hint.
+    const still = (await this.#page.locator('.pitch').getAttribute('data-still')) === 'true';
+    const y = still ? low - 190 : low;
     const [goalX = 0, goalY = 0] = await this.#read('goal');
     const [metre = 8] = await this.#read('metre');
     const dx = playerX - (goalX + corner * 2.9 * metre);

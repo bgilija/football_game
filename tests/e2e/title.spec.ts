@@ -1,3 +1,5 @@
+import { CLUBS, SURNAMES } from '@pk/content';
+import { languages } from '@pk/ui';
 import { expect, test } from '@playwright/test';
 import { appConfig } from '../../app.config.ts';
 
@@ -22,4 +24,34 @@ test('the title screen switches language by touch and remembers it', async ({ pa
   await expect(page.getByText('Svaki dodir se računa')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'sr');
   expect(problems).toEqual([]);
+});
+
+test('the pixel font has every letter of both languages', async ({ page }) => {
+  await page.goto('/');
+  const letters = [
+    ...new Set(
+      [
+        ...Object.values(languages).flatMap(({ messages }) => Object.values(messages)),
+        ...SURNAMES,
+        ...CLUBS.map(({ name }) => name),
+      ].join(''),
+    ),
+  ].filter((letter) => letter.trim() !== '');
+  const missing = await page.evaluate(async (all) => {
+    const font = "'Jersey 15'";
+    await document.fonts.load(`40px ${font}`, all.join(''));
+    const canvas = new OffscreenCanvas(60, 60);
+    const g = canvas.getContext('2d', { willReadFrequently: true });
+    if (!g) return ['no canvas'];
+    // Where the font has no letter, the two fallbacks look different.
+    const picture = (letter: string, fallback: string): string => {
+      g.clearRect(0, 0, 60, 60);
+      g.font = `40px ${font}, ${fallback}`;
+      g.fillText(letter, 5, 45);
+      return g.getImageData(0, 0, 60, 60).data.join();
+    };
+    return all.filter((letter) => picture(letter, 'serif') !== picture(letter, 'monospace'));
+  }, letters);
+  expect(letters).toContain('đ');
+  expect(missing).toEqual([]);
 });

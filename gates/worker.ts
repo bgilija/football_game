@@ -2,10 +2,12 @@ import { parentPort, workerData } from 'node:worker_threads';
 import {
   BOTS,
   generateMoment,
+  measureMatches,
   measureScenario,
   measureShots,
   momentSetup,
   runRandomShots,
+  simulateLeagues,
   SOLVER,
   successRate,
   VARIATIONS,
@@ -13,7 +15,8 @@ import {
   type ScenarioName,
   type Situation,
 } from '@pk/bots';
-import { ALL_KINDS } from '@pk/core';
+import { ALL_KINDS, type PlayablePosition } from '@pk/core';
+import { matchSeconds } from '@pk/ui';
 
 export type ShotJob =
   | { readonly task: 'physics'; readonly seed: number; readonly shots: number }
@@ -30,7 +33,42 @@ export type ShotJob =
       readonly seed: number;
       readonly seeds: number;
     }
-  | { readonly task: 'solvable'; readonly first: number; readonly count: number };
+  | { readonly task: 'solvable'; readonly first: number; readonly count: number }
+  | { readonly task: 'league'; readonly seed: number; readonly seasons: number }
+  | {
+      readonly task: 'matches';
+      readonly bot: BotName;
+      readonly position: PlayablePosition;
+      readonly seed: number;
+      readonly matches: number;
+    };
+
+/** Matches of a bot who starts in one position. */
+export interface MatchSample {
+  /** Real seconds of every match, with the pauses of the screens. */
+  readonly seconds: readonly number[];
+  /** Moments in the matches that he was not sent off in. */
+  readonly moments: readonly number[];
+  readonly sameKindInRow: number;
+}
+
+function playMatches(
+  bot: BotName,
+  position: PlayablePosition,
+  seed: number,
+  matches: number,
+): MatchSample {
+  const seconds: number[] = [];
+  const moments: number[] = [];
+  const { sameKindInRow } = measureMatches(bot, position, seed, matches, true, (played) => {
+    const { state, setup } = played.match;
+    if (!state.me || !setup.me) return;
+    seconds.push(matchSeconds(state.events, played.momentSeconds));
+    const { sentOff } = state.teams[setup.me.side];
+    if (!sentOff.includes(setup.me.number)) moments.push(state.me.moments);
+  });
+  return { seconds, moments, sameKindInRow };
+}
 
 const LEAST = 0.15;
 
@@ -67,6 +105,10 @@ function run(job: ShotJob): unknown {
       return measureShots(job.situation, job.bot, job.seed, job.shots);
     case 'scenario':
       return measureScenario(job.scenario, job.seed, job.seeds);
+    case 'league':
+      return simulateLeagues(job.seed, job.seasons);
+    case 'matches':
+      return playMatches(job.bot, job.position, job.seed, job.matches);
     case 'solvable':
       return findUnsolvable(job.first, job.count);
   }

@@ -24,6 +24,18 @@ export function detectLanguage(preferred: readonly string[]): Language {
   return 'en';
 }
 
+/** A message with `{name}` replaced by values. */
+export function format(
+  language: Language,
+  key: MessageKey,
+  values: Readonly<Record<string, string>>,
+): string {
+  return translate(language, key).replace(
+    /\{(\w+)\}/g,
+    (whole, name: string) => values[name] ?? whole,
+  );
+}
+
 export function translate(language: Language, key: MessageKey): string {
   return languages[language].messages[key];
 }

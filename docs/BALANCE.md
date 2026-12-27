@@ -29,7 +29,7 @@ these. A player who does nothing succeeds in 0-15%.
 | cross        | 70%     |
 | switchPlay   | 91%     |
 | oneTwo       | 71%     |
-| counter      | 42%     |
+| counter      | 46%     |
 | penalty      | 81%     |
 | freeKick     | 12%     |
 | corner       | 60%     |
@@ -40,4 +40,28 @@ these. A player who does nothing succeeds in 0-15%.
 | clearance    | 78%     |
 | getOpen      | 100%    |
 | beatOffside  | 38%     |
-| wingRun      | 76%     |
+| wingRun      | 77%     |
+
+## Leagues
+
+300 seasons of 20 clubs, 114,000 matches without a played person. All within plan section 7.1.
+
+| Goals per match | Draws | Home wins | Points of the champion |
+| --------------- | ----- | --------- | ---------------------- |
+| 2.82            | 23.1% | 44.8%     | 83.1                   |
+
+## Whole matches with the played person
+
+Bots between teams of their own level, 24 matches each. Such teams alone would score 1.31 goals per match.
+
+| Bot, position   | Goals | Assists | Team | Rating |
+| --------------- | ----- | ------- | ---- | ------ |
+| avg striker     | 1.25  | 0.54    | 2.50 | 7.0    |
+| avg winger      | 0.71  | 0.67    | 2.17 | 7.1    |
+| avg midfielder  | 0.50  | 0.42    | 1.63 | 7.2    |
+| avg full back   | 0.00  | 0.33    | 1.13 | 6.7    |
+| avg centre back | 0.33  | 0.17    | 1.33 | 6.7    |
+| top striker     | 1.71  | 0.83    | 3.08 | 7.7    |
+| top winger      | 0.79  | 1.13    | 2.75 | 7.5    |
+
+The bots aim better than most people will, so real players should score less. See decision 65.

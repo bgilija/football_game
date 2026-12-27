@@ -130,3 +130,23 @@ Newest last. Each entry: what, why, alternative.
     returns to the player when play goes on after a rebound.
 62. **A slide is drawn feet first in eight directions**, with a knee on the ground before and after it, flying
     grass and a track that stays. The lying figure is kept for players who were knocked over.
+63. **A match is a second state machine** next to the moment: `Match.advance()` plays one minute, and a moment is
+    a question that has to be answered with `resolve()`. The state is plain data, so M6 can save it anywhere.
+64. **Goals are drawn from chances.** Each chance gets a field of the threat map and its quality, and the rate of
+    chances is divided by the average quality, so the expected goals are exactly those of plan section 7.1.
+65. **What the moments bring is taken from the team**, at least the share of plan section 7.2 and at most 60%. The
+    plan expects an average player to stay at the league average, but its conversion targets make a chance
+    worth about 0.25 goals, so six of them bring more than a share of 35%. A good striker therefore lifts his
+    team, about a goal per match for the `avg` bot. Alternative: chances that fail for no visible reason.
+66. **Passes that arrive go on as a chance of the team**, 10-20% for a goal, which counts as his assist.
+67. **He takes every penalty and free kick that he wins**, as an extra moment.
+68. **A tenth of the tackles won against him are fouls.** Before, nobody was ever whistled against him. With 15%
+    a player who did nothing succeeded too often.
+69. **Poor moments cost 60% of what good ones bring**, so that trying is worth it.
+70. **A moment without a fair chance is replaced by getting open.** Tired or weak players sometimes had no
+    solvable free kick within 24 tries, which would have stopped the match.
+71. **A single match against a chosen opponent stands in for the career** until M6. Clubs and surnames are
+    invented or common and come from `packages/content`. All moments remain available as practice.
+72. **A result in a match goes on by itself after 2.6 s**, so that a match lasts 2.5 to 4 minutes.
+73. **The pixel font Jersey 15 arrived in M4** instead of M10, because the independent review asked for it. Six open
+    fonts were compared. Pixelify Sans was tried first, but its 2 and 8 and its 5 and S look alike.

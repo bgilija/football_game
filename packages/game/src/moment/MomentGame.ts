@@ -61,6 +61,12 @@ export class MomentGame {
     else this.#waiting = setup;
   }
 
+  /** Stops drawing while other screens cover the pitch. The supporters go on singing. */
+  setActive(active: boolean): void {
+    if (active) this.#game.loop.wake();
+    else this.#game.loop.sleep();
+  }
+
   destroy(): void {
     this.#stop.abort();
     this.#resize.disconnect();
@@ -143,6 +149,7 @@ export class MomentGame {
     const list = (...values: number[]): string => values.map(Math.round).join(',');
     this.#show('phase', context.phase);
     this.#show('ready', String(context.canStrike));
+    this.#show('still', String(context.setPiece));
     this.#show('slide', String(context.canSlide));
     this.#show('player', list(context.player.x, context.player.y));
     this.#show('pad', list(context.pad.x, context.pad.y, context.pad.radius));

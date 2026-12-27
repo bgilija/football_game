@@ -44,6 +44,18 @@ export function drawNet(g: Phaser.GameObjects.Graphics, net: Net, face: NetFace)
         return [screenX(-POST_Y - push), screenY(x, v * BAR_Z)];
     }
   };
+  if (face === 'back') {
+    // The lower part of the net lies on the grass and runs forward to the posts.
+    const [left, right] = [Math.round(screenX(POST_Y)), Math.round(screenX(-POST_Y))];
+    const [far, line] = [
+      Math.round(screenY(GOAL_LINE + GOAL_DEPTH)),
+      Math.round(screenY(GOAL_LINE)),
+    ];
+    g.fillStyle(COLOR.night, 0.3).fillRect(left, far, right - left, line - far);
+    g.fillStyle(COLOR.net, 0.45);
+    for (let x = left; x <= right; x += 4) g.fillRect(x, far, 1, line - far);
+    for (let y = far; y < line; y += 4) g.fillRect(left, y, right - left, 1);
+  }
   g.lineStyle(1, COLOR.net, face === 'back' ? 0.8 : 0.5);
   // Roof threads run only backwards, so the back net stays visible through them.
   const lengthwise = face === 'roof';

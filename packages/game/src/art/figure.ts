@@ -463,7 +463,16 @@ function draw(paint: Paint, kit: Kit, pose: string): void {
       upright(paint, kit, 'front', null);
       paint(kit.shirt, x - 6, top + 8, 12, 3);
       paint(kit.gloves ?? kit.skin, x - 4, top + 10, 8, 3);
-      paint(COLOR.white, x - 2, top + 8, 4, 4);
+      // A ball with a dark edge in front of the shirt, held from both sides.
+      paint(COLOR.night, x - 3, top + 7, 7, 9);
+      paint(COLOR.night, x - 4, top + 8, 9, 7);
+      paint(COLOR.white, x - 2, top + 8, 5, 7);
+      paint(COLOR.white, x - 3, top + 9, 7, 5);
+      paint(COLOR.night, x, top + 11, 1, 1);
+      paint(COLOR.night, x - 2, top + 9, 1, 1);
+      paint(COLOR.night, x + 2, top + 13, 1, 1);
+      paint(kit.skin, x - 6, top + 10, 2, 3);
+      paint(kit.skin, x + 5, top + 10, 2, 3);
       return;
   }
 }

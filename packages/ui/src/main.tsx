@@ -1,8 +1,11 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { detectLanguage, isLanguage, type Language } from './i18n/index.ts';
+import { MatchScreen } from './screens/MatchScreen.tsx';
 import { PracticeScreen } from './screens/PracticeScreen.tsx';
 import { TitleScreen } from './screens/TitleScreen.tsx';
+import '@fontsource/jersey-15/latin-400.css';
+import '@fontsource/jersey-15/latin-ext-400.css';
 import './style.css';
 
 const LANGUAGE_KEY = 'language';
@@ -14,7 +17,7 @@ function initialLanguage(): Language {
 
 function App() {
   const [language, setLanguage] = useState(initialLanguage);
-  const [playing, setPlaying] = useState(false);
+  const [screen, setScreen] = useState<'title' | 'match' | 'practice'>('title');
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -22,8 +25,17 @@ function App() {
     localStorage.setItem(LANGUAGE_KEY, next);
     setLanguage(next);
   };
-  if (playing) return <PracticeScreen language={language} onBack={() => setPlaying(false)} />;
-  return <TitleScreen language={language} onLanguage={choose} onPlay={() => setPlaying(true)} />;
+  const back = (): void => setScreen('title');
+  if (screen === 'match') return <MatchScreen language={language} onBack={back} />;
+  if (screen === 'practice') return <PracticeScreen language={language} onBack={back} />;
+  return (
+    <TitleScreen
+      language={language}
+      onLanguage={choose}
+      onPlay={() => setScreen('match')}
+      onPractice={() => setScreen('practice')}
+    />
+  );
 }
 
 const root = document.getElementById('ui');

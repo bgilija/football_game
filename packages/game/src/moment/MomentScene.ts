@@ -60,8 +60,6 @@ const NET_TOP = GOAL_LINE_Y - screenY(GOAL_LINE + GOAL_DEPTH, BAR_Z) + 2;
 /** Logical pixels taken by the score at the top. */
 const HUD = 54;
 const STAND_SHOWN = 46;
-/** Lowest place for the player at set pieces, as a share of the picture. */
-const LOWEST = 0.88;
 /**
  * Controls are measured in CSS pixels, so that they fit a thumb on every screen however large
  * the pixels of the picture are. From the bottom edge up to the middle of both controls:
@@ -460,7 +458,8 @@ export class MomentScene extends Phaser.Scene {
 
   /** Logical pixels from the top within which the action must stay, clear of the thumbs. */
   get #floor(): number {
-    if (this.#moment?.setPiece) return this.#height * LOWEST;
+    // At set pieces only the hint is at the bottom.
+    if (this.#moment?.setPiece) return this.#height - (HINT + 38) / this.fingerScale;
     return this.#height - (CONTROLS + STICK_RADIUS + HINT) / this.fingerScale;
   }
 
@@ -524,11 +523,12 @@ export class MomentScene extends Phaser.Scene {
     // On tall phones the action moves down from the top edge, towards the thumb.
     const room = Math.max(STAND_SHOWN / zoom, height * 0.5 - (player - tight));
     const roomy = Math.max(STADIUM_TOP, tight - room);
-    // The big ball needs the lower part of the picture, so the player moves up for it.
-    const high = state.phase === 'contact' ? Math.max(roomy, player - height * 0.48) : roomy;
-    // For a pass the goal matters less than the player who plays it.
-    const lookDown = state.phase === 'contact' && this.#moment?.info.objective !== 'score';
-    const top = lookDown ? Math.max(tight, player - height * 0.48) : tight;
+    // The big ball needs the lower part of the picture, so the player moves up for it. For a pass
+    // he may go higher, because then the goal matters less than he does.
+    const contact = state.phase === 'contact';
+    const above = player - height * (this.#moment?.info.objective === 'score' ? 0.62 : 0.55);
+    const high = contact ? Math.max(roomy, above) : roomy;
+    const top = contact ? Math.max(tight, above) : tight;
     // Neither he nor the ball may get under the thumbs, even if that cuts off the goal. A ball
     // far behind him counts only as long as he stays in the middle part of the picture.
     const floor = this.#floor / zoom;
@@ -716,10 +716,12 @@ export class MomentScene extends Phaser.Scene {
       // In the net it is drawn a little further in, or a post would hide the best moment.
       const inside = POST_Y - 0.55;
       const y = ball.inGoal !== 0 ? Phaser.Math.Clamp(point.y, -inside, inside) : point.y;
-      drawBall(this.#ball, { ...point, y }, this.#roll);
+      // At the feet it lies by the boots, a little nearer to the viewer than its true place.
+      const near = state.owner !== null && ball.grounded ? 0.4 : 0;
+      drawBall(this.#ball, { ...point, x: point.x - near, y }, this.#roll);
       // Inside the goal it is behind the frame and the roof, but in front of the back net.
       // At the feet it is drawn over the legs, or a running player would hide it.
-      const atFeet = state.owner === 0 ? 44 : 1;
+      const atFeet = state.owner !== null ? 44 : 1;
       this.#ball.setDepth(ACTION + screenY(point.x) + (ball.inGoal !== 0 ? -0.5 : atFeet));
     }
     this.#crowd.setVisible(
@@ -825,7 +827,7 @@ export class MomentScene extends Phaser.Scene {
     }
     return {
       x: Math.round(width / 2),
-      y: Math.round(height * 0.78),
+      y: Math.round(height * 0.84),
       radius:
         Math.floor(Math.min(62, width * 0.22, height * 0.115) / (PAD_GRID / 2)) * (PAD_GRID / 2),
     };
@@ -859,14 +861,33 @@ export class MomentScene extends Phaser.Scene {
     }
     if (phase === 'contact') {
       const { cx, cy } = this.#gestures.contact ?? { cx: 0, cy: 0 };
-      g.fillStyle(COLOR.night, 0.3).fillRect(0, 0, this.#width, this.#height);
+      g.fillStyle(COLOR.night, 0.22).fillRect(0, 0, this.#width, this.#height);
+      this.#drawFocus(g);
       this.#drawPath(g, moment, cx, cy);
       this.#drawPad(g, moment);
     }
     if (phase === 'meet') {
-      g.fillStyle(COLOR.night, 0.45).fillRect(0, 0, this.#width, this.#height);
+      g.fillStyle(COLOR.night, 0.3).fillRect(0, 0, this.#width, this.#height);
+      this.#drawFocus(g);
       this.#drawFlyingPad(g, moment);
     }
+  }
+
+  /** Repeats the ring of the played person in full colour above the darkened pitch. */
+  #drawFocus(g: Phaser.GameObjects.Graphics): void {
+    const context = this.touchContext();
+    if (!context) return;
+    const size = this.#zoom;
+    const x = Math.round(context.player.x);
+    const y = Math.round(context.player.y + 10 * size);
+    const block = (dx: number, dy: number, wide: number, tall: number): void => {
+      g.fillRect(x + dx * size, y + dy * size, wide * size, tall * size);
+    };
+    g.fillStyle(COLOR.gold);
+    block(-6, 5, 13, 1);
+    for (const side of [-9, 7]) block(side, 4, 3, 1);
+    for (const side of [-10, 10]) block(side, -4, 1, 8);
+    for (const side of [-9, 7]) block(side, -5, 3, 1);
   }
 
   /** The big ball on its way across the screen, with a trail that shows its direction. */
@@ -900,8 +921,8 @@ export class MomentScene extends Phaser.Scene {
     const beat = active && !held && this.#clock % 1 < 0.5 ? 1 : 0;
     const strength = active || held ? 1 : 0.35;
     const ring = active || held ? (slides ? COLOR.orange : COLOR.gold) : COLOR.chalk;
-    g.fillStyle(COLOR.night, 0.5 * strength).fillCircle(x, y, radius);
-    g.lineStyle(3, ring, held ? 0.4 : strength).strokeCircle(x, y, radius - 2 + beat);
+    this.#disc(g, COLOR.night, 0.5 * strength, x, y, radius);
+    this.#hoop(g, ring, held ? 0.4 : strength, x, y, radius - 1 + beat);
     if (held) return;
     // The pictures are drawn for a radius of 36.
     const size = radius / 36;
@@ -925,8 +946,8 @@ export class MomentScene extends Phaser.Scene {
       block(-6, 16, 22, 2);
       return;
     }
-    g.fillStyle(COLOR.night, strength).fillCircle(x, y, 18 * size);
-    g.fillStyle(COLOR.white, strength).fillCircle(x, y, 16 * size);
+    this.#disc(g, COLOR.night, strength, x, y, 19 * size);
+    this.#disc(g, COLOR.white, strength, x, y, 16 * size);
     g.fillStyle(COLOR.night, strength);
     block(-5, -5, 10, 10);
     for (const [dx, dy] of [
@@ -957,18 +978,22 @@ export class MomentScene extends Phaser.Scene {
       y: from.y + (sling.y - sling.originY) / zoom,
     };
     const color = power > 0.92 ? COLOR.orange : power > 0.6 ? COLOR.gold : COLOR.chalk;
-    g.lineStyle(9, COLOR.night, 0.45).lineBetween(from.x, from.y, to.x, to.y);
-    g.lineStyle(5, color, 0.9).lineBetween(from.x, from.y, to.x, to.y);
-    g.fillStyle(COLOR.night, 0.6).fillCircle(from.x, from.y, 8);
-    g.fillStyle(COLOR.chalk).fillCircle(from.x, from.y, 5);
-    g.fillStyle(color, 0.9).fillCircle(to.x, to.y, 13);
+    this.#band(g, COLOR.night, 0.6, from, to, 8);
+    this.#band(g, color, 1, from, to, 4);
+    this.#disc(g, COLOR.night, 0.8, from.x, from.y, 8);
+    this.#disc(g, COLOR.chalk, 1, from.x, from.y, 5);
+    this.#disc(g, COLOR.night, 0.8, to.x, to.y, 15);
+    this.#disc(g, color, 1, to.x, to.y, 12);
   }
 
   /** The start of the flight: dots in the air, their shadows, and stems between them. */
   #drawPath(g: Phaser.GameObjects.Graphics, moment: Moment, cx: number, cy: number): void {
     const { power } = moment.state.aim;
     const color = power > 0.92 ? COLOR.orange : power > 0.6 ? COLOR.gold : COLOR.chalk;
-    const points = moment.preview(cx, cy).filter((_, i) => i % 2 === 0 && i > 0);
+    const points = moment
+      .preview(cx, cy)
+      .filter((_, i) => i % 2 === 0 && i > 0)
+      .filter((point) => !this.#behindWall(moment, point));
     for (const [x, y] of points) {
       const at = this.#toView(screenX(y), screenY(x));
       g.fillStyle(COLOR.night, 0.6).fillRect(Math.round(at.x) - 4, Math.round(at.y) - 1, 8, 4);
@@ -988,6 +1013,16 @@ export class MomentScene extends Phaser.Scene {
     }
   }
 
+  /** Whether men of the wall stand in front of this place, seen from the camera. */
+  #behindWall(moment: Moment, [x, y, z]: readonly [number, number, number]): boolean {
+    return moment.state.others.some((man) => {
+      if (!man.inWall || x <= man.x) return false;
+      const feet = screenY(man.x);
+      const dot = screenY(x, z);
+      return Math.abs(screenX(y) - screenX(man.y)) < 6 && dot > feet - 25 && dot < feet;
+    });
+  }
+
   /** Arrow above the played person, because teammates wear the same shirt. */
   #drawMarker(g: Phaser.GameObjects.Graphics, moment: Moment): void {
     if (!moment.state.others.some(({ side }) => side === moment.state.me.side)) return;
@@ -1002,12 +1037,12 @@ export class MomentScene extends Phaser.Scene {
     for (let i = 0; i < 4; i++) g.fillRect(x - 4 + i, y + 1 + i, 9 - 2 * i, 1);
   }
 
-  /** Marks the opponent who is about to get the ball. */
+  /** Marks the opponent who is about to get the ball, or who has it. */
   #drawTarget(g: Phaser.GameObjects.Graphics, moment: Moment): void {
-    const { script, others, intended } = moment.state;
-    const id = script?.action === 'pass' ? script.to : intended;
+    const { script, others, intended, owner } = moment.state;
+    const id = script?.action === 'pass' ? script.to : (intended ?? owner);
     const target = id === null || id === 0 ? null : others[id - 1];
-    if (!target) return;
+    if (!target || target.side === moment.state.me.side) return;
     const at = this.#toView(screenX(target.y), screenY(target.x) - 32);
     const x = Math.round(at.x);
     const y = Math.round(at.y);
@@ -1071,10 +1106,69 @@ export class MomentScene extends Phaser.Scene {
     const x = Math.round(from.x + (to.x - from.x) * eased);
     const y = Math.round(from.y + (to.y - from.y) * eased);
     const fade = t > 0.85 ? (1 - t) / 0.15 : 1;
-    g.lineStyle(4, COLOR.chalk, 0.55 * fade).lineBetween(from.x, from.y, x, y);
-    g.fillStyle(COLOR.night, 0.8 * fade).fillCircle(x, y, 14);
-    g.fillStyle(COLOR.chalk, fade).fillCircle(x, y, 11);
-    g.fillStyle(COLOR.gold, fade).fillCircle(x, y, 6);
+    this.#band(g, COLOR.chalk, 0.55 * fade, from, { x, y }, 4);
+    this.#disc(g, COLOR.night, 0.8 * fade, x, y, 14);
+    this.#disc(g, COLOR.chalk, fade, x, y, 11);
+    this.#disc(g, COLOR.gold, fade, x, y, 6);
+  }
+
+  /** A filled circle of coarse blocks, in the same pixel world as the players. */
+  #disc(
+    g: Phaser.GameObjects.Graphics,
+    color: number,
+    alpha: number,
+    x: number,
+    y: number,
+    radius: number,
+  ): void {
+    g.fillStyle(color, alpha);
+    const block = 2;
+    for (let dy = -radius; dy < radius; dy += block) {
+      const half = Math.sqrt(Math.max(0, radius * radius - (dy + block / 2) ** 2));
+      const wide = Math.round(half / block) * block;
+      if (wide > 0) g.fillRect(Math.round(x) - wide, Math.round(y + dy), 2 * wide, block);
+    }
+  }
+
+  /** A straight band of blocks. */
+  #band(
+    g: Phaser.GameObjects.Graphics,
+    color: number,
+    alpha: number,
+    from: { readonly x: number; readonly y: number },
+    to: { readonly x: number; readonly y: number },
+    wide: number,
+  ): void {
+    g.fillStyle(color, alpha);
+    const away = Math.hypot(to.x - from.x, to.y - from.y);
+    const count = Math.max(1, Math.ceil(away / wide));
+    for (let i = 0; i <= count; i++) {
+      const x = from.x + ((to.x - from.x) * i) / count;
+      const y = from.y + ((to.y - from.y) * i) / count;
+      g.fillRect(Math.round(x / 2) * 2 - wide / 2, Math.round(y / 2) * 2 - wide / 2, wide, wide);
+    }
+  }
+
+  /** The edge of such a circle. */
+  #hoop(
+    g: Phaser.GameObjects.Graphics,
+    color: number,
+    alpha: number,
+    x: number,
+    y: number,
+    radius: number,
+  ): void {
+    g.fillStyle(color, alpha);
+    const count = Math.ceil(radius * 3.4);
+    const seen = new Set<string>();
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2;
+      const bx = Math.round((Math.cos(angle) * radius) / 2) * 2;
+      const by = Math.round((Math.sin(angle) * radius) / 2) * 2;
+      if (seen.has(`${bx} ${by}`)) continue;
+      seen.add(`${bx} ${by}`);
+      g.fillRect(Math.round(x) + bx - 1, Math.round(y) + by - 1, 2, 2);
+    }
   }
 
   /** The stick is always in its place, so that the thumb finds it without looking. */
@@ -1090,15 +1184,11 @@ export class MomentScene extends Phaser.Scene {
     const share = away > reach ? reach / away : 1;
     const x = Math.round(base.x + dx * share);
     const y = Math.round(base.y + dy * share);
-    g.fillStyle(COLOR.night, 0.3).fillCircle(base.x, base.y, base.radius + 2);
-    g.lineStyle(3, COLOR.chalk, stick ? 0.8 : 0.5).strokeCircle(base.x, base.y, base.radius);
-    g.fillStyle(COLOR.night, 0.6).fillCircle(x, y, base.radius * 0.42 + 3);
+    this.#disc(g, COLOR.night, 0.3, base.x, base.y, base.radius);
+    this.#hoop(g, COLOR.chalk, stick ? 0.8 : 0.5, base.x, base.y, base.radius);
+    this.#disc(g, COLOR.night, 0.6, x, y, base.radius * 0.42 + 3);
     const fast = away > base.radius * 0.8;
-    g.fillStyle(fast ? COLOR.gold : COLOR.chalk, stick ? 0.95 : 0.6).fillCircle(
-      x,
-      y,
-      base.radius * 0.42,
-    );
+    this.#disc(g, fast ? COLOR.gold : COLOR.chalk, stick ? 0.95 : 0.6, x, y, base.radius * 0.42);
   }
 
   #drawPower(g: Phaser.GameObjects.Graphics, moment: Moment): void {

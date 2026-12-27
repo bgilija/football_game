@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-27",
+  "reviewer": "independent agent without project context, 17 screenshots",
+  "scores": [4, 4, 4, 4.5, 3.5, 4],
+  "earlier": [
+    {
+      "scores": [3.5, 4, 3, 3.5, 3, 3.5],
+      "outcome": "not accepted, reworked"
+    },
+    {
+      "scores": [4, 4, 4, 4, 3.5, 3.5],
+      "outcome": "not accepted, reworked"
+    }
+  ],
+  "openRemarks": [
+    "The crowd is a wall of equal blocks and the boards carry only stripes (M10).",
+    "Much empty grass below and crowd above when the view is wide, as for headers (M10).",
+    "Whether a free kick clears the wall is not shown on purpose (decision 30).",
+    "The power bar and the timer have no label (M11).",
+    "The played person can be out of the picture while the view follows the ball.",
+    "The ball has no separate shadow when it is on the ground."
+  ],
+  "note": "Three different agents judged the same 17 screens. After the third review failed actions lost their gold star, and the rating got a colour by value."
+}

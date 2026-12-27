@@ -11,11 +11,11 @@ An arrow means "imports". `core` imports nothing, so bots can play thousands of 
 
 | Package   | Responsibility                                              | State                  |
 | --------- | ----------------------------------------------------------- | ---------------------- |
-| `core`    | physics, AI, match, world, career, life, economy, save      | physics, first moments |
-| `content` | items, events, sponsors and leagues as JSON, with schemas   | empty                  |
+| `core`    | physics, AI, match, world, career, life, economy, save      | physics, AI, match     |
+| `content` | items, events, sponsors and leagues as JSON, with schemas   | club names, surnames   |
 | `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab      |
-| `ui`      | Preact screens in a DOM layer above the canvas, translation | title, practice        |
-| `bots`    | automatic players and balance measurements                  | shots, moments         |
+| `ui`      | Preact screens in a DOM layer above the canvas, translation | title, match, practice |
+| `bots`    | automatic players and balance measurements                  | moments, matches       |
 
 Packages are npm workspaces that export TypeScript source. Vite bundles them for the app, and Node
 runs them directly by stripping types, so there is no separate build step for tools.
@@ -98,7 +98,23 @@ owner before the result is shown.
 attributes of this player. The practice screen does this in a web worker for the next moment while the
 current one is played.
 
-### On the screen
+## The match
+
+`packages/core/src/matchday` plays a match around the moments. `Match.advance()` plays a minute and returns
+its events. When `state.request` is set, the moment has to be played and its `summarise(moment)` given to
+`resolve`. `upcoming` and `momentSetup` allow preparing it in advance: the setup does not change until then.
+
+- `chances.ts`: expected goals from the strength of the teams, and the quality of single chances.
+- `plan.ts`: how many moments he gets and which kinds fit his position.
+- `rating.ts`: worth of every ending. `KIND_VALUE` holds what an average bot gets out of each kind.
+- `match.ts`: minutes, cards, injuries, substitutions, the decisions of the coach and set pieces.
+- `squad.ts`: a team of 18 with a given strength, until the world of M5 brings real squads.
+
+`packages/bots/src/match-play.ts` plays whole matches and `season.ts` whole leagues. In `packages/ui`,
+`match/feed.ts` puts events into words, `match/pace.ts` decides how long they stay, and `MatchScreen.tsx`
+switches between the report and `MomentStage.tsx`, which practice uses too.
+
+## On the screen
 
 `packages/game/src/moment`: `gestures.ts` turns fingers into commands and is unit tested,
 `meet-path.ts` is the way of the big ball in the small game for balls from the air,
@@ -113,7 +129,8 @@ Phaser.
 1. Add the kind to `kinds.ts`, and its place and players to `layout.ts`.
 2. Teach `strikeIntent` or `run` in `packages/bots/src/player.ts` to play it. Check the outcomes over many
    seeds, also with a player who does nothing.
-3. Add `task.<kind>` to both languages and the kind to `ORDER` in `PracticeScreen.tsx`.
+3. Add `task.<kind>` to both languages and the kind to `ORDER` in `PracticeScreen.tsx`. Give it to positions in
+   `matchday/plan.ts` and measure its `KIND_VALUE`.
 4. Look at `npm run shots`, which includes every kind.
 
 ## Physics lab

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": "./src/index.ts",
   "dependencies": {
+    "@fontsource/jersey-15": "6.0.0",
     "preact": "11.3.0"
   }
 }

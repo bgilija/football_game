@@ -22,3 +22,5 @@
 - Smaller controls near the bottom edge with hints above them, a slide whenever the ball is not at his feet, and
   a view that follows a shot into the goal.
 - Slides look like slides: feet first in every direction, with torn grass behind them.
+- Whole matches: a minute-by-minute report with a small pitch, three to nine chances of your own, rating, energy,
+  cards, injuries and substitutions, a start from the bench and a report at the end.

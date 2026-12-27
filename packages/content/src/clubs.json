@@ -1,0 +1,14 @@
+[
+  { "name": "Zmaj Vetrograd", "short": "ZMA" },
+  { "name": "Soko Brezovar", "short": "SOK" },
+  { "name": "Vuk Kamenar", "short": "VUK" },
+  { "name": "Jelen Borovik", "short": "JEL" },
+  { "name": "Vihor Zlatopolje", "short": "VIH" },
+  { "name": "Iskra Ravnogor", "short": "ISK" },
+  { "name": "Talas Modrava", "short": "TAL" },
+  { "name": "Plamen Crnovar", "short": "PLA" },
+  { "name": "Grom Sokograd", "short": "GRO" },
+  { "name": "Svitac Lipovar", "short": "SVI" },
+  { "name": "Bor Gvozdar", "short": "BOR" },
+  { "name": "Dabar Plavnik", "short": "DAB" }
+]

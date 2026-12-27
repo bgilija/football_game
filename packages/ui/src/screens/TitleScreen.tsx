@@ -7,9 +7,10 @@ interface Props {
   readonly language: Language;
   readonly onLanguage: (language: Language) => void;
   readonly onPlay: () => void;
+  readonly onPractice: () => void;
 }
 
-export function TitleScreen({ language, onLanguage, onPlay }: Props) {
+export function TitleScreen({ language, onLanguage, onPlay, onPractice }: Props) {
   const picture = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = picture.current;
@@ -31,6 +32,9 @@ export function TitleScreen({ language, onLanguage, onPlay }: Props) {
         <p>{translate(language, 'title.tagline')}</p>
         <button type="button" class="play" onClick={onPlay}>
           {translate(language, 'title.play')}
+        </button>
+        <button type="button" class="second" onClick={onPractice}>
+          {translate(language, 'title.practice')}
         </button>
         <div class="language" role="group" aria-label={translate(language, 'title.language')}>
           {(Object.keys(languages) as Language[]).map((id) => (

@@ -4,6 +4,7 @@ import { chromium, type Page } from '@playwright/test';
 import { ALL_KINDS, MOMENT_KINDS, type MomentKind } from '@pk/core';
 import { languages } from '@pk/ui';
 import { build, preview } from 'vite';
+import { playWholeMatch } from '../tests/support/match.ts';
 import { Thumb } from '../tests/support/thumb.ts';
 
 const outDir = 'artifacts/shots';
@@ -16,9 +17,11 @@ const sizes = [
 let problems = false;
 /** Kinds named on the command line, to look at a few of them quickly. */
 const named = ALL_KINDS.filter((kind) => process.argv.includes(kind));
-const kindsToShoot = named.length > 0 ? named : ALL_KINDS;
+/** Only menus and a match. */
+const menus = process.argv.includes('match');
+const kindsToShoot = menus ? [] : named.length > 0 ? named : ALL_KINDS;
 const MAIN_KINDS: readonly MomentKind[] =
-  named.length > 0 ? [] : ['oneOnOne', 'freeKick', 'penalty', 'cross'];
+  menus || named.length > 0 ? [] : ['oneOnOne', 'freeKick', 'penalty', 'cross'];
 
 /** Add every new screen here. */
 const screens = [{ name: 'title', path: '/' }];
@@ -43,23 +46,52 @@ async function saveScreens(page: Page, suffix: string): Promise<void> {
   for (const { name, path } of screens) {
     await page.goto(`http://localhost:4174${path}`);
     await page.locator(`[data-screen="${name}"]`).waitFor();
-    const file = `${outDir}/${name}-${suffix}.png`;
-    await page.screenshot({ path: file });
-    const clipped = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('body *')].filter((element) => {
-          const box = element.getBoundingClientRect();
-          return (
-            element.scrollWidth > element.clientWidth + 1 ||
-            box.right > innerWidth + 1 ||
-            box.bottom > innerHeight + 1 ||
-            box.left < -1
-          );
-        }).length,
-    );
-    if (clipped > 0) problems = true;
-    console.log(`${file}${clipped > 0 ? `  OVERFLOW in ${clipped} elements` : ''}`);
+    await saveMenu(page, `${outDir}/${name}-${suffix}.png`);
   }
+}
+
+/** A picture of a screen without a pitch, with a check that nothing sticks out of it. */
+async function saveMenu(page: Page, file: string): Promise<void> {
+  await page.screenshot({ path: file });
+  const clipped = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('body *')].filter((element) => {
+        // Lists may be longer than the screen, and the pitch waits behind other screens.
+        if (element.closest('.feed, .details, .match > .moment')) return false;
+        const box = element.getBoundingClientRect();
+        return (
+          element.scrollWidth > element.clientWidth + 1 ||
+          box.right > innerWidth + 1 ||
+          box.bottom > innerHeight + 1 ||
+          box.left < -1
+        );
+      }).length,
+  );
+  if (clipped > 0) problems = true;
+  console.log(`${file}${clipped > 0 ? `  OVERFLOW in ${clipped} elements` : ''}`);
+}
+
+/** A whole match by touch, with a picture of every screen on the way. */
+async function saveMatch(page: Page, suffix: string): Promise<void> {
+  await page.goto('http://localhost:4174/?seed=3');
+  const taken = new Set<string>();
+  const save = async (name: string): Promise<void> => {
+    if (taken.has(name)) return;
+    taken.add(name);
+    await page.waitForTimeout(350);
+    await saveMenu(page, `${outDir}/match-${name}-${suffix}.png`);
+  };
+  await playWholeMatch(page, {
+    fast: true,
+    onStage: async (stage) => {
+      const tick = Number((await page.locator('main').getAttribute('data-tick')) ?? 0);
+      if (stage === 'feed') {
+        if (tick > 50) await save('3-live');
+      } else if (stage === 'result') await save('2b-result');
+      else
+        await save({ setup: '0-setup', announce: '1-chance', report: '4-report' }[stage] ?? stage);
+    },
+  });
 }
 
 /** Plays every kind of moment by touch and stops at the situations worth judging. */
@@ -185,6 +217,7 @@ try {
     const page = await context.newPage();
     const suffix = `${language}-${viewport.width}x${viewport.height}`;
     if (first) await saveScreens(page, suffix);
+    if (first && named.length === 0) await saveMatch(page, suffix);
     await playMoments(page, suffix, kinds);
     await context.close();
   };

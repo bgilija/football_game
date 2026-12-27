@@ -231,6 +231,8 @@ const WALL_BLINDS = 0.25;
 export const SLIDE_STEPS = Math.round(0.5 * STEPS_PER_SECOND);
 /** Seconds within which a flying ball must arrive to be struck first time. */
 const FIRST_TIME_SECONDS = 2.2;
+/** Share of the tackles won against the played person that are fouls. */
+const FOULS = 0.1;
 const REACH = 1;
 const SLIDE_REACH = 1.6;
 
@@ -1445,6 +1447,14 @@ export class Moment {
       // Standing tackles of the played person are weaker: the slide is the real weapon.
       const base = mine ? 0.34 : 0.5;
       const won = luck.chance(clamp(base + (defending - ability.dribbling) * 0.006, 0.12, 0.88));
+      if (won && owner.id === 0 && luck.chance(FOULS)) {
+        // He got the man and not the ball. Fouls that he shrugs off are not whistled.
+        owner.offBalance = 90;
+        this.#onEvent({ type: 'tackle', won: false });
+        this.#onEvent({ type: 'whistle' });
+        this.#finish('fouled');
+        return;
+      }
       this.#onEvent({ type: 'tackle', won });
       if (won) {
         this.#loseBall(rival, luck);
