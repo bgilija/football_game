@@ -109,3 +109,13 @@ Newest last. Each entry: what, why, alternative.
 53. **Teammates keep four metres apart instead of 3.6**, and push harder to do so. With longer moments, two
     defenders running back side by side sometimes stayed too close, and the check of plan section 6.2
     fell to 94.5%.
+54. **Two fixed controls at the bottom, the owner's idea**: the stick on the left, a button on the right. This
+    replaces the floating stick of plan section 4.1 and the pull on the player (decision 46), because the
+    player kept getting under the finger. Decisions 22 and 38 no longer apply: he stops when the thumb lifts.
+55. **The button works only with the ball at the feet** and is grey otherwise. A finger that already waits on it
+    starts the kick when the ball arrives. Shooting a rolling ball before controlling it is gone, for bots too.
+56. **In defence the button slides** the way he runs, or faces when he stands. The swipe is gone.
+57. **The played person stays near the middle of the picture**, at most 16% of the width to a side, and above
+    the controls. Kinds that need a wider view are shown smaller, and for passes
+    on small phones he may be 32% to the side, or the receivers would not be seen. Near the touchline the end of the
+    stadium still pushes him to the side.

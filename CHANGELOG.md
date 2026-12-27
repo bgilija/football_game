@@ -17,3 +17,5 @@
 - After the second play on a phone: calmer pace, a kick button that needs no aiming at the player, room to pull
   at corners, a cross where the ball lands, a tapping game for volleys, headers and clearances, and play
   that goes on after rebounds. Defending no longer ends before the ball is won.
+- Fixed controls: a stick on the left, and a button on the right that shoots, passes or slides. The view keeps
+  the played person near the middle and clear of the thumbs.

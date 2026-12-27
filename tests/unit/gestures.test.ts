@@ -6,53 +6,78 @@ const live: TouchContext = {
   phase: 'live',
   setPiece: false,
   canStrike: true,
+  canSlide: false,
   hasBall: true,
   defending: false,
   player: { x: 200, y: 400 },
   facing: 0,
   pad: { x: 195, y: 600, radius: 70 },
-  kick: { x: 316, y: 590, radius: 60 },
+  stick: { x: 82, y: 698, radius: 50 },
+  action: { x: 312, y: 698, radius: 40 },
   width: 390,
   height: 844,
 };
 
 const last = (commands: Command[]): Command | undefined => commands.at(-1);
 
+const press = { x: live.stick.x, y: live.stick.y };
+const button = { x: live.action.x, y: live.action.y };
+
 describe('running', () => {
   it('maps the screen to the pitch: up is towards the goal, left is left', () => {
     const reader = new GestureReader();
-    expect(reader.down(1, 100, 700, 0, live)).toEqual([]);
-    expect(last(reader.move(1, 100, 654, 100))).toEqual({ type: 'move', x: 1, y: -0 });
-    const left = last(reader.move(1, 20, 700, 400)) as { x: number; y: number };
-    expect(left.y).toBeGreaterThan(0.99);
+    expect(reader.down(1, press.x, press.y, 0, live)).toEqual([]);
+    expect(last(reader.move(1, press.x, press.y - 50, 100))).toEqual({ type: 'move', x: 1, y: -0 });
+    const left = last(reader.move(1, press.x - 70, press.y, 400)) as { x: number; y: number };
+    expect(left.y).toBeCloseTo(1, 6);
   });
 
-  it('pushes gently near the middle and keeps running when the thumb lifts', () => {
+  it('has a fixed middle, so a touch beside it already gives the direction', () => {
     const reader = new GestureReader();
-    reader.down(1, 100, 700, 0, live);
-    const soft = last(reader.move(1, 100, 680, 300)) as { x: number };
-    expect(soft.x).toBeCloseTo(20 / 46, 5);
-    expect(reader.up(1, 400)).toEqual([]);
+    const [run] = reader.down(1, press.x + 25, press.y, 0, live) as unknown as [
+      { x: number; y: number },
+    ];
+    expect(run.y).toBeCloseTo(-0.5, 6);
+    expect(reader.stick).toMatchObject({ originX: press.x, originY: press.y });
+    // However far the finger wanders, the middle stays.
+    reader.move(1, press.x + 160, press.y, 100);
+    expect(reader.stick).toMatchObject({ originX: press.x, originY: press.y });
   });
 
-  it('stops when the stick returns to its middle, but not when the finger comes down', () => {
+  it('listens only on its side of the screen', () => {
     const reader = new GestureReader();
-    reader.down(1, 100, 700, 0, live);
-    expect(reader.move(1, 102, 699, 50)).toEqual([]);
-    reader.move(1, 100, 660, 200);
-    expect(last(reader.move(1, 101, 698, 600))).toEqual({ type: 'move', x: 0, y: 0 });
+    expect(reader.down(1, press.x, 200, 0, live)).toEqual([]);
+    expect(reader.stick).toBeNull();
+    reader.down(2, 240, press.y - 150, 10, live);
+    expect(reader.stick).toBeNull();
+  });
+
+  it('stops in the middle and when the thumb lifts, but not when it comes down', () => {
+    const stop = { type: 'move', x: 0, y: 0 };
+    const reader = new GestureReader();
+    reader.down(1, press.x, press.y, 0, live);
+    expect(reader.move(1, press.x + 2, press.y - 1, 50)).toEqual([]);
+    const soft = last(reader.move(1, press.x, press.y - 20, 200)) as { x: number };
+    expect(soft.x).toBeCloseTo(20 / 50, 6);
+    expect(last(reader.move(1, press.x + 1, press.y - 2, 600))).toEqual(stop);
+    expect(reader.up(1, 900)).toEqual([stop]);
   });
 
   it('turns a sideways jerk into one feint, but not a slow slide', () => {
     const reader = new GestureReader();
-    reader.down(1, 100, 700, 0, live);
-    reader.move(1, 100, 660, 200);
-    const jerk = [...reader.move(1, 125, 660, 230), ...reader.move(1, 150, 662, 260)];
+    reader.down(1, press.x, press.y, 0, live);
+    reader.move(1, press.x, press.y - 40, 200);
+    const jerk = [
+      ...reader.move(1, press.x + 25, press.y - 40, 230),
+      ...reader.move(1, press.x + 50, press.y - 38, 260),
+    ];
     expect(jerk.filter(({ type }) => type === 'feint')).toEqual([{ type: 'feint', side: -1 }]);
 
     const slow = new GestureReader();
-    slow.down(1, 100, 700, 0, live);
-    const slide = Array.from({ length: 20 }, (_, i) => slow.move(1, 100 + i * 4, 700, i * 40));
+    slow.down(1, press.x, press.y, 0, live);
+    const slide = Array.from({ length: 20 }, (_, i) =>
+      slow.move(1, press.x + i * 4, press.y, i * 40),
+    );
     expect(slide.flat().some(({ type }) => type === 'feint')).toBe(false);
   });
 });
@@ -60,69 +85,104 @@ describe('running', () => {
 describe('without the ball', () => {
   const waiting: TouchContext = { ...live, canStrike: false, hasBall: false };
 
-  it('stops steering when the thumb lifts, so that he can meet a pass', () => {
-    const reader = new GestureReader();
-    reader.down(1, 100, 700, 0, waiting);
-    reader.move(1, 100, 650, 200);
-    expect(reader.up(1, 400)).toEqual([{ type: 'move', x: 0, y: 0 }]);
-  });
-
   it('calls for the ball with a double tap, and only then', () => {
     const reader = new GestureReader();
-    expect(reader.down(1, 100, 700, 0, waiting)).toEqual([]);
+    expect(reader.down(1, press.x, press.y, 0, waiting)).toEqual([]);
     reader.up(1, 80);
-    expect(reader.down(2, 104, 702, 220, waiting)).toEqual([{ type: 'call' }]);
+    expect(reader.down(2, press.x + 4, press.y + 2, 220, waiting)).toEqual([{ type: 'call' }]);
     reader.up(2, 300);
-    expect(reader.down(3, 104, 702, 1500, waiting)).toEqual([]);
+    expect(reader.down(3, press.x + 4, press.y + 2, 1500, waiting)).toEqual([]);
   });
 
-  it('slides when a jerk ends with a lifted finger, but not at the start of a run', () => {
+  it('keeps the button asleep, but a waiting finger shoots once the ball arrives', () => {
     const reader = new GestureReader();
-    const defending = { ...waiting, defending: true };
-    reader.down(1, 100, 700, 0, defending);
-    const start = [1, 2, 3, 4, 5].flatMap((i) => reader.move(1, 100, 700 - i * 10, i * 12));
-    expect(start.some(({ type }) => type === 'slide')).toBe(false);
-    for (let i = 1; i <= 5; i++) reader.move(1, 100 + i * 10, 650 - i * 8, 600 + i * 12);
-    const [slide] = reader.up(1, 670) as [{ type: string; heading: number }];
+    expect(reader.down(1, button.x, button.y, 0, waiting)).toEqual([]);
+    expect(reader.move(1, button.x, button.y + 60, 100)).toEqual([]);
+    expect(reader.sling).toBeNull();
+    expect(reader.update(waiting)).toEqual([]);
+    const [aim] = reader.update(live) as [{ type: string; power: number }];
+    expect(aim.type).toBe('aim');
+    expect(aim.power).toBeGreaterThan(0.3);
+    expect(reader.update(live)).toEqual([]);
+    expect(last(reader.up(1, 300))).toEqual({ type: 'release' });
+
+    const early = new GestureReader();
+    early.down(1, button.x, button.y, 0, waiting);
+    expect(early.up(1, 50)).toEqual([]);
+  });
+});
+
+describe('sliding', () => {
+  const defending: TouchContext = {
+    ...live,
+    canStrike: false,
+    hasBall: false,
+    defending: true,
+    canSlide: true,
+  };
+
+  it('goes the way he runs when the button is tapped', () => {
+    const reader = new GestureReader();
+    reader.down(1, press.x, press.y, 0, defending);
+    reader.move(1, press.x + 30, press.y - 30, 100);
+    const [slide] = reader.down(2, button.x, button.y, 300, defending) as [
+      { type: string; heading: number },
+    ];
     expect(slide.type).toBe('slide');
     // Up and to the right on the screen: forward and to the right on the pitch.
-    expect(slide.heading).toBeCloseTo(-Math.atan2(10, 8), 1);
+    expect(slide.heading).toBeCloseTo(-Math.PI / 4, 6);
+    expect(reader.up(2, 350)).toEqual([]);
+    expect(reader.stick).not.toBeNull();
   });
 
-  it('does not aim when there is nothing to kick', () => {
+  it('goes the way he faces when he stands, and not while he is down', () => {
     const reader = new GestureReader();
-    expect(reader.down(1, 200, 400, 0, waiting)).toEqual([]);
-    expect(reader.stick).not.toBeNull();
+    expect(reader.down(1, button.x, button.y, 0, { ...defending, facing: 2 })).toEqual([
+      { type: 'slide', heading: 2 },
+    ]);
+    expect(reader.down(2, button.x, button.y, 90, { ...defending, canSlide: false })).toEqual([]);
+  });
+
+  it('never starts from the stick', () => {
+    const reader = new GestureReader();
+    reader.down(1, press.x, press.y, 0, defending);
+    const jerk = [1, 2, 3, 4, 5].flatMap((i) =>
+      reader.move(1, press.x + i * 10, press.y, 600 + i * 12),
+    );
+    expect([...jerk, ...reader.up(1, 670)].some(({ type }) => type !== 'move')).toBe(false);
   });
 });
 
 describe('aiming', () => {
-  it('starts on the player and shoots the opposite way of the pull', () => {
+  it('starts on the button and shoots the opposite way of the pull', () => {
     const reader = new GestureReader();
-    expect(reader.down(1, 210, 410, 0, live)).toEqual([{ type: 'aim', heading: 0, power: 0 }]);
-    expect(last(reader.move(1, 210, 410 + PULL_FULL, 50))).toEqual({
+    const { x, y } = button;
+    expect(reader.down(1, x + 10, y - 10, 0, live)).toEqual([
+      { type: 'aim', heading: 0, power: 0 },
+    ]);
+    expect(last(reader.move(1, x + 10, y - 10 + PULL_FULL, 50))).toEqual({
       type: 'aim',
       heading: 0,
       power: 1,
     });
-    const right = last(reader.move(1, 210 - 50, 410 + 50, 90)) as { heading: number };
+    const right = last(reader.move(1, x - 40, y + 40, 90)) as { heading: number };
     expect(right.heading).toBeCloseTo(-Math.PI / 4, 5);
     expect(last(reader.up(1, 95))).toEqual({ type: 'release' });
   });
 
   it('cancels when the finger returns', () => {
     const reader = new GestureReader();
-    reader.down(1, 200, 400, 0, live);
-    reader.move(1, 200, 480, 50);
-    reader.move(1, 200, 405, 100);
+    reader.down(1, button.x, button.y, 0, live);
+    reader.move(1, button.x, button.y + 80, 50);
+    reader.move(1, button.x, button.y + 5, 100);
     expect(reader.up(1, 200)).toEqual([{ type: 'cancel' }]);
   });
 
   it('ignores the roll of a lifting finger', () => {
     const reader = new GestureReader();
-    reader.down(1, 200, 400, 0, live);
-    const aimed = last(reader.move(1, 200, 500, 50));
-    reader.move(1, 207, 494, 300);
+    reader.down(1, button.x, button.y, 0, live);
+    const aimed = last(reader.move(1, button.x, button.y + 100, 50));
+    reader.move(1, button.x + 7, button.y + 94, 300);
     expect(reader.up(1, 310)).toEqual([aimed, { type: 'release' }]);
   });
 
@@ -131,16 +191,15 @@ describe('aiming', () => {
     expect(reader.down(1, 20, 800, 0, { ...live, setPiece: true })[0]?.type).toBe('aim');
   });
 
-  it('starts on the button that never moves, also while another finger runs', () => {
+  it('works while another finger runs', () => {
     const reader = new GestureReader();
-    reader.down(1, 100, 700, 0, live);
-    expect(reader.down(2, 340, 610, 10, live)).toEqual([{ type: 'aim', heading: 0, power: 0 }]);
-    expect(last(reader.move(1, 100, 654, 20))?.type).toBe('move');
-    const aim = last(reader.move(2, 340, 610 + PULL_FULL, 60));
+    reader.down(1, press.x, press.y, 0, live);
+    expect(reader.down(2, button.x, button.y, 10, live)[0]?.type).toBe('aim');
+    expect(last(reader.move(1, press.x, press.y - 50, 20))?.type).toBe('move');
+    const aim = last(reader.move(2, button.x, button.y + PULL_FULL, 60));
     expect(aim).toEqual({ type: 'aim', heading: 0, power: 1 });
     expect(last(reader.up(2, 70))).toEqual({ type: 'release' });
     expect(reader.stick).not.toBeNull();
-    expect(reader.up(1, 400)).toEqual([]);
   });
 
   it('gives full power on the way to a near edge of the screen', () => {
@@ -200,7 +259,7 @@ describe('contact', () => {
 
   it('ignores a second finger on the grass', () => {
     const reader = new GestureReader();
-    reader.down(1, 100, 700, 0, live);
+    reader.down(1, press.x, press.y, 0, live);
     expect(reader.down(2, 60, 500, 10, live)).toEqual([]);
     expect(reader.move(2, 0, 0, 20)).toEqual([]);
     expect(reader.up(2, 30)).toEqual([]);

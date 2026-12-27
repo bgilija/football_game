@@ -166,7 +166,7 @@ export interface MomentState {
   script: Script | null;
   /** Steps left of a call for the ball. */
   called: number;
-  /** A strike that waits for the ball to arrive. */
+  /** A tap on a ball from the air, waiting for the ball to arrive. */
   pending: StrikeInput | null;
   /** Where the played person can meet the loose ball, looked up a few times a second. */
   meeting: Meeting | null;
@@ -330,11 +330,11 @@ export class Moment {
     return 1;
   }
 
-  /** Whether a pull on the player would start a kick now. */
+  /** Whether a kick can be drawn back now, which needs the ball at the feet. */
   get canStrike(): boolean {
     const { owner, pending, ending } = this.state;
     if (pending || ending || this.waitsForBall) return false;
-    return owner === 0 || (owner === null && this.state.meeting !== null);
+    return owner === 0;
   }
 
   /** One real step of 1/120 s with the commands that arrived in it. */
@@ -599,15 +599,12 @@ export class Moment {
     this.#enter('live');
   }
 
-  /** The point of contact is chosen: strike now, or as soon as the ball arrives. */
+  /** The point of contact is chosen. Without the ball, which was lost meanwhile, nothing happens. */
   #choose(cx: number, cy: number): void {
     const s = this.state;
     const input: StrikeInput = { ...s.aim, cx, cy };
     if (s.owner === 0 || this.setPiece) this.#strike(input);
-    else {
-      s.pending = input;
-      this.#enter('live');
-    }
+    else this.#enter('live');
   }
 
   #slide(heading: number): void {
@@ -909,7 +906,14 @@ export class Moment {
       keeper.mode = 'down';
       keeper.downFor = Math.round((0.9 - 0.003 * keeper.skill) * STEPS_PER_SECOND);
     }
+    this.#dropKick();
     this.#wake();
+  }
+
+  /** Too late for a kick that was still being prepared: the ball is gone. */
+  #dropKick(): void {
+    const { phase } = this.state;
+    if (phase === 'aim' || phase === 'contact') this.#enter('live');
   }
 
   /** The played person may move again after his kick. */
@@ -1007,10 +1011,9 @@ export class Moment {
       return { x: (s.landing.x - s.me.x) / seconds, y: (s.landing.y - s.me.y) / seconds };
     }
     if (this.waitsForBall) return null;
-    const committed = s.pending !== null || s.phase === 'aim' || s.phase === 'contact';
     const meant = !this.defending && (s.intended === 0 || this.info.firstTime);
     const helped = !steering && (meant || s.rebounds > 0);
-    if (!committed && !helped) return null;
+    if (!helped) return null;
     const { meeting } = s;
     if (!meeting) return null;
     const dx = meeting.x - s.me.x;
@@ -1542,13 +1545,6 @@ export class Moment {
     this.#fly();
     if (s.phase === 'over') return;
     const { ball } = s;
-    if (s.pending && !this.#tapped) {
-      // The ball has passed or died before it could be struck.
-      if (!s.meeting && distance(s.me, ball) > REACH) {
-        s.pending = null;
-        if (this.info.firstTime) s.verdict = 'missed';
-      }
-    }
     if (this.info.objective === 'clear' && s.lastKicker === 0) {
       const safe = GOAL_LINE - ball.x > 21 || Math.abs(ball.y) > 22;
       if (safe) this.#finish('cleared');
@@ -1568,22 +1564,13 @@ export class Moment {
   /** Somebody reaches the loose ball: a strike, a header, or control. */
   #touchBall(): boolean {
     const s = this.state;
-    const { ball, me } = s;
+    const { ball } = s;
     if (s.phase === 'meet') return false;
     if (s.pending && this.#tapped) {
       // He was there first, so nobody takes this ball from him any more.
       if (!s.landing || s.worldSteps < s.landing.at) return false;
       this.#strike(s.pending);
       return true;
-    }
-    if (s.pending && distance(me, ball) < REACH && ball.z < 2.45) {
-      // Waits for the ball to come closer while it still does.
-      const leaving =
-        (ball.x - me.x) * (ball.vx - me.vx) + (ball.y - me.y) * (ball.vy - me.vy) >= 0;
-      if (leaving || distance(me, ball) < 0.6) {
-        this.#strike(s.pending);
-        return true;
-      }
     }
     const speed = length(ball.vx, ball.vy, ball.vz);
     if (s.shot && speed > 10) return false;
@@ -1602,7 +1589,6 @@ export class Moment {
     if (ball.z > 1.25 && ball.z < 2.5) return this.#contestHeader(near);
     if (ball.z >= 1.25) return false;
     for (const player of near) {
-      if (player.id === 0 && (s.phase === 'aim' || s.phase === 'contact' || s.pending)) continue;
       if (this.#volleys(player, speed)) return true;
       const { technique, defending } = this.#ability(player);
       const meant = player.id === s.intended;
@@ -1704,9 +1690,8 @@ export class Moment {
     s.shot = false;
     s.landing = null;
     if (player.id !== 0) {
-      // Too late for a kick that was still being prepared.
       s.pending = null;
-      if (s.phase === 'aim' || s.phase === 'contact') this.#enter('live');
+      this.#dropKick();
     }
     // The next decision comes after the first touch.
     player.decideIn = 24;

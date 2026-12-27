@@ -20,17 +20,17 @@ these. A player who does nothing succeeds in 0-15%.
 
 | Moment       | Success |
 | ------------ | ------- |
-| oneOnOne     | 77%     |
-| edgeShot     | 36%     |
-| volley       | 52%     |
+| oneOnOne     | 75%     |
+| edgeShot     | 37%     |
+| volley       | 54%     |
 | header       | 57%     |
-| rebound      | 85%     |
+| rebound      | 71%     |
 | finalPass    | 83%     |
 | cross        | 70%     |
 | switchPlay   | 91%     |
-| oneTwo       | 82%     |
-| counter      | 46%     |
-| penalty      | 82%     |
+| oneTwo       | 71%     |
+| counter      | 42%     |
+| penalty      | 81%     |
 | freeKick     | 12%     |
 | corner       | 60%     |
 | interception | 81%     |
@@ -39,5 +39,5 @@ these. A player who does nothing succeeds in 0-15%.
 | track        | 77%     |
 | clearance    | 78%     |
 | getOpen      | 100%    |
-| beatOffside  | 36%     |
+| beatOffside  | 38%     |
 | wingRun      | 76%     |

@@ -67,11 +67,12 @@ const OTHERS = {
   corner: 'kick',
   clearance: 'meet',
   interception: 'run',
+  slideTackle: 'slide',
   block: 'run',
   getOpen: 'run',
   beatOffside: 'run',
   wingRun: 'run',
-} as const satisfies Partial<Record<MomentKind, 'kick' | 'run' | 'meet'>>;
+} as const satisfies Partial<Record<MomentKind, 'kick' | 'run' | 'meet' | 'slide'>>;
 
 for (const [kind, control] of Object.entries(OTHERS)) {
   test(`${kind}: can be played by touch to a result`, async ({ page }) => {
@@ -83,6 +84,11 @@ for (const [kind, control] of Object.entries(OTHERS)) {
     await thumb.waitFor('live');
     if (control === 'run') {
       await thumb.push(kind === 'getOpen' ? -45 : 0, kind === 'interception' ? 45 : -45, 1200);
+    } else if (control === 'slide') {
+      await expect(page.locator('.pitch')).toHaveAttribute('data-slide', 'true');
+      await thumb.tapAction();
+      // The button sleeps while he is on the ground.
+      await expect(page.locator('.pitch')).toHaveAttribute('data-slide', 'false');
     } else if (control === 'meet') {
       await thumb.meet();
       // On a busy computer the thumb steers late and may miss the circle, so it tries again.

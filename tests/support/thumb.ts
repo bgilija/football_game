@@ -40,9 +40,7 @@ export class Thumb {
     milliseconds: number,
     during?: () => Promise<void>,
   ): Promise<void> {
-    const { width, height } = this.#page.viewportSize() ?? { width: 390, height: 844 };
-    const x = width / 2;
-    const y = height * 0.9;
+    const [x = 0, y = 0] = await this.#read('stick');
     await this.#touch('touchStart', x, y);
     for (let i = 1; i <= 4; i++) await this.#touch('touchMove', x + (dx * i) / 4, y + (dy * i) / 4);
     await this.#page.waitForTimeout(milliseconds / 2);
@@ -57,9 +55,7 @@ export class Thumb {
 
   /** Pushes the stick towards the goal for a while. */
   async run(milliseconds: number, during?: () => Promise<void>): Promise<void> {
-    const { width, height } = this.#page.viewportSize() ?? { width: 390, height: 844 };
-    const x = width / 2;
-    const y = height * 0.92;
+    const [x = 0, y = 0] = await this.#read('stick');
     const [playerX = x] = await this.#read('player');
     const [goalX = x] = await this.#read('goal');
     const side = Math.max(-18, Math.min(18, (goalX - playerX) * 0.15));
@@ -71,10 +67,17 @@ export class Thumb {
     await this.#touch('touchEnd');
   }
 
+  /** Taps the button on the right, which slides in defence. */
+  async tapAction(): Promise<void> {
+    const [x = 0, y = 0] = await this.#read('action');
+    await this.#touch('touchStart', x, y);
+    await this.#touch('touchEnd');
+  }
+
   /** Draws the shot back. corner is -1 for the left post on the screen and 1 for the right. */
   async pull(power: number, corner: -1 | 1, during?: () => Promise<void>): Promise<void> {
     const [playerX = 0, playerY = 0] = await this.#read('player');
-    const [x = 0, y = 0] = await this.#read('kick');
+    const [x = 0, y = 0] = await this.#read('action');
     const [goalX = 0, goalY = 0] = await this.#read('goal');
     const [metre = 8] = await this.#read('metre');
     const dx = playerX - (goalX + corner * 2.9 * metre);
@@ -94,9 +97,7 @@ export class Thumb {
 
   /** Runs into the circle where the ball comes down and waits there for it. */
   async meet(during?: () => Promise<void>): Promise<void> {
-    const { width, height } = this.#page.viewportSize() ?? { width: 390, height: 844 };
-    const x = width / 2;
-    const y = height * 0.9;
+    const [x = 0, y = 0] = await this.#read('stick');
     const [metre = 8] = await this.#read('metre');
     let down = false;
     let shown = false;
@@ -129,7 +130,7 @@ export class Thumb {
       if (!down) await this.#touch('touchStart', x, y);
       down = true;
       // The circle has a radius of 1.6 m, so there is no need to be exact.
-      const push = rest < 0.8 * metre ? 0 : Math.min(45, 8 + rest * 0.8) / rest;
+      const push = rest < 0.8 * metre ? 0 : Math.min(50, 8 + rest * 0.8) / rest;
       await this.#touch('touchMove', x + restX * push, y + restY * push);
       if (during && !shown && away < 10) {
         shown = true;

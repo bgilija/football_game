@@ -59,8 +59,14 @@ const NET_TOP = GOAL_LINE_Y - screenY(GOAL_LINE + GOAL_DEPTH, BAR_Z) + 2;
 /** Logical pixels taken by the score at the top. */
 const HUD = 54;
 const STAND_SHOWN = 46;
-/** Lowest place for the player, as a share of the picture. */
+/** Lowest place for the player at set pieces, as a share of the picture. */
 const LOWEST = 0.88;
+/** From the bottom edge up to the middle of the stick and the button. Hints are below them. */
+const CONTROLS = 146;
+const STICK_RADIUS = 50;
+const BUTTON_RADIUS = 40;
+/** How far the played person may be from the middle of the picture, as a share of its width. */
+const OFF_CENTRE = 0.16;
 
 type Snapshot = Pick<MomentState, 'me' | 'ball' | 'keeper' | 'others'>;
 
@@ -181,12 +187,14 @@ export class MomentScene extends Phaser.Scene {
       phase,
       setPiece: this.#moment.setPiece,
       canStrike: this.#moment.canStrike,
+      canSlide: this.#canSlide(this.#moment),
       hasBall: this.#moment.state.owner === 0,
       defending: this.#moment.defending,
       player,
       facing: me.facing,
       pad: this.#pad(),
-      kick: this.#kickButton(),
+      stick: { x: 82, y: this.#height - CONTROLS, radius: STICK_RADIUS },
+      action: this.#button(),
       width: this.#width,
       height: this.#height,
     };
@@ -419,19 +427,30 @@ export class MomentScene extends Phaser.Scene {
     return places;
   }
 
+  /** Logical pixels from the top within which the action must stay, clear of the thumbs. */
+  get #floor(): number {
+    if (this.#moment?.setPiece) return this.#height * LOWEST;
+    return this.#height - CONTROLS - STICK_RADIUS - 24;
+  }
+
   /** The largest whole-pixel size at which the start and the goal fit into the picture. */
   #chooseZoom(): void {
     const moment = this.#moment;
     if (!moment) return;
     const places = this.#keyPlaces(moment.state);
+    const { me } = moment.state;
     const ys = places.map(({ y }) => y);
     const wide = (Math.max(...ys) - Math.min(...ys)) * PIXELS_PER_METRE + 26;
+    // He stays near the middle, so somebody far to one side needs more width.
+    const aside = Math.max(...ys.map((y) => Math.abs(y - me.y))) * PIXELS_PER_METRE + 13;
     const lowest = Math.max(...places.map(({ x }) => screenY(x)));
     const choices = this.density === 2 ? [2, 1.5, 1] : [2, 1];
     this.#zoom =
       choices.find((zoom) => {
         const tall = lowest - (GOAL_LINE_Y - NET_TOP - HUD / zoom);
-        return wide <= this.#width / zoom && tall <= (this.#height / zoom) * LOWEST;
+        const width = this.#width / zoom;
+        const fits = moment.setPiece || aside <= width * (0.5 + OFF_CENTRE);
+        return wide <= width && fits && tall <= this.#floor / zoom;
       }) ?? 1;
     this.cameras.main.setZoom(this.#zoom * this.density);
     this.#overlayCamera.setZoom(this.density);
@@ -445,10 +464,9 @@ export class MomentScene extends Phaser.Scene {
     // After a rebound the played person runs again, so the view belongs to him.
     const flying = state.owner === null && state.strikes > 0 && state.phase !== 'live';
     const focus = flying ? state.ball : state.me;
-    // The goal is always whole and below the score. With room to spare, more of the stand shows.
+    // The goal is whole and below the score. With room to spare, more of the stand shows.
     const tight = GOAL_LINE_Y - NET_TOP - HUD / this.#zoom;
-    const lowest = flying ? state.me : state.me.x < state.ball.x ? state.me : state.ball;
-    const player = screenY(lowest.x);
+    const player = screenY(state.me.x);
     // On tall phones the action moves down from the top edge, towards the thumb.
     const room = Math.max(STAND_SHOWN / this.#zoom, height * 0.5 - (player - tight));
     const roomy = Math.max(STADIUM_TOP, tight - room);
@@ -456,8 +474,12 @@ export class MomentScene extends Phaser.Scene {
     const high = state.phase === 'contact' ? Math.max(roomy, player - height * 0.55) : roomy;
     // For a pass the goal matters less than the player who plays it.
     const lookDown = state.phase === 'contact' && this.#moment?.info.objective !== 'score';
-    const bottom = lookDown ? Math.max(tight, player - height * 0.55) : tight;
-    const y = Phaser.Math.Clamp(player - height * 0.8, Math.min(high, bottom), bottom);
+    const top = lookDown ? Math.max(tight, player - height * 0.55) : tight;
+    // Neither he nor the ball may get under the thumbs, even if that cuts off the goal. A ball
+    // far behind him counts only as long as he stays in the middle part of the picture.
+    const floor = this.#floor / this.#zoom;
+    const ball = Math.min(screenY(state.ball.x) - floor, player - height * 0.38);
+    const y = Math.max(player - floor, flying ? -Infinity : ball, Math.min(high, top));
     // Sideways, the goal pulls the view more the closer it is.
     const near = Phaser.Math.Clamp(1 - (GOAL_LINE - focus.x) / 30, 0, 1);
     let middle = screenX(focus.y) * (1 - 0.55 * near);
@@ -468,7 +490,11 @@ export class MomentScene extends Phaser.Scene {
       const high = Math.max(...xs);
       if (high - low > width * 0.35) middle = (low + high) / 2;
       const mine = screenX(state.me.y);
-      middle = Phaser.Math.Clamp(middle, mine - width / 2 + 24, mine + width / 2 - 24);
+      // Where even the smallest size cannot show the receivers of a pass, they matter more.
+      const wide = this.#zoom === 1 && this.#moment?.info.objective === 'feed';
+      const share = wide ? 0.32 : OFF_CENTRE;
+      const aside = this.#moment?.setPiece ? width / 2 - 24 : width * share;
+      middle = Phaser.Math.Clamp(middle, mine - aside, mine + aside);
     }
     return { x: Phaser.Math.Clamp(middle - width / 2, -300, 300 - width), y };
   }
@@ -701,9 +727,15 @@ export class MomentScene extends Phaser.Scene {
     g.fillRect(sx - 10, sy - 4, 1, 8).fillRect(sx + 10, sy - 4, 1, 8);
   }
 
-  /** Low on the right, under a resting thumb, with room to pull in every direction. */
-  #kickButton(): { x: number; y: number; radius: number } {
-    return { x: this.#width - 74, y: Math.round(this.#height * 0.7), radius: 60 };
+  /** Low on the right, under a resting thumb. */
+  #button(): { x: number; y: number; radius: number } {
+    return { x: this.#width - 78, y: this.#height - CONTROLS, radius: BUTTON_RADIUS };
+  }
+
+  #canSlide(moment: Moment): boolean {
+    const { me, owner, phase } = moment.state;
+    const free = me.sliding === 0 && me.offBalance === 0;
+    return moment.defending && owner !== 0 && phase === 'live' && free;
   }
 
   #pad(): { x: number; y: number; radius: number } {
@@ -735,22 +767,12 @@ export class MomentScene extends Phaser.Scene {
       g.fillRect(Math.round(at.x), Math.round(at.y), 2 * size, 2 * size);
     }
 
-    const stick = this.#gestures.stick;
-    if (stick && phase === 'live') {
-      const zoom = this.fingerScale;
-      this.#drawStick(g, {
-        originX: stick.originX / zoom,
-        originY: stick.originY / zoom,
-        x: stick.x / zoom,
-        y: stick.y / zoom,
-      });
-    }
     const { sling } = this.#gestures;
-    if (moment.canStrike && !moment.setPiece && phase === 'live') this.#drawKickButton(g, false);
-    if (phase === 'aim' && sling) {
-      if (!moment.setPiece) this.#drawKickButton(g, true);
-      this.#drawSling(g, sling, aim.power);
+    if (!moment.setPiece && (phase === 'live' || phase === 'aim')) {
+      this.#drawStick(g);
+      this.#drawButton(g, moment);
     }
+    if (phase === 'aim' && sling) this.#drawSling(g, sling, aim.power, moment.setPiece);
     if (this.#gestures.idle && phase === 'live') this.#drawFinger(g, moment);
     if (phase === 'live' || phase === 'intro') this.#drawMarker(g, moment);
     if (this.#clock - this.#calledAt < 0.7) this.#drawCall(g);
@@ -791,24 +813,49 @@ export class MomentScene extends Phaser.Scene {
       .setAlpha(1);
   }
 
-  /** A small ball in a ring: the place from which a kick is drawn back. */
-  #drawKickButton(g: Phaser.GameObjects.Graphics, held: boolean): void {
-    const { x, y } = this.#kickButton();
-    const beat = this.#clock % 1 < 0.5 ? 0 : 1;
-    g.fillStyle(COLOR.night, held ? 0.25 : 0.55).fillCircle(x, y, 33);
-    g.lineStyle(3, COLOR.gold, held ? 0.4 : 1).strokeCircle(x, y, 31 + (held ? 0 : beat));
+  /**
+   * The button on the right. With the ball it shows a ball, from which a kick is drawn back.
+   * In defence it shows a sliding leg. Grey and see-through means that it does nothing now.
+   */
+  #drawButton(g: Phaser.GameObjects.Graphics, moment: Moment): void {
+    const { x, y, radius } = this.#button();
+    const slides = moment.defending && moment.state.owner !== 0;
+    const held = moment.state.phase === 'aim';
+    const active = slides ? this.#canSlide(moment) : moment.canStrike;
+    const beat = active && !held && this.#clock % 1 < 0.5 ? 1 : 0;
+    const strength = active || held ? 1 : 0.35;
+    const ring = active || held ? (slides ? COLOR.orange : COLOR.gold) : COLOR.chalk;
+    g.fillStyle(COLOR.night, 0.5 * strength).fillCircle(x, y, radius);
+    g.lineStyle(3, ring, held ? 0.4 : strength).strokeCircle(x, y, radius - 2 + beat);
     if (held) return;
-    g.fillStyle(COLOR.night).fillCircle(x, y, 16);
-    g.fillStyle(COLOR.white).fillCircle(x, y, 14);
-    g.fillStyle(COLOR.night).fillRect(x - 4, y - 4, 8, 8);
+    if (slides) {
+      // A stretched leg with a boot, and blades of grass behind it.
+      g.fillStyle(COLOR.white, strength);
+      for (let i = 0; i < 8; i++) g.fillRect(x - 18 + i * 3, y - 12 + i * 2, 7, 6);
+      g.fillStyle(ring, strength)
+        .fillRect(x + 6, y + 2, 15, 7)
+        .fillRect(x + 15, y - 4, 6, 6);
+      g.fillStyle(COLOR.chalk, strength * 0.7);
+      for (const [dx, dy, wide] of [
+        [-22, 4, 10],
+        [-16, 10, 14],
+        [-6, 16, 22],
+      ] as const) {
+        g.fillRect(x + dx, y + dy, wide, 2);
+      }
+      return;
+    }
+    g.fillStyle(COLOR.night, strength).fillCircle(x, y, 18);
+    g.fillStyle(COLOR.white, strength).fillCircle(x, y, 16);
+    g.fillStyle(COLOR.night, strength).fillRect(x - 5, y - 5, 10, 10);
     for (const [dx, dy] of [
-      [0, -12],
-      [11, -3],
-      [7, 9],
-      [-7, 9],
-      [-11, -3],
+      [0, -14],
+      [13, -4],
+      [8, 11],
+      [-8, 11],
+      [-13, -4],
     ] as const) {
-      g.fillRect(x + dx - 2, y + dy - 2, 4, 4);
+      g.fillRect(x + dx - 2, y + dy - 2, 5, 5);
     }
   }
 
@@ -817,10 +864,17 @@ export class MomentScene extends Phaser.Scene {
     g: Phaser.GameObjects.Graphics,
     sling: { originX: number; originY: number; x: number; y: number },
     power: number,
+    anywhere: boolean,
   ): void {
     const zoom = this.fingerScale;
-    const from = { x: sling.originX / zoom, y: sling.originY / zoom };
-    const to = { x: sling.x / zoom, y: sling.y / zoom };
+    // In open play the band belongs to the button, wherever exactly the thumb came down.
+    const from = anywhere
+      ? { x: sling.originX / zoom, y: sling.originY / zoom }
+      : { x: this.#button().x, y: this.#button().y };
+    const to = {
+      x: from.x + (sling.x - sling.originX) / zoom,
+      y: from.y + (sling.y - sling.originY) / zoom,
+    };
     const color = power > 0.92 ? COLOR.orange : power > 0.6 ? COLOR.gold : COLOR.chalk;
     g.lineStyle(9, COLOR.night, 0.45).lineBetween(from.x, from.y, to.x, to.y);
     g.lineStyle(5, color, 0.9).lineBetween(from.x, from.y, to.x, to.y);
@@ -908,7 +962,7 @@ export class MomentScene extends Phaser.Scene {
     const passes = objective === 'feed' || moment.setup.kind === 'oneTwo';
     const near = GOAL_LINE - moment.state.me.x < 17 && objective !== 'advance';
     const shoot = moment.canStrike && (moment.setPiece || passes || near);
-    let from = { x: width / 2, y: height * 0.86 };
+    let from: { x: number; y: number } = context.stick;
     let to = { x: from.x, y: from.y - 40 };
     if (moment.setPiece) {
       // Anywhere on the screen, away from the target. The player himself may be at the edge.
@@ -922,7 +976,7 @@ export class MomentScene extends Phaser.Scene {
       from = { x: middle.x - reach.x, y: middle.y - reach.y };
       to = { x: middle.x + reach.x, y: middle.y + reach.y };
     } else if (shoot) {
-      from = context.kick;
+      from = context.action;
       to = { x: from.x, y: from.y + 74 };
     } else if (moment.meetingPlace) {
       // Push the stick towards the circle.
@@ -942,19 +996,23 @@ export class MomentScene extends Phaser.Scene {
     g.fillStyle(COLOR.gold, fade).fillCircle(x, y, 6);
   }
 
-  #drawStick(
-    g: Phaser.GameObjects.Graphics,
-    stick: { originX: number; originY: number; x: number; y: number },
-  ): void {
-    g.lineStyle(2, COLOR.chalk, 0.45).strokeCircle(stick.originX, stick.originY, 34);
-    const dx = stick.x - stick.originX;
-    const dy = stick.y - stick.originY;
+  /** The stick is always in its place, so that the thumb finds it without looking. */
+  #drawStick(g: Phaser.GameObjects.Graphics): void {
+    const base = this.touchContext()?.stick;
+    if (!base) return;
+    const stick = this.#gestures.stick;
+    const zoom = this.fingerScale;
+    const dx = stick ? stick.x / zoom - base.x : 0;
+    const dy = stick ? stick.y / zoom - base.y : 0;
     const away = Math.hypot(dx, dy);
-    const share = away > 34 ? 34 / away : 1;
-    const x = Math.round(stick.originX + dx * share);
-    const y = Math.round(stick.originY + dy * share);
-    g.fillStyle(COLOR.night, 0.6).fillCircle(x, y, 15);
-    g.fillStyle(away > 27 ? COLOR.gold : COLOR.chalk, 0.9).fillCircle(x, y, 12);
+    const share = away > base.radius ? base.radius / away : 1;
+    const x = Math.round(base.x + dx * share);
+    const y = Math.round(base.y + dy * share);
+    g.fillStyle(COLOR.night, 0.3).fillCircle(base.x, base.y, base.radius + 6);
+    g.lineStyle(3, COLOR.chalk, stick ? 0.8 : 0.5).strokeCircle(base.x, base.y, base.radius + 4);
+    g.fillStyle(COLOR.night, 0.6).fillCircle(x, y, 23);
+    const fast = away > base.radius * 0.8;
+    g.fillStyle(fast ? COLOR.gold : COLOR.chalk, stick ? 0.95 : 0.6).fillCircle(x, y, 20);
   }
 
   #drawPower(g: Phaser.GameObjects.Graphics, moment: Moment): void {

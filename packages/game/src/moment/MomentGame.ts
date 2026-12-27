@@ -40,7 +40,7 @@ export class MomentGame {
     this.#game.events.on(Phaser.Core.Events.POST_STEP, () => {
       const context = this.#context();
       if (!context) return;
-      this.#gestures.update(context);
+      this.#scene.send(this.#gestures.update(context));
       this.#publish(context);
     });
     this.#listen();
@@ -83,10 +83,11 @@ export class MomentGame {
     const context = this.#ready ? this.#scene.touchContext() : null;
     if (!context) return null;
     const zoom = this.#zoom;
-    const { player, pad, kick } = context;
+    const { player, pad, stick, action } = context;
     return {
       ...context,
-      kick: { x: kick.x * zoom, y: kick.y * zoom, radius: kick.radius * zoom },
+      stick: { x: stick.x * zoom, y: stick.y * zoom, radius: stick.radius * zoom },
+      action: { x: action.x * zoom, y: action.y * zoom, radius: action.radius * zoom },
       width: context.width * zoom,
       height: context.height * zoom,
       player: { x: player.x * zoom, y: player.y * zoom },
@@ -142,9 +143,11 @@ export class MomentGame {
     const list = (...values: number[]): string => values.map(Math.round).join(',');
     this.#show('phase', context.phase);
     this.#show('ready', String(context.canStrike));
+    this.#show('slide', String(context.canSlide));
     this.#show('player', list(context.player.x, context.player.y));
     this.#show('pad', list(context.pad.x, context.pad.y, context.pad.radius));
-    this.#show('kick', list(context.kick.x, context.kick.y));
+    this.#show('stick', list(context.stick.x, context.stick.y));
+    this.#show('action', list(context.action.x, context.action.y));
     const { spot } = this.#scene;
     this.#show('spot', spot ? list(spot.x * this.#zoom, spot.y * this.#zoom) : '');
     this.#show('goal', list(goal.x * this.#zoom, goal.y * this.#zoom));

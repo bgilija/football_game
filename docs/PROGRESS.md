@@ -26,5 +26,5 @@ None.
 - The owner played M2 on a phone on 2026-12-27. Remarks: curl too weak, height hard to control, goal
   sound like rustling, bad name. The first three were changed (decisions 28-31) and wait for a
   second opinion. The game was renamed Pixel Career. General difficulty is left for when more people have played.
-- The owner played M3 on the same day. The remarks led to decisions 44-53, which wait for a second opinion:
+- The owner played M3 on the same day. The remarks led to decisions 44-57, which wait for a second opinion:
   pace, kick button, small game for balls from the air, and play after rebounds.

@@ -94,6 +94,7 @@ async function playMoments(
     await waitForPlay();
     if (info.side === 'defence' && info.meetAt === null) {
       await thumb.push(0, -50, 700, () => save('2-run'));
+      await thumb.tapAction();
     } else if (kind === 'oneOnOne' || kind === 'counter') {
       await thumb.run(900, () => save('2-run'));
     } else if (info.group === 'movement') {
