@@ -529,7 +529,8 @@ export class Moment {
     const world: BallWorld = { ...this.#world, bodies: s.defenders };
 
     if (fresh) {
-      const action = defendShot(keeper, ball, this.#world, this.#random(`save ${s.worldSteps}`));
+      // Counted from the kick, so that waiting before a shot does not change the luck.
+      const action = defendShot(keeper, ball, this.#world, this.#random(`save ${s.phaseSteps}`));
       if (action === 'catch' || action === 'parry') {
         s.touchedBy = 'keeper';
         onEvent({ type: 'save', held: action === 'catch' });

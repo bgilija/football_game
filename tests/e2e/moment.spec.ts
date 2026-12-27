@@ -11,12 +11,11 @@ for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
     });
     // A free kick is hard on purpose. With this seed the same gesture scores even when the
     // finger is a little off, so the test checks the way from touch to goal, not luck.
-    await page.goto(`/?seed=${kind === 'freeKick' ? 28 : 11}&moment=${kind}`);
+    await page.goto(`/?seed=${kind === 'freeKick' ? 180 : 11}&moment=${kind}`);
     const thumb = await Thumb.start(page);
     const outcomes: string[] = [];
     // Errors of the foot and the keeper are part of the game, so it takes a few tries.
-    for (let attempt = 0; attempt < 14 && !outcomes.includes('goal'); attempt++) {
-      await expect(page.locator('main')).toHaveAttribute('data-index', String(attempt));
+    for (let attempt = 0; attempt < 14; attempt++) {
       await thumb.waitFor('live');
       if (kind === 'oneOnOne') await thumb.run(1100);
       if ((await thumb.phase()) === 'live') {
@@ -29,8 +28,14 @@ for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
       const result = page.locator('.result');
       await result.waitFor();
       outcomes.push((await result.getAttribute('data-outcome')) ?? '');
-      await page.waitForTimeout(650);
-      if (outcomes.at(-1) !== 'goal') await result.tap();
+      if (outcomes.at(-1) === 'goal') break;
+      // The button ignores touches for a moment after a result, so a player may tap twice.
+      await expect(async () => {
+        if (await result.isVisible()) await result.tap({ timeout: 1000 });
+        await expect(page.locator('main')).toHaveAttribute('data-index', String(attempt + 1), {
+          timeout: 300,
+        });
+      }).toPass({ timeout: 10_000 });
     }
     expect(outcomes, outcomes.join(' ')).toContain('goal');
     await expect(page.locator('.score')).toHaveAttribute('data-goals', '1');

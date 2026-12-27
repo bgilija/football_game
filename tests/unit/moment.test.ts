@@ -128,6 +128,25 @@ describe('moment', () => {
     expect(moment.state.outcome).toBe('late');
   });
 
+  it('gives the same free kick the same result however long the player waits', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const after = (wait: number): unknown => {
+        const moment = new Moment(momentSetup('freeKick', 'avg', seed));
+        until(moment, 'live');
+        for (let i = 0; i < wait; i++) moment.step();
+        moment.step([
+          { type: 'aim', heading: moment.state.me.facing, power: 0.65 },
+          { type: 'release' },
+        ]);
+        moment.step([{ type: 'contact', cx: 0.4, cy: -0.5 }]);
+        until(moment, 'over');
+        return [moment.state.outcome, moment.state.ball.y];
+      };
+      expect(after(317)).toEqual(after(300));
+      expect(after(1000)).toEqual(after(300));
+    }
+  });
+
   it('always reaches exactly one result', () => {
     for (const kind of ['oneOnOne', 'freeKick', 'penalty'] as const) {
       for (let seed = 0; seed < 150; seed++) {
