@@ -26,4 +26,4 @@ None.
 - Phaser 4 rules were read from the `skills/` folder of its repository at tag v4.3.0.
 - The owner played M2 on a phone on 2026-12-27. Remarks: curl too weak, height hard to control, goal
   sound like rustling, bad name. The first three were changed (decisions 28-31) and wait for a
-  second opinion. The name is open. General difficulty is left for when more people have played.
+  second opinion. The game was renamed Pixel Career. General difficulty is left for when more people have played.

@@ -6,7 +6,8 @@ Nothing here blocks development.
    printed address on a phone in the same Wi-Fi. Does aiming answer your thumb? Is time slow enough?
 1. **License (any time).** The repository is public without a license, so others may read the code but
    not use it. If you want something else, choose a license and add a `LICENSE` file.
-2. **Name and bundle ID (before M13).** Confirm `Pixel Karijera` and `com.pixelkarijera.game` in
-   `app.config.ts`. The bundle ID cannot change after the first store upload.
+2. **Trademark check of the name (before M13).** `Pixel Career` and `com.pixelcareer.game` are set in
+   `app.config.ts`. Search the trademark registers of the countries where you will publish. The bundle
+   ID cannot change after the first store upload.
 3. **Store accounts (before M14).** Google Play Console and Apple Developer need your identity and
    payment. Exact steps are written in M13 and M14.

@@ -1,4 +1,4 @@
-# Pixel Karijera
+# Pixel Career
 
 A retro football career game for phones. You guide one player from the age of 16 to
 retirement: play the key moments of each match with realistic ball physics, and live

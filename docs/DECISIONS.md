@@ -23,7 +23,7 @@ Newest last. Each entry: what, why, alternative.
 10. **zod and Capacitor are not installed yet.** Each package is added in the milestone that first
     uses it, after its current documentation is read.
 11. **System monospace font for now.** The licensed pixel font arrives with the final graphics.
-12. **Placeholder bundle ID `com.pixelkarijera.game`.** The owner can change it in `app.config.ts`
+12. **Placeholder bundle ID `com.pixelkarijera.game`.** Replaced by decision 32. The owner can change it in `app.config.ts`
     before the first store upload; after that it is permanent.
 13. **Heights are measured at the centre of the ball**, which starts at 0.11 m. This reproduces the whole
     reference table in plan section 5.1. The drop test measures the underside.
@@ -60,4 +60,7 @@ Newest last. Each entry: what, why, alternative.
     the game should not be too easy. Free kicks stay hard on purpose (about 9% for the `avg` bot).
     The wall jumps a little lower, 0.25 m instead of 0.37 m.
 31. **The crowd is made of synthetic voices**, not filtered noise, which the owner heard as rustling.
-32. **The game gets an English name**, the same in both languages. The owner is choosing it.
+32. **The game is called Pixel Career**, the same in both languages, with the bundle ID
+    `com.pixelcareer.game`. The owner chose it on 2026-12-27 instead of the working title in the plan.
+    No game with exactly this name was found in the App Store, on Google Play or on Steam. Trademarks
+    were not checked.

@@ -10,3 +10,4 @@
   choice of contact, a goalkeeper, a chasing defender, sound and vibration.
 - After the first play on a phone: stronger curl, easier control of height, and a crowd that sings
   instead of hissing.
+- The game is now called Pixel Career.
