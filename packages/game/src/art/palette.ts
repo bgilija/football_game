@@ -3,6 +3,7 @@ export const COLOR = {
   grass: 0x2f6b3c,
   grassLight: 0x347548,
   grassDark: 0x285c35,
+  grassTorn: 0x4a5a30,
   chalk: 0xf4f1de,
   white: 0xffffff,
   night: 0x14251c,

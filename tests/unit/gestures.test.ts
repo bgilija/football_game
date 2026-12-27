@@ -1,4 +1,5 @@
 import type { Command } from '@pk/core';
+import { slidePose } from '../../packages/game/src/art/figure.ts';
 import { fullPull, GestureReader, meetPath, PULL_FULL, type TouchContext } from '@pk/game';
 import { describe, expect, it } from 'vitest';
 
@@ -133,6 +134,21 @@ describe('sliding', () => {
       { type: 'slide', heading: 2 },
     ]);
     expect(reader.down(2, button.x, button.y, 90, { ...defending, canSlide: false })).toEqual([]);
+  });
+
+  it('is drawn with the feet towards the place he slides to', () => {
+    const drawn = (degrees: number): [string, boolean] =>
+      slidePose((degrees * Math.PI) / 180, 'slide');
+    // 0 is up the screen, 90 to the left. Pictures face right and are mirrored for the left.
+    expect(drawn(0)[0]).toBe('slide-up');
+    expect(drawn(45)).toEqual(['slide-up-side', true]);
+    expect(drawn(-45)).toEqual(['slide-up-side', false]);
+    expect(drawn(90)).toEqual(['slide-side', true]);
+    expect(drawn(-90)).toEqual(['slide-side', false]);
+    expect(drawn(-135)).toEqual(['slide-down-side', false]);
+    expect(drawn(180)[0]).toBe('slide-down');
+    expect(drawn(-270)).toEqual(['slide-side', true]);
+    expect(slidePose(-Math.PI / 2, 'kneel')).toEqual(['kneel-side', false]);
   });
 
   it('never starts from the stick', () => {

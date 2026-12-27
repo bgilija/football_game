@@ -21,3 +21,4 @@
   the played person near the middle and clear of the thumbs.
 - Smaller controls near the bottom edge with hints above them, a slide whenever the ball is not at his feet, and
   a view that follows a shot into the goal.
+- Slides look like slides: feet first in every direction, with torn grass behind them.

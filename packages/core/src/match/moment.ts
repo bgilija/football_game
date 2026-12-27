@@ -228,7 +228,7 @@ const TURN_GRIP = 2.6;
 export const CURL_GAIN = 1.3;
 /** Seconds before a keeper sees a ball that comes from behind the wall. */
 const WALL_BLINDS = 0.25;
-const SLIDE_STEPS = Math.round(0.5 * STEPS_PER_SECOND);
+export const SLIDE_STEPS = Math.round(0.5 * STEPS_PER_SECOND);
 /** Seconds within which a flying ball must arrive to be struck first time. */
 const FIRST_TIME_SECONDS = 2.2;
 const REACH = 1;

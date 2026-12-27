@@ -128,3 +128,5 @@ Newest last. Each entry: what, why, alternative.
 60. **Hints are above the controls**, because thumbs covered them below.
 61. **The view follows a shot into the goal** and zooms in half a step, with the goal always in the picture. It
     returns to the player when play goes on after a rebound.
+62. **A slide is drawn feet first in eight directions**, with a knee on the ground before and after it, flying
+    grass and a track that stays. The lying figure is kept for players who were knocked over.

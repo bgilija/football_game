@@ -11,6 +11,7 @@ import {
   Moment,
   Net,
   POST_Y,
+  SLIDE_STEPS,
   STEPS_PER_SECOND,
   type Command,
   type Cause,
@@ -23,7 +24,7 @@ import {
 } from '@pk/core';
 import Phaser from 'phaser';
 import { drawBall } from '../art/ball.ts';
-import { createFigureTexture, FEET_ORIGIN, KITS, type KitName } from '../art/figure.ts';
+import { createFigureTexture, FEET_ORIGIN, KITS, slidePose, type KitName } from '../art/figure.ts';
 import { drawFrame, drawNet } from '../art/goal.ts';
 import { createPadTexture, PAD_GRID } from '../art/pad.ts';
 import { COLOR } from '../art/palette.ts';
@@ -114,6 +115,10 @@ export class MomentScene extends Phaser.Scene {
   #strideOf = new Map<string, number>();
   #bits: Bit[] = [];
   #trail: { x: number; y: number; z: number }[] = [];
+  /** He is on the ground because of a slide and not because he was knocked over. */
+  #slid = false;
+  /** Places where a slide tore the grass, on the pitch. */
+  #skid: { x: number; y: number }[] = [];
   /** Seconds of standstill that give weight to a hit. */
   #freeze = 0;
   #slowFor = 0;
@@ -172,6 +177,8 @@ export class MomentScene extends Phaser.Scene {
     this.#gestures.reset();
     this.#bits = [];
     this.#trail = [];
+    this.#skid = [];
+    this.#slid = false;
     this.#freeze = this.#slowFor = this.#shake = 0;
     this.#kickedAt = -1;
     this.#result = null;
@@ -269,6 +276,9 @@ export class MomentScene extends Phaser.Scene {
       this.#queue.push({ type: 'contact', ...held });
     }
     const before = snapshot(moment.state);
+    const { me } = moment.state;
+    if (me.sliding > 0) this.#tearGrass(me);
+    else if (me.offBalance === 0) this.#slid = false;
     moment.step(this.#queue.splice(0), (event) => this.#react(moment, event));
     if (moment.state.worldSteps !== worldSteps) {
       this.#before = before;
@@ -279,6 +289,18 @@ export class MomentScene extends Phaser.Scene {
         if (this.#trail.length > 34) this.#trail.shift();
       }
     }
+  }
+
+  /** Grass flies up behind the boots and leaves a track. */
+  #tearGrass(me: Player): void {
+    this.#slid = true;
+    const boots = { x: me.x + Math.cos(me.facing) * 0.6, y: me.y + Math.sin(me.facing) * 0.6 };
+    const last = this.#skid.at(-1);
+    if (last && Math.hypot(boots.x - last.x, boots.y - last.y) < 0.28) return;
+    this.#skid.push(boots);
+    if (this.#skid.length > 120) this.#skid.shift();
+    const [x, y] = [screenX(boots.y), screenY(boots.x)];
+    this.#burst(x, y, 3, [COLOR.grassLight, COLOR.grassDark, COLOR.grassTorn], 45);
   }
 
   #announcePhase(): void {
@@ -598,6 +620,11 @@ export class MomentScene extends Phaser.Scene {
 
     const meX = mix(old.me.x, me.x);
     const meY = mix(old.me.y, me.y);
+    // Torn grass stays until the end of the moment.
+    marks.fillStyle(COLOR.grassTorn, 0.75);
+    for (const { x, y } of this.#skid) {
+      marks.fillRect(Math.round(screenX(y)) - 2, Math.round(screenY(x)) - 2, 4, 3);
+    }
     this.#drawOffside(marks, moment);
     this.#drawLanding(marks, moment);
     this.#drawRing(this.#ring.clear(), meX, meY);
@@ -607,7 +634,14 @@ export class MomentScene extends Phaser.Scene {
     // Me
     if (this.#result !== null && isSuccess(this.#result)) {
       figure('me', this.#clock % 0.5 < 0.25 ? 'cheer0' : 'cheer1', meX, meY, false);
-    } else if (me.sliding > 0 || (me.offBalance > 0 && moment.defending)) {
+    } else if (this.#slid) {
+      // Down over one knee, feet first along the grass, and up again over the knee.
+      const goingDown = me.sliding > SLIDE_STEPS * 0.88;
+      const gettingUp = me.sliding === 0 && me.offBalance < 0.3 * STEPS_PER_SECOND;
+      const stage = goingDown || gettingUp ? 'kneel' : 'slide';
+      const [pose, flip] = slidePose(me.facing, stage);
+      figure('me', pose, meX, meY, flip);
+    } else if (me.offBalance > 0) {
       figure('me', 'fall', meX, meY, Math.sin(me.facing) < 0);
     } else if (this.#kickedAt >= 0 && this.#clock - this.#kickedAt < 0.32) {
       figure('me', 'kick', meX, meY, state.aim.heading > 0.15);
