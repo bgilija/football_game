@@ -119,8 +119,11 @@ async function saveSeason(page: Page, suffix: string): Promise<void> {
   // Results only, up to the winter, so that every page has something to show.
   for (let i = 0; i < 17; i++) {
     const skip = page.locator('.next-match .quiet');
-    if (await skip.count()) await skip.tap();
-    else await tap('.next-match .play');
+    if (await skip.count()) {
+      await skip.tap();
+      if (i === 0) await save('skip');
+      await tap('[data-answer="yes"]');
+    } else await tap('.next-match .play');
     await page.waitForTimeout(80);
   }
   await save('season');

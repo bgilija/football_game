@@ -788,6 +788,11 @@ button:focus-visible {
   text-align: center;
 }
 
+.dialog .detail {
+  font-size: 18px;
+  font-weight: 400;
+}
+
 .dialog button {
   background: #31503c;
 }

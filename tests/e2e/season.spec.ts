@@ -25,8 +25,10 @@ async function goOn(page: Page): Promise<void> {
   const title = page.locator('.page h2');
   const before = await title.textContent();
   const skip = page.locator('.next-match .quiet');
-  if (await skip.count()) await skip.tap();
-  else await page.locator('.next-match .play').tap();
+  if (await skip.count()) {
+    await skip.tap();
+    await page.locator('[data-answer="yes"]').tap();
+  } else await page.locator('.next-match .play').tap();
   await expect(title)
     .not.toHaveText(before ?? '', { timeout: 5000 })
     .catch(() => {});
@@ -63,6 +65,21 @@ test('a whole season can be followed, saved and continued', async ({ page }) => 
   await goOn(page);
   await expect(page.locator('.season-end')).toHaveCount(0);
   expect(problems).toEqual([]);
+});
+
+test('a match is skipped only after a second yes', async ({ page }) => {
+  await startGame(page);
+  const title = page.locator('.page h2');
+  const before = (await title.textContent()) ?? '';
+  await page.locator('.next-match .quiet').tap();
+  await expect(page.locator('.dialog')).toBeVisible();
+  await page.locator('[data-answer="no"]').tap();
+  await expect(page.locator('.dialog')).toHaveCount(0);
+  await expect(page.locator('.last-result')).toHaveCount(0);
+  await expect(title).toHaveText(before);
+  await page.locator('.next-match .quiet').tap();
+  await page.locator('[data-answer="yes"]').tap();
+  await expect(page.locator('.last-result')).toBeVisible();
 });
 
 test('a match that was left goes on after the last moment', async ({ page }) => {

@@ -12,10 +12,12 @@ interface PageProps {
   readonly onBack: () => void;
   readonly children: ComponentChildren;
   readonly footer?: ComponentChildren;
+  /** A question that covers the page. */
+  readonly dialog?: ComponentChildren;
 }
 
 /** A menu page: a bar with the way back, a part that scrolls, and buttons that stay. */
-export function Page({ language, name, title, onBack, children, footer }: PageProps) {
+export function Page({ language, name, title, onBack, children, footer, dialog }: PageProps) {
   return (
     <main class="page" data-screen={name}>
       <header>
@@ -31,7 +33,35 @@ export function Page({ language, name, title, onBack, children, footer }: PagePr
       </header>
       <div class="scroll">{children}</div>
       {footer && <footer>{footer}</footer>}
+      {dialog}
     </main>
+  );
+}
+
+interface DialogProps {
+  readonly question: string;
+  readonly detail?: string;
+  readonly yes: string;
+  readonly no: string;
+  readonly onYes: () => void;
+  readonly onNo: () => void;
+}
+
+/** A question over the whole page, for everything that a stray tap must not do. */
+export function Dialog({ question, detail, yes, no, onYes, onNo }: DialogProps) {
+  return (
+    <div class="curtain">
+      <div class="dialog" role="dialog" aria-label={question}>
+        <p>{question}</p>
+        {detail && <p class="detail">{detail}</p>}
+        <button type="button" data-answer="yes" onClick={onYes}>
+          {yes}
+        </button>
+        <button type="button" class="keep" data-answer="no" onClick={onNo}>
+          {no}
+        </button>
+      </div>
+    </div>
   );
 }
 

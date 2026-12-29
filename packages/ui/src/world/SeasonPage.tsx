@@ -1,10 +1,11 @@
 import { HONOURS_PHASE, type Appointment, type Tie, type World } from '@pk/core';
+import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
 import { format, translate, type MessageKey } from '../i18n/index.ts';
 import { Crest } from '../match/Crest.tsx';
 import { roundName } from './CountryPage.tsx';
 import type { Names } from './names.ts';
-import { LeagueTable, Page, zonesOf } from './parts.tsx';
+import { Dialog, LeagueTable, Page, zonesOf } from './parts.tsx';
 import { seasonName } from './SlotsPage.tsx';
 
 export interface LastResult {
@@ -32,6 +33,7 @@ interface Props {
 /** The home screen of a season: the next match, the last one and the table around the club. */
 export function SeasonPage(props: Props) {
   const { world, names, last, interrupted, ratings, onClub, onCountry } = props;
+  const [skipping, setSkipping] = useState(false);
   const text = (key: MessageKey): string => translate(names.language, key);
   const { year, week } = world.state;
   const club = world.state.club ?? 0;
@@ -52,6 +54,22 @@ export function SeasonPage(props: Props) {
       name="season"
       title={`${seasonName(world)} · ${day.format(date)}`}
       onBack={props.onBack}
+      dialog={
+        skipping &&
+        appointment && (
+          <Dialog
+            question={text('season.skipQuestion')}
+            detail={text('season.skipDetail')}
+            yes={text('dialog.ok')}
+            no={text('edit.cancel')}
+            onYes={() => {
+              setSkipping(false);
+              props.onSkip(appointment);
+            }}
+            onNo={() => setSkipping(false)}
+          />
+        )
+      }
       footer={
         <>
           <button type="button" data-go="country" onClick={() => onCountry(country, level)}>
@@ -82,7 +100,7 @@ export function SeasonPage(props: Props) {
             {text(interrupted ? 'season.resume' : 'season.play')}
           </button>
           {!interrupted && (
-            <button type="button" class="quiet" onClick={() => props.onSkip(appointment)}>
+            <button type="button" class="quiet" onClick={() => setSkipping(true)}>
               {text('season.skip')}
             </button>
           )}
