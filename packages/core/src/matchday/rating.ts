@@ -63,6 +63,10 @@ export const KIND_VALUE: Readonly<Record<MomentKind, KindValue>> = {
   getOpen: { goals: 0.16, conceded: 0, expected: 0.24 },
   beatOffside: { goals: 0.08, conceded: 0, expected: 0.11 },
   wingRun: { goals: 0.17, conceded: 0, expected: 0.23 },
+  // Exercises never happen in a match.
+  targets: { goals: 0, conceded: 0, expected: 0 },
+  slalom: { goals: 0, conceded: 0, expected: 0 },
+  gates: { goals: 0, conceded: 0, expected: 0 },
 };
 
 const RATING_PER_GOAL = 1.5;

@@ -4,6 +4,7 @@ import { EMPTY_PACK, readPack, writePack } from '@pk/content/pack';
 import { PEOPLE, WORLD, WORLD_CLUBS, WORLD_COUNTRIES } from '@pk/content/world';
 import {
   CONFEDERATIONS,
+  createCareer,
   createWorld,
   hashState,
   pairsOfRound,
@@ -11,6 +12,7 @@ import {
   phaseOfRound,
   quickScore,
   readSave,
+  SAVE_VERSION,
   roundsOf,
   squadOf,
   World,
@@ -382,9 +384,10 @@ describe('the world', () => {
 describe('saves', () => {
   const save = (): SaveGame => {
     const world = createWorld(WORLD, 8, 2026);
-    world.state.club = 12;
+    const person = { name: null, nation: 0, position: 'winger', foot: 'left' } as const;
+    const career = createCareer(world, person, 12);
     for (let week = 0; week < 20; week++) world.advance();
-    return { world: world.state, position: 'winger', match: null, ratings: [6.5] };
+    return { world: world.state, career, match: null };
   };
 
   it('continue with the same world as without saving', () => {
@@ -411,7 +414,7 @@ describe('saves', () => {
     });
     expect(readSave('')).toEqual({ ok: false, problem: 'damaged' });
     expect(readSave('null')).toEqual({ ok: false, problem: 'damaged' });
-    expect(readSave(text.replace('"saveVersion":1', '"saveVersion":9'))).toEqual({
+    expect(readSave(text.replace(`"saveVersion":${SAVE_VERSION}`, '"saveVersion":9'))).toEqual({
       ok: false,
       problem: 'newer',
     });
@@ -421,9 +424,10 @@ describe('saves', () => {
   it('brings old files up to date step by step', () => {
     const text = writeSave(save(), 5);
     const add = (name: string) => (game: unknown) => ({ ...(game as object), [name]: true });
-    const loaded = readSave(text, { 1: add('one'), 2: add('two') }, 3);
-    expect(loaded.ok && loaded.game).toMatchObject({ one: true, two: true, position: 'winger' });
-    expect(readSave(text, {}, 2)).toEqual({ ok: false, problem: 'damaged' });
+    const now = SAVE_VERSION;
+    const loaded = readSave(text, { [now]: add('one'), [now + 1]: add('two') }, now + 2);
+    expect(loaded.ok && loaded.game).toMatchObject({ one: true, two: true, match: null });
+    expect(readSave(text, {}, now + 1)).toEqual({ ok: false, problem: 'damaged' });
   });
 });
 

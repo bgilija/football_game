@@ -20,6 +20,8 @@ interface Props {
   readonly hints: boolean;
   readonly muted: boolean;
   readonly nextLabel: MessageKey;
+  /** Words for the result, instead of those for a match. */
+  readonly resultLabel?: (moment: Moment) => MessageKey;
   /** Goes on without a touch after this time. */
   readonly autoNextMs?: number;
   readonly onPhase?: (phase: Moment['state']['phase'], moment: Moment) => void;
@@ -43,7 +45,11 @@ export function MomentStage(props: Props) {
   const [phase, setPhase] = useState<Moment['state']['phase'] | 'loading'>('loading');
   const [hint, setHint] = useState<MessageKey | null>(null);
   const [firstHint, setFirstHint] = useState<MessageKey | null>(null);
-  const [result, setResult] = useState<{ outcome: Outcome; cause: Cause | null } | null>(null);
+  const [result, setResult] = useState<{
+    outcome: Outcome;
+    cause: Cause | null;
+    label: MessageKey;
+  } | null>(null);
   const [locked, setLocked] = useState(true);
   const [fooled, setFooled] = useState(0);
   const text = (key: MessageKey): string => translate(language, key);
@@ -63,7 +69,8 @@ export function MomentStage(props: Props) {
           latest.current.onPhase?.(next, moment);
         },
         onResult: (outcome, cause) => {
-          setResult({ outcome, cause });
+          const own = current && latest.current.resultLabel?.(current);
+          setResult({ outcome, cause, label: own ?? `outcome.${outcome}` });
           setLocked(true);
           if (current) latest.current.onFinish(current);
         },
@@ -119,7 +126,8 @@ export function MomentStage(props: Props) {
   const shown = play && ready ? phase : 'loading';
   const timed = ['live', 'aim', 'contact', 'meet'].includes(shown);
   const kind = play?.setup.kind;
-  const setPiece = kind === 'penalty' || kind === 'freeKick' || kind === 'corner';
+  const setPiece =
+    kind === 'penalty' || kind === 'freeKick' || kind === 'corner' || kind === 'targets';
   return (
     <div class="stage">
       <div class="pitch" ref={canvas} />
@@ -149,9 +157,7 @@ export function MomentStage(props: Props) {
             if (!locked) props.onNext();
           }}
         >
-          <strong class={result.outcome === 'goal' ? 'huge' : ''}>
-            {text(`outcome.${result.outcome}`)}
-          </strong>
+          <strong class={result.outcome === 'goal' ? 'huge' : ''}>{text(result.label)}</strong>
           {result.cause && <span class="cause">{text(`cause.${result.cause}`)}</span>}
           <span class="next">{text(nextLabel)} ›</span>
         </button>

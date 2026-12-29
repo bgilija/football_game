@@ -9,13 +9,13 @@ app.config.ts ──► ui ──► game ──► core
 
 An arrow means "imports". `core` imports nothing, so bots can play thousands of matches in Node.
 
-| Package   | Responsibility                                              | State                |
-| --------- | ----------------------------------------------------------- | -------------------- |
-| `core`    | physics, AI, match, world, career, life, economy, save      | up to world and save |
-| `content` | items, events, sponsors and leagues as JSON, with schemas   | world, crests, names |
-| `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab    |
-| `ui`      | Preact screens in a DOM layer above the canvas, translation | match, season, world |
-| `bots`    | automatic players and balance measurements                  | moments, matches     |
+| Package   | Responsibility                                              | State                 |
+| --------- | ----------------------------------------------------------- | --------------------- |
+| `core`    | physics, AI, match, world, career, life, economy, save      | up to career and save |
+| `content` | items, events, sponsors and leagues as JSON, with schemas   | world, crests, names  |
+| `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab     |
+| `ui`      | Preact screens in a DOM layer above the canvas, translation | match, career, world  |
+| `bots`    | automatic players and balance measurements                  | moments, matches      |
 
 Packages are npm workspaces that export TypeScript source. Vite bundles them for the app, and Node
 runs them directly by stripping types, so there is no separate build step for tools.
@@ -136,6 +136,22 @@ file is read back before it replaces the old one, which stays as a backup.
 
 `packages/content/src/pack.ts` checks files with changed names. `Names` in `packages/ui/src/world/names.ts` turns
 numbers into words with these changes applied. `npm run season -- RS 3` prints tables in the terminal.
+
+## The career
+
+`packages/core/src/career`: `CareerState` is plain data about the played person, and `Career` lets him live in a
+`World`. A week goes like this: `engagements()` tells which matches concern him and what the coach has in mind.
+Each is either played (`matchSetup`, then `finish`) or calculated (`simulate`). `train` or `rest` can be called
+once. `advance()` ends the week: growth, energy, contracts, offers, awards, and then `world.advance()`. It refuses to go
+on while `decision` is not null.
+
+- `growth.ts`: the formula of plan section 9.2 and how a change is spread over the attributes.
+- `selection.ts`: status in the team and the squad with him in it. `performance.ts`: matches that nobody plays.
+- `contract.ts` and `market.ts`: wages, talks, and the clubs that want him. `awards.ts`: scorers and honours.
+
+`state.news` collects what happened, and `ui/src/career/words.ts` turns it into sentences. `match/drills.ts` and
+`match/course.ts` hold the exercises. `packages/bots/src/careers.ts` plays whole careers without a screen, about
+three seconds each.
 
 ## On the screen
 

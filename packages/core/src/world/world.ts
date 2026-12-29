@@ -1,5 +1,5 @@
 import { clamp } from '../dmath.ts';
-import { Rng } from '../rng.ts';
+import { mixSeed, Rng } from '../rng.ts';
 import {
   GROUP_WEEKS,
   HONOURS_PHASE,
@@ -15,7 +15,7 @@ import {
   WEEKS,
 } from './calendar.ts';
 import { addResult, drawOrder, emptyRow, pairsOfRound, roundsOf, sortTable } from './league.ts';
-import { decideTie, mixSeed, quickScore } from './results.ts';
+import { decideTie, quickScore } from './results.ts';
 import {
   CONFEDERATIONS,
   type Confederation,
@@ -43,12 +43,49 @@ function doublings(clubs: number): number {
   return rounds;
 }
 
+/** Nations of every confederation in the tournament of the world, 32 together. */
+const WORLD_PLACES: Readonly<Record<Confederation, number>> = {
+  europe: 13,
+  southAmerica: 5,
+  northAmerica: 4,
+  africa: 5,
+  asia: 4,
+  oceania: 1,
+};
+const CONTINENT_PLACES = 16;
+
+/** Group days and knockout rounds of a tournament with this many nations. */
+function stepsOf(nations: number): number {
+  let rounds = 0;
+  while (2 << rounds <= nations) rounds++;
+  // Two of each group of four go through, which saves one round.
+  return rounds >= 3 ? 3 + rounds - 1 : rounds;
+}
+
+/** The week of the tournament in which a step is played. */
+function weekOfStep(step: number, steps: number): number {
+  return Math.floor((step * TOURNAMENT_WEEKS.length) / steps);
+}
+
+/** The tie as it was really decided on penalties. */
+function withWinner(tie: Tie, winner: number): Tie {
+  if (winner === tie.winner || !tie.penalties) return tie;
+  const [home, away] = tie.penalties;
+  return { ...tie, penalties: [away, home], winner };
+}
+
 export type CompetitionId =
   | { readonly type: 'league'; readonly country: number; readonly level: number }
   | { readonly type: 'cup'; readonly country: number }
-  | { readonly type: 'continental'; readonly confederation: Confederation; readonly cup: 0 | 1 };
+  | { readonly type: 'continental'; readonly confederation: Confederation; readonly cup: 0 | 1 }
+  /** National teams. Without a confederation it is the tournament of the whole world. */
+  | {
+      readonly type: 'nations';
+      readonly confederation: Confederation | null;
+      readonly stage: 'qualifying' | 'finals';
+    };
 
-/** A match of the followed club that is still to be played. */
+/** A match of the followed club or nation that is still to be played. Nations are countries. */
 export interface Appointment {
   readonly key: string;
   readonly competition: CompetitionId;
@@ -264,9 +301,7 @@ export class World {
       const score: Score = [played[0], played[1]];
       const tie = decideTie(home, away, score, difference, seed);
       const winner = played[2];
-      if (winner === undefined || winner === tie.winner || !tie.penalties) return tie;
-      const [h, a] = tie.penalties;
-      return { ...tie, penalties: [a, h], winner };
+      return winner === undefined ? tie : withWinner(tie, winner);
     }
     const score = quickScore(this.strength(home), this.strength(away), seed, neutral);
     return decideTie(home, away, score, difference, seed);
@@ -475,37 +510,62 @@ export class World {
     return summer % 4 === 2 ? 'world' : summer % 4 === 0 ? 'continents' : null;
   }
 
-  /** Nations that take part in a tournament of this size after qualifying matches. */
-  #qualifiedNations(confederation: Confederation, places: number): number[] {
+  /** Groups of the qualifying matches, or null when everybody may take part. */
+  #qualifyingGroups(confederation: Confederation, places: number): number[][] | null {
     const nations = this.data.countries.flatMap((country, index) =>
       country.confederation === confederation ? [index] : [],
     );
-    if (nations.length <= places) return nations;
-    const { seed, year } = this.state;
-    const luck = mixSeed(seed, LUCK.nations, CONFEDERATIONS.indexOf(confederation), year);
+    if (nations.length <= places) return null;
     const groups = Math.max(1, Math.round(nations.length / 5));
     const seeded = [...nations].sort((a, b) => this.nation(b) - this.nation(a) || a - b);
-    const rows = seeded.map(emptyRow);
-    for (let group = 0; group < groups; group++) {
-      const members = rows.filter((_, i) => i % groups === group);
-      for (let day = 0; day < Math.min(QUALIFIER_WEEKS.length, roundsOf(members.length)); day++) {
-        for (const [h, a] of pairsOfRound(members.length, day)) {
-          const [home, away] = [members[h], members[a]];
+    return Array.from({ length: groups }, (_, group) =>
+      seeded.filter((_nation, i) => i % groups === group),
+    );
+  }
+
+  /** Luck of all matches of nations in one confederation this year. */
+  #nationsSeed(part: number): number {
+    return mixSeed(this.state.seed, LUCK.nations, part, this.state.year);
+  }
+
+  #nationsScore(home: number, away: number, seed: number, neutral: boolean, key: string): Score {
+    const played = this.state.played[key];
+    if (played) return [played[0], played[1]];
+    return quickScore(this.nation(home), this.nation(away), seed, neutral);
+  }
+
+  #qualifierKey(day: number, home: number): string {
+    return `q${this.state.year}.${day}.${home}`;
+  }
+
+  #finalsKey(step: number, home: number): string {
+    return `t${this.state.year}.${step}.${home}`;
+  }
+
+  /** Nations that take part in a tournament of this size after qualifying matches. */
+  #qualifiedNations(confederation: Confederation, places: number): number[] {
+    const groups = this.#qualifyingGroups(confederation, places);
+    if (!groups) {
+      return this.data.countries.flatMap((country, index) =>
+        country.confederation === confederation ? [index] : [],
+      );
+    }
+    const luck = this.#nationsSeed(CONFEDERATIONS.indexOf(confederation));
+    const ranked = groups.map((nations, group) => {
+      const rows = nations.map(emptyRow);
+      for (let day = 0; day < Math.min(QUALIFIER_WEEKS.length, roundsOf(rows.length)); day++) {
+        for (const [h, a] of pairsOfRound(rows.length, day)) {
+          const [home, away] = [rows[h], rows[a]];
           if (!home || !away) continue;
-          const score = quickScore(
-            this.nation(home.club),
-            this.nation(away.club),
-            mixSeed(luck, group, day, home.club),
-          );
-          addResult(home, away, score);
+          const seed = mixSeed(luck, group, day, home.club);
+          const key = this.#qualifierKey(day, home.club);
+          addResult(home, away, this.#nationsScore(home.club, away.club, seed, false, key));
         }
       }
-    }
+      return sortTable(rows);
+    });
     const share = (row: TableRow): number => row.points / Math.max(1, row.played);
     // Winners of the groups first, then the best of the others.
-    const ranked = Array.from({ length: groups }, (_, group) =>
-      sortTable(rows.filter((_, i) => i % groups === group)),
-    );
     const winners = ranked.map((table) => table[0]?.club ?? 0);
     const others = ranked
       .flatMap((table) => table.slice(1))
@@ -514,78 +574,171 @@ export class World {
     return [...winners, ...others].slice(0, places);
   }
 
-  #playTournament(nations: readonly number[], luck: number): { winner: number; finalist: number } {
+  /** The matches of a tournament step by step, three group days and then knockout rounds. */
+  #tournamentSteps(
+    nations: readonly number[],
+    luck: number,
+    limit = Infinity,
+  ): { steps: Tie[][]; left: number[]; groupDays: number } {
     const seeded = [...nations].sort((a, b) => this.nation(b) - this.nation(a) || a - b);
     let size = 2;
     while (size * 2 <= seeded.length) size *= 2;
     // Groups of four, then knockout rounds. Very small tournaments are knockout only.
     let left = seeded.slice(0, size);
-    if (size >= 8) {
+    const steps: Tie[][] = [];
+    const groupDays = size >= 8 ? 3 : 0;
+    if (groupDays > 0) {
       const groups = size / 4;
-      const through: number[][] = [];
-      for (let group = 0; group < groups; group++) {
-        const rows = left.filter((_, i) => i % groups === group).map(emptyRow);
-        for (let day = 0; day < 3; day++) {
+      const tables = Array.from({ length: groups }, (_, group) =>
+        left.filter((_nation, i) => i % groups === group).map(emptyRow),
+      );
+      for (let day = 0; day < Math.min(groupDays, limit); day++) {
+        const matches: Tie[] = [];
+        for (const [group, rows] of tables.entries()) {
           for (const [h, a] of pairsOfRound(4, day)) {
             const [home, away] = [rows[h], rows[a]];
             if (!home || !away) continue;
             const seed = mixSeed(luck, 200, group, day, home.club);
-            addResult(
-              home,
-              away,
-              quickScore(this.nation(home.club), this.nation(away.club), seed, true),
-            );
+            const key = this.#finalsKey(day, home.club);
+            const score = this.#nationsScore(home.club, away.club, seed, true, key);
+            addResult(home, away, score);
+            matches.push({ home: home.club, away: away.club, score, penalties: null, winner: -1 });
           }
         }
-        through.push(
-          sortTable(rows)
-            .slice(0, 2)
-            .map(({ club }) => club),
-        );
+        steps.push(matches);
       }
+      if (limit <= groupDays) return { steps, left, groupDays };
+      const through = tables.map((rows) =>
+        sortTable(rows)
+          .slice(0, 2)
+          .map(({ club }) => club),
+      );
       left = through.flatMap((pair, group) => [
         pair[0] ?? 0,
         through[(group + 1) % groups]?.[1] ?? 0,
       ]);
     }
-    let finalist = 0;
-    for (let round = 0; left.length > 1; round++) {
-      const next: number[] = [];
+    for (let step = groupDays; left.length > 1 && step < limit; step++) {
+      const matches: Tie[] = [];
       for (let i = 0; i + 1 < left.length; i += 2) {
         const [home = 0, away = 0] = [left[i], left[i + 1]];
-        const seed = mixSeed(luck, 300, round, home);
-        const [h, a] = [this.nation(home), this.nation(away)];
-        const { winner } = decideTie(home, away, quickScore(h, a, seed, true), h - a, seed);
-        next.push(winner);
-        finalist = winner === home ? away : home;
+        const seed = mixSeed(luck, 300, step, home);
+        const difference = this.nation(home) - this.nation(away);
+        const key = this.#finalsKey(step, home);
+        const score = this.#nationsScore(home, away, seed, true, key);
+        const tie = decideTie(home, away, score, difference, seed);
+        const winner = this.state.played[key]?.[2];
+        matches.push(winner === undefined ? tie : withWinner(tie, winner));
       }
-      left = next;
+      steps.push(matches);
+      left = matches.map(({ winner }) => winner);
     }
-    return { winner: left[0] ?? 0, finalist };
+    return { steps, left, groupDays };
+  }
+
+  /** Who plays in the summer. Null stands for the tournament of the world. */
+  #finalists(confederation: Confederation | null): number[] {
+    return confederation === null
+      ? CONFEDERATIONS.flatMap((each) => this.#qualifiedNations(each, WORLD_PLACES[each]))
+      : this.#qualifiedNations(confederation, CONTINENT_PLACES);
+  }
+
+  #finalsSeed(confederation: Confederation | null): number {
+    return this.#nationsSeed(
+      confederation === null ? 100 : 101 + CONFEDERATIONS.indexOf(confederation),
+    );
   }
 
   #playNations(): NationsResult[] {
-    const { seed, year } = this.state;
     const kind = this.tournament;
-    if (kind === 'world') {
-      const places: Readonly<Record<Confederation, number>> = {
-        europe: 13,
-        southAmerica: 5,
-        northAmerica: 4,
-        africa: 5,
-        asia: 4,
-        oceania: 1,
-      };
-      const nations = CONFEDERATIONS.flatMap((each) => this.#qualifiedNations(each, places[each]));
-      const luck = mixSeed(seed, LUCK.nations, 100, year);
-      return [{ confederation: null, ...this.#playTournament(nations, luck) }];
-    }
     if (kind === null) return [];
-    return CONFEDERATIONS.map((confederation, index) => {
-      const nations = this.#qualifiedNations(confederation, 16);
-      const luck = mixSeed(seed, LUCK.nations, 101 + index, year);
-      return { confederation, ...this.#playTournament(nations, luck) };
+    const wanted: readonly (Confederation | null)[] = kind === 'world' ? [null] : CONFEDERATIONS;
+    return wanted.map((confederation) => {
+      const nations = this.#finalists(confederation);
+      const { steps, left } = this.#tournamentSteps(nations, this.#finalsSeed(confederation));
+      const winner = left[0] ?? 0;
+      const final = steps.at(-1)?.[0];
+      const finalist = final ? (final.home === winner ? final.away : final.home) : winner;
+      return { confederation, winner, finalist };
     });
+  }
+
+  /** Matches of a national team in this week that have not been played. */
+  nationAppointments(nation: number): Appointment[] {
+    const { week, played } = this.state;
+    const kind = this.tournament;
+    if (kind === null) return [];
+    const { confederation } = this.country(nation);
+    const list: Appointment[] = [];
+    const day = QUALIFIER_WEEKS.indexOf(week);
+    if (day >= 0) {
+      const places = kind === 'world' ? WORLD_PLACES[confederation] : CONTINENT_PLACES;
+      const groups = this.#qualifyingGroups(confederation, places) ?? [];
+      const group = groups.findIndex((nations) => nations.includes(nation));
+      const nations = groups[group] ?? [];
+      const pair =
+        day < roundsOf(nations.length)
+          ? pairsOfRound(nations.length, day).find(
+              ([h, a]) => nations[h] === nation || nations[a] === nation,
+            )
+          : undefined;
+      if (pair) {
+        const [home = 0, away = 0] = [nations[pair[0]], nations[pair[1]]];
+        const luck = this.#nationsSeed(CONFEDERATIONS.indexOf(confederation));
+        list.push({
+          key: this.#qualifierKey(day, home),
+          competition: {
+            type: 'nations',
+            confederation: kind === 'world' ? null : confederation,
+            stage: 'qualifying',
+          },
+          round: day,
+          home,
+          away,
+          knockout: false,
+          neutral: false,
+          seed: mixSeed(luck, group, day, home),
+        });
+      }
+    }
+    const place = TOURNAMENT_WEEKS.indexOf(week);
+    if (place >= 0) {
+      const which = kind === 'world' ? null : confederation;
+      const nations = this.#finalists(which);
+      const luck = this.#finalsSeed(which);
+      const all = stepsOf(nations.length);
+      for (let step = 0; step < all; step++) {
+        if (weekOfStep(step, all) !== place) continue;
+        const { steps, groupDays } = this.#tournamentSteps(nations, luck, step + 1);
+        const match = steps[step]?.find(({ home, away }) => home === nation || away === nation);
+        if (!match) continue;
+        list.push({
+          key: this.#finalsKey(step, match.home),
+          competition: { type: 'nations', confederation: which, stage: 'finals' },
+          round: step,
+          home: match.home,
+          away: match.away,
+          knockout: step >= groupDays,
+          neutral: true,
+          seed: mixSeed(luck, step >= groupDays ? 300 : 200, step, match.home),
+        });
+        // The next match depends on the result of this one.
+        if (!played[this.#finalsKey(step, match.home)]) break;
+      }
+    }
+    return list.filter(({ key }) => !played[key]);
+  }
+
+  /** Steps from the start of a tournament to its final, to name the rounds. */
+  finalsSteps(confederation: Confederation | null): number {
+    return stepsOf(this.#finalists(confederation).length);
+  }
+
+  /** How a match of a national team ends when nobody plays it. */
+  nationOutcome({ home, away, neutral, seed, knockout, key }: Appointment): Tie {
+    const score = this.#nationsScore(home, away, seed, neutral, key);
+    const difference = knockout ? this.nation(home) - this.nation(away) : 0;
+    return decideTie(home, away, score, difference, seed);
   }
 
   // The followed club -------------------------------------------------------------------
@@ -683,6 +836,7 @@ export class World {
   /** How a match of the followed club ends when nobody plays it. */
   outcome(appointment: Appointment): Tie {
     const { competition, round, home, away } = appointment;
+    if (competition.type === 'nations') return this.nationOutcome(appointment);
     const same = (tie: { readonly home: number }): boolean => tie.home === home;
     const difference = this.strength(home) - this.strength(away);
     if (competition.type === 'cup') {
@@ -807,10 +961,10 @@ export class World {
     if (country === 0 || Object.keys(state.played).length > 500) this.#forgetCups();
   }
 
-  /** Forgets played matches of continental cups of earlier years. */
+  /** Forgets played matches of continental cups and nations of earlier years. */
   #forgetCups(): void {
     for (const key of Object.keys(this.state.played)) {
-      const year = /^k?g\d+\.\d+\.(\d+)\./.exec(key)?.[1];
+      const year = /^(?:k?g\d+\.\d+\.|[qt])(\d+)\./.exec(key)?.[1];
       if (year !== undefined && Number(year) < this.state.year - 1) {
         Reflect.deleteProperty(this.state.played, key);
       }

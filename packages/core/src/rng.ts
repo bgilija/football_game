@@ -11,6 +11,18 @@ export function seedFromText(text: string): number {
   return hash >>> 0;
 }
 
+/** One number from many, so that every match of the world has its own luck. */
+export function mixSeed(...parts: readonly number[]): number {
+  let hash = 0x811c9dc5;
+  for (const part of parts) {
+    hash = Math.imul(hash ^ (part & 0xffff), 0x01000193);
+    hash = Math.imul(hash ^ (part >>> 16), 0x01000193);
+    hash ^= hash >>> 13;
+  }
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  return (hash ^ (hash >>> 13)) >>> 0;
+}
+
 function rotl(value: number, bits: number): number {
   return (value << bits) | (value >>> (32 - bits));
 }

@@ -1,22 +1,29 @@
+import {
+  abilityOf,
+  changeAbility,
+  emptyLine,
+  usualTerms,
+  type CareerState,
+  type Engagement,
+} from '../career/index.ts';
 import { hashState } from '../hash.ts';
+import { evenAttributes } from '../match/attributes.ts';
 import type { MatchState, PlayablePosition } from '../matchday/index.ts';
-import type { Appointment, WorldState } from '../world/index.ts';
+import type { WorldState } from '../world/index.ts';
 
 /** Raised whenever the content of a save changes. Every older version needs a migration. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** A match that was interrupted. It goes on after the last finished moment. */
 export interface MatchInProgress {
-  readonly appointment: Appointment;
+  readonly engagement: Engagement;
   readonly state: MatchState;
 }
 
 export interface SaveGame {
   readonly world: WorldState;
-  readonly position: PlayablePosition;
+  readonly career: CareerState;
   readonly match: MatchInProgress | null;
-  /** Results of the followed club this season, for the overview. */
-  readonly ratings: readonly number[];
 }
 
 /** What is written into a file. The hash finds files that were cut off or changed. */
@@ -31,7 +38,57 @@ export interface SaveFile {
 type Migration = (game: unknown) => unknown;
 
 /** `MIGRATIONS[n]` turns a save of version n into one of version n + 1. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addCareer };
+
+/** Before careers existed, somebody without a name followed a club and played its matches. */
+function addCareer(old: unknown): SaveGame {
+  const { world, position } = old as {
+    readonly world: WorldState;
+    readonly position: PlayablePosition;
+  };
+  const club = world.club ?? 0;
+  const strength = world.strengths[club] ?? 50;
+  const nation = Math.max(
+    0,
+    world.leagues.findIndex((leagues) => leagues.some((clubs) => clubs.includes(club))),
+  );
+  // He was three points better than his club, at an age at which that is nothing special.
+  const even = evenAttributes(50);
+  const wanted = Math.min(90, strength + 3) - abilityOf(even, position);
+  const age = 22;
+  const terms = usualTerms(strength, 'starter', strength + 3, strength, age, 2);
+  const career: CareerState = {
+    person: { name: null, nation, position, foot: 'right' },
+    born: (world.year - age) * 52,
+    attributes: changeAbility(even, position, wanted, null),
+    potential: Math.min(94, strength + 12),
+    energy: 100,
+    trust: 55,
+    fans: 50,
+    status: 'starter',
+    recent: [],
+    week: null,
+    contract: { ...terms, club, until: world.year + 1 },
+    loan: null,
+    injury: null,
+    fragile: 0,
+    banned: 0,
+    yellows: 0,
+    training: { done: null, focus: 'targets', best: {} },
+    offers: [],
+    nextOffer: 1,
+    wantsAway: false,
+    earned: 0,
+    season: emptyLine(world.year, club, false),
+    history: [],
+    awards: [],
+    month: [],
+    penalties: [],
+    news: [],
+    retired: null,
+  };
+  return { world, career, match: null };
+}
 
 export function writeSave(game: SaveGame, savedAt: number): string {
   // A round trip first: undefined and other things that JSON drops must not enter the hash.

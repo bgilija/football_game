@@ -1,4 +1,10 @@
-import { readSave, writeSave, type LoadProblem, type SaveGame } from '@pk/core';
+import {
+  readSave,
+  writeSave,
+  type LoadProblem,
+  type PlayablePosition,
+  type SaveGame,
+} from '@pk/core';
 
 /** The three places for a game, and the names that a person changed, which all games share. */
 export const SLOTS = [1, 2, 3] as const;
@@ -118,6 +124,39 @@ export async function deleteGame(slot: Slot): Promise<void> {
     files.delete(`${file}.new`);
     return files.delete(file);
   });
+}
+
+/** A finished career in the hall of fame, which all games share. */
+export interface Legend {
+  readonly id: string;
+  readonly name: string;
+  readonly nation: number;
+  readonly position: PlayablePosition;
+  readonly age: number;
+  readonly score: number;
+  readonly apps: number;
+  readonly goals: number;
+}
+
+const HALL = 'hall';
+const MOST_LEGENDS = 50;
+
+export async function loadHall(): Promise<readonly Legend[]> {
+  const text = await readFile(HALL);
+  try {
+    const list = text === null ? [] : (JSON.parse(text) as unknown);
+    return Array.isArray(list) ? (list as Legend[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Adds a career once and returns the new list, the best first. */
+export async function addLegend(legend: Legend): Promise<readonly Legend[]> {
+  const others = (await loadHall()).filter(({ id }) => id !== legend.id);
+  const list = [...others, legend].sort((a, b) => b.score - a.score).slice(0, MOST_LEGENDS);
+  await transact('readwrite', (files) => files.put(JSON.stringify(list), HALL));
+  return list;
 }
 
 const NAMES = 'names';

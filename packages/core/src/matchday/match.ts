@@ -81,6 +81,21 @@ export function clockOf(
   return minute <= 2 * HALF ? { minute, added: 0 } : { minute: 2 * HALF, added: minute - 2 * HALF };
 }
 
+/** Energy lost in a minute, plan section 9.1. */
+export function fatigue(stamina: number): number {
+  return (0.7 - 0.0065 * stamina) / 90;
+}
+
+/** Energy that is left after some minutes and moments, 0-1. */
+export function matchEnergy(
+  start: number,
+  stamina: number,
+  minutes: number,
+  moments: number,
+): number {
+  return clamp(start - minutes * fatigue(stamina) - moments * MOMENT_COST, 0, 1);
+}
+
 /** What a finished moment means for the match. */
 export function summarise(moment: Moment): MomentSummary {
   const { outcome, me, ball } = moment.state;
@@ -472,10 +487,8 @@ export class Match {
     me.energy = Math.max(0, me.energy - this.#fatigue);
   }
 
-  /** Energy lost in a minute, plan section 9.1. */
   get #fatigue(): number {
-    const stamina = this.setup.me?.attributes.stamina ?? 50;
-    return (0.55 - 0.0035 * stamina) / 90;
+    return fatigue(this.setup.me?.attributes.stamina ?? 50);
   }
 
   /** Energy at a coming tick. Counts the moments in between, so it does not change later. */

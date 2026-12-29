@@ -65,3 +65,33 @@ Bots between teams of their own level, 24 matches each. Such teams alone would s
 | top winger      | 0.79  | 1.13    | 2.75 | 7.5    |
 
 The bots aim better than most people will, so real players should score less. See decision 65.
+
+## Attributes
+
+The `avg` bot in moments where each attribute should help, 7,200 with the same luck, once with 50 and once with 80.
+The last column says how many standard errors the effect is away from nothing (the gate asks for 3).
+
+| Attribute | 50    | 80    | Standard errors |
+| --------- | ----- | ----- | --------------- |
+| pace      | 0.161 | 0.188 | 11.8            |
+| stamina   | 0.384 | 0.397 | 3.8             |
+| strength  | 0.338 | 0.352 | 11.7            |
+| technique | 0.453 | 0.472 | 8.3             |
+| dribbling | 0.397 | 0.447 | 11.2            |
+| passing   | 0.294 | 0.307 | 6.0             |
+| shooting  | 0.442 | 0.626 | 37.5            |
+| vision    | 0.304 | 0.319 | 5.9             |
+| composure | 0.475 | 0.489 | 6.2             |
+| defending | 0.210 | 0.258 | 23.3            |
+
+## Careers
+
+Bots from the first contract to the end, one of each position. The potential follows what they make of it.
+
+| Bot  | Ability at 19 | 21    | 24    | 27    | 33    | Matches | Clubs |
+| ---- | ------------- | ----- | ----- | ----- | ----- | ------- | ----- |
+| weak | 54-56         | 61-63 | 65-69 | 67-72 | 62-67 | 530-650 | 8-14  |
+| avg  | 61-63         | 69-71 | 75-78 | 77-81 | 72-76 | 570-750 | 4-10  |
+| top  | 65-68         | 74-77 | 81-83 | 84-87 | 79-82 | 700-900 | 8-13  |
+
+The bots change clubs more often than people will. Wages are not balanced before M7.

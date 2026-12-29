@@ -1,38 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { goOn, saved, screen, startGame } from '../support/career.ts';
 import { Thumb } from '../support/thumb.ts';
-
-/** Everything is written, so the app may be closed. */
-const saved = (page: Page): Promise<void> =>
-  expect(page.locator('html:not([data-saving])')).toHaveCount(1);
-
-const screen = (page: Page, name: string) => page.locator(`[data-screen="${name}"]`);
-
-/** From the title to the season of a club in Serbia. */
-async function startGame(page: Page): Promise<void> {
-  await page.goto('/?seed=7');
-  await page.locator('.title .play').tap();
-  await page.locator('[data-slot="1"]').tap();
-  await screen(page, 'new-position').locator('footer button').tap();
-  await page.locator('[data-choose="country"]').tap();
-  await page.locator('[data-country="RS"]').tap();
-  await screen(page, 'new-club').locator('[data-club]').first().tap();
-  await expect(screen(page, 'season')).toBeVisible();
-}
-
-/** Skips a match, or goes on when there is none. */
-async function goOn(page: Page): Promise<void> {
-  const title = page.locator('.page h2');
-  const before = await title.textContent();
-  const skip = page.locator('.next-match .quiet');
-  if (await skip.count()) {
-    await skip.tap();
-    await page.locator('[data-answer="yes"]').tap();
-  } else await page.locator('.next-match .play').tap();
-  await expect(title)
-    .not.toHaveText(before ?? '', { timeout: 5000 })
-    .catch(() => {});
-}
 
 test('a whole season can be followed, saved and continued', async ({ page }) => {
   test.setTimeout(120_000);
@@ -171,7 +140,7 @@ test('a damaged save is replaced by its backup', async ({ page }) => {
   await damage(['slot-1']);
   await page.reload();
   await page.locator('.title .play').tap();
-  await expect(page.locator('[data-slot="1"] small')).toHaveCount(2);
+  await expect(page.locator('[data-slot="1"] small')).toHaveCount(3);
   await damage(['slot-1', 'slot-1.backup']);
   await page.reload();
   await page.locator('.title .play').tap();
@@ -180,5 +149,5 @@ test('a damaged save is replaced by its backup', async ({ page }) => {
   await page.locator('[data-content="problem"] .quiet').tap();
   await page.locator('.actions button').first().tap();
   await page.locator('[data-slot="1"]').tap();
-  await expect(screen(page, 'new-position')).toBeVisible();
+  await expect(screen(page, 'new-person')).toBeVisible();
 });

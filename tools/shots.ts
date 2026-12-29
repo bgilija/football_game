@@ -109,27 +109,62 @@ async function saveSeason(page: Page, suffix: string): Promise<void> {
   await tap('.title .play');
   await page.locator('[data-slot="1"]').waitFor();
   await tap('[data-slot="1"]');
-  await save('position');
-  await tap('.page > footer button');
-  await save('club');
-  await tap('[data-choose="country"]');
+  await save('person');
+  await tap('[data-choose="nation"]');
   await save('country');
   await tap('[data-country="RS"]');
+  await tap('.page > footer button');
+  await save('club');
   await tap('[data-club]');
-  // Results only, up to the winter, so that every page has something to show.
-  for (let i = 0; i < 17; i++) {
+  await saveTraining(page, save, tap);
+  // Results only, until clubs have called and the first season is over, so that every page has
+  // something to show. Then on to the middle of the next season.
+  const waiting = new Map([
+    ['injury', '[data-decision="injury"]'],
+    ['news', '[data-news="loan"], [data-news="offer"], [data-news="renewal"]'],
+    ['end', '.season-end'],
+  ]);
+  let last = 90;
+  for (let i = 0; i < last; i++) {
+    for (const [name, selector] of waiting) {
+      if (!(await page.locator(selector).count())) continue;
+      waiting.delete(name);
+      await save(name);
+      if (name === 'end') last = Math.min(last, i + 18);
+      if (name !== 'news') continue;
+      await tap('.week [data-go="offers"]');
+      await save('offers');
+      const offer = page.locator('[data-offer]:not([disabled])');
+      if (await offer.count()) {
+        await offer.first().tap();
+        await save('talks');
+        await back();
+      }
+      await back();
+    }
+    if (await page.locator('[data-decision="injury"]').count()) {
+      await tap('[data-decision="injury"] .keep');
+      continue;
+    }
+    if (await page.locator('[data-decision="contract"]').count()) break;
     const skip = page.locator('.next-match .quiet');
     if (await skip.count()) {
       await skip.tap();
       if (i === 0) await save('skip');
       await tap('[data-answer="yes"]');
     } else await tap('.next-match .play');
-    await page.waitForTimeout(80);
+    await page.waitForTimeout(20);
   }
   await save('season');
+  await tap('[data-go="player"]');
+  for (const [index, name] of ['player', 'contract', 'seasons', 'awards'].entries()) {
+    await page.locator('.tabs button').nth(index).tap();
+    await save(name);
+  }
+  await back();
   await tap('[data-go="country"]');
   await save('table');
-  for (const [index, name] of ['results', 'cup'].entries()) {
+  for (const [index, name] of ['results', 'scorers', 'cup'].entries()) {
     await page
       .locator('.tabs')
       .first()
@@ -153,6 +188,32 @@ async function saveSeason(page: Page, suffix: string): Promise<void> {
   await tap('.title .play');
   await page.locator('.slots .game').waitFor();
   await save('slots');
+  await tap('[data-go="hall"]');
+  await save('hall');
+}
+
+/** Every exercise that is not also a moment of a match, played by a thumb. */
+async function saveTraining(
+  page: Page,
+  save: (name: string) => Promise<void>,
+  tap: (selector: string) => Promise<void>,
+): Promise<void> {
+  await tap('[data-go="training"]');
+  await save('training');
+  for (const drill of ['targets', 'gates', 'slalom'] as const) {
+    await tap(`[data-drill="${drill}"]`);
+    const thumb = await Thumb.on(page);
+    await thumb.waitFor('live');
+    await save(`drill-${drill}`);
+    if (drill !== 'slalom') {
+      await tap('.hud .icon');
+      await tap('[data-go="training"]');
+    }
+  }
+  // Standing still is the quickest way to a result.
+  await page.locator('[data-screen="drill-result"]').waitFor({ timeout: 60_000 });
+  await save('drill-result');
+  await tap('.drill-result .play');
 }
 
 /** Plays every kind of moment by touch and stops at the situations worth judging. */

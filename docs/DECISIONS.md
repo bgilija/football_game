@@ -171,3 +171,25 @@ Newest last. Each entry: what, why, alternative.
 83. **Changed names are kept outside of the saves**, for all games together, so a bad pack can never damage one.
 84. **Disputed territories are left out** of the list of countries and of the cities, so that the game takes no side.
     The owner can change both lists in `tools/world`.
+85. **A match is skipped only after a second yes**, asked for by the owner. The computer then plays his part a little
+    worse than a good thumb would, so that playing pays off without being a must.
+86. **Boys play for the youth side.** With an ability of 38, as the plan demands, nobody could play for a first team.
+    Whoever is not in the squad and at most 20 years old plays on the same day for the youth side, against
+    people of his own level. These results do not count for the table.
+87. **Any club can be chosen at the start.** A weaker one gives a chance sooner, a stronger one pays more.
+88. **Every attribute has an effect that is measured**: 7,200 moments with the same luck, once with 50 and once with 80.
+    New are strength in duels and in the air, vision (more room and slower opponents), composure against
+    pressure, technique for balls from the air, and passes that are easier to control. Everything is
+    neutral at 50, so that the measured targets of M2 to M4 stay valid. Stamina matters twice as much as before.
+89. **Three exercises are new kinds of moments without opponents** (targets, slalom, gates), the other two are the free
+    kick and the interception. A training that is not done counts 0.6, a mastered one (1.1 or better once) 0.9.
+90. **A quarter of the missing energy comes back every week** on top of the 45 points of the plan. Otherwise a young
+    player with little stamina would run empty although he rests.
+91. **The best goal scorers are estimated.** Everybody has a fixed share of the goals of his club for a season, because
+    the goals of others are not recorded.
+92. **Qualifying matches of nations exist only in years with a tournament**, two of four. In the others nothing is played.
+93. **Whoever has no contract always gets offers** and has to take one, so the game can never stop there.
+94. **Money is only counted.** Taxes, costs and everything to buy come with M7, so wages are not balanced yet.
+95. **Old saves become careers** of a man of 22 who is a little better than his club, as he was before.
+96. **A limit of our own in `thresholds.json`**: `attributes.effect.standardErrors`. The plan asks for a significant
+    effect and names no number.

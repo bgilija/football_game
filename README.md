@@ -4,8 +4,8 @@ A retro football career game for phones. You guide one player from the age of 16
 retirement: play the key moments of each match with realistic ball physics, and live
 the player's life between matches. Offline, portrait, English and Serbian.
 
-**Status:** early development. Whole matches and seasons can be played with any of 3,037 invented clubs, with leagues,
-cups and continental cups. The player's own career does not exist yet.
+**Status:** early development. A whole career can be played, from the youth side to the hall of fame, with training,
+transfers and the national team, among 3,037 invented clubs. Life outside of football does not exist yet.
 Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and the full specification, in
 Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 

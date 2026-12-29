@@ -337,6 +337,10 @@
     "max": 73,
     "plan": "9.2"
   },
+  "attributes.effect.standardErrors": {
+    "min": 3,
+    "plan": "9.1"
+  },
   "careers.simulated.count": {
     "min": 200,
     "plan": "12.2"

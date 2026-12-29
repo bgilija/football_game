@@ -1,14 +1,14 @@
 import type { Side } from '../ai/player.ts';
 
-export type MomentGroup = 'attack' | 'creation' | 'setPiece' | 'defence' | 'movement';
+export type MomentGroup = 'attack' | 'creation' | 'setPiece' | 'defence' | 'movement' | 'training';
 
 /**
  * What the played person has to achieve.
  * score: a goal. feed: a teammate gets the ball in a good place. receive: get the ball.
  * advance: carry the ball to the goal line. stop: win the ball or spoil the attack.
- * clear: get the ball away from the own goal.
+ * clear: get the ball away from the own goal. drill: an exercise without opponents.
  */
-export type Objective = 'score' | 'feed' | 'receive' | 'advance' | 'stop' | 'clear';
+export type Objective = 'score' | 'feed' | 'receive' | 'advance' | 'stop' | 'clear' | 'drill';
 
 interface KindInfo {
   readonly group: MomentGroup;
@@ -42,7 +42,7 @@ const kind = (
   ...options,
 });
 
-/** All kinds of moments from plan section 4.2. */
+/** All kinds of moments from plan section 4.2, and the exercises of section 9.3. */
 export const MOMENT_KINDS = {
   oneOnOne: kind('attack', 'score'),
   edgeShot: kind('attack', 'score', { seconds: 6 }),
@@ -65,11 +65,17 @@ export const MOMENT_KINDS = {
   getOpen: kind('movement', 'receive'),
   beatOffside: kind('movement', 'receive'),
   wingRun: kind('movement', 'advance'),
+  targets: kind('training', 'drill', { setPiece: true }),
+  slalom: kind('training', 'drill', { seconds: 12 }),
+  gates: kind('training', 'drill', { seconds: 7 }),
 } as const satisfies Record<string, KindInfo>;
 
 export type MomentKind = keyof typeof MOMENT_KINDS;
 
-export const ALL_KINDS = Object.keys(MOMENT_KINDS) as MomentKind[];
+/** Kinds that happen in a match. */
+export const ALL_KINDS = (Object.keys(MOMENT_KINDS) as MomentKind[]).filter(
+  (each) => MOMENT_KINDS[each].group !== 'training',
+);
 
 export type Outcome =
   // Good ends

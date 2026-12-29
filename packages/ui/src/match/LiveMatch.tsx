@@ -38,7 +38,8 @@ interface LiveProps {
   /** Penalties that decide a draw, if this match needs a winner. */
   readonly decide?: (score: Score) => Score | null;
   readonly onBack: () => void;
-  readonly onNext: (match: Match) => void;
+  /** With the sides of the penalties he took, which keepers will study. */
+  readonly onNext: (match: Match, penalties: readonly (-1 | 0 | 1)[]) => void;
 }
 
 type Stage = 'feed' | 'announce' | 'moment' | 'report';
@@ -52,7 +53,7 @@ export function LiveMatch(props: LiveProps) {
   const preparer = useRef<MomentPreparer | null>(null);
   /** The next moment is prepared while the one before it is played or reported. */
   const prepared = useRef<{ planned: PlannedMoment; setup: Promise<MomentSetup> } | null>(null);
-  const history = useRef<(-1 | 0 | 1)[]>([]);
+  const history = useRef<(-1 | 0 | 1)[]>([...fixture.setup.penaltyHistory]);
   const [stage, setStage] = useState<Stage>('feed');
   const [events, setEvents] = useState<readonly MatchEvent[]>(match.state.events);
   const [scene, setScene] = useState<Scene>({ x: 0.5, y: 0.5 });
@@ -191,7 +192,7 @@ export function LiveMatch(props: LiveProps) {
           match={match}
           nextLabel={nextLabel}
           penalties={decide?.(state.score) ?? null}
-          onNext={() => onNext(match)}
+          onNext={() => onNext(match, history.current)}
           onBack={onBack}
         />
       ) : (

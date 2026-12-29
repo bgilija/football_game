@@ -1,3 +1,5 @@
+export * from './attributes.ts';
+export * from './careers.ts';
 export * from './random-shots.ts';
 export * from './reference-shots.ts';
 export * from './shooter.ts';

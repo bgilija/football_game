@@ -23,6 +23,8 @@ export function liveHint(moment: Moment): MessageKey {
   const { kind } = moment.setup;
   if (kind === 'track' || kind === 'interception') return 'hint.mark';
   if (moment.defending) return 'hint.defend';
+  if (kind === 'slalom') return 'hint.slalom';
+  if (kind === 'gates') return 'hint.gate';
   if (kind === 'getOpen') return 'hint.getOpen';
   if (kind === 'beatOffside') return 'hint.offside';
   if (objective === 'advance') return 'hint.feint';

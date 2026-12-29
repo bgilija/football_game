@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M6 (the career). M5 is finished.
+**Current milestone:** M7 (life). M6 is finished.
 
 | Milestone | State       |
 | --------- | ----------- |
@@ -10,13 +10,14 @@
 | M3        | finished    |
 | M4        | finished    |
 | M5        | finished    |
-| M6–M14    | not started |
+| M6        | finished    |
+| M7–M14    | not started |
 
 ## Next step
 
-M6, plan section 9: growth of attributes with age and training, contracts, transfers, national team, injuries and
-retirement. `GameScreen.tsx` already plays seasons with fixed attributes from `world/fixture.ts`, which the career
-replaces. Raise `SAVE_VERSION` when the save gets a person. `squadOf` needs a way to hold transferred players.
+M7, plan sections 10.1 to 10.7: three actions a week, relations, 200 events, money with taxes and costs, shop, home,
+sponsors and news. `trust`, `fans`, `energy` and `earned` in `CareerState` are the beginnings of it. Build the system with a
+tenth of the content first. An independent review (12.4) is needed at the end.
 
 ## Known bugs
 

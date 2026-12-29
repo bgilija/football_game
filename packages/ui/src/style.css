@@ -962,6 +962,356 @@ button.keep {
   color: var(--gold);
 }
 
+/* The career ---------------------------------------------------------------- */
+
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+.names input {
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--night);
+  user-select: text;
+  background: var(--chalk);
+  border: 0;
+  border-radius: 0;
+}
+
+.me-strip {
+  display: grid;
+  grid-template-columns: auto 1fr 96px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 4px 10px;
+  line-height: 1;
+  text-align: left;
+}
+
+.me-strip > b {
+  font-size: 34px;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.me-strip span {
+  min-width: 0;
+}
+
+.me-strip small {
+  display: block;
+  margin-top: 3px;
+}
+
+.me-strip .energy > i,
+.bars i {
+  display: block;
+  height: 10px;
+  background: #0c1711;
+}
+
+.me-strip .energy > i {
+  margin-top: 5px;
+}
+
+.me-strip i i,
+.bars i i {
+  display: block;
+  height: 100%;
+  background: #8fd694;
+}
+
+.me-strip i .low {
+  background: #e59a8c;
+}
+
+.news {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  line-height: 1.1;
+  color: var(--night);
+  list-style: none;
+  background: var(--chalk);
+}
+
+.news .icon-picture {
+  display: inline;
+  margin-right: 4px;
+}
+
+.next-match p {
+  margin: 0;
+  text-align: center;
+}
+
+.next-match .role {
+  color: #c9d3c4;
+}
+
+.next-match .role[data-role='start'] {
+  color: #8fd694;
+}
+
+.actions small {
+  display: block;
+  line-height: 1.1;
+}
+
+.week button {
+  flex: 1 1 0;
+  min-height: 58px;
+}
+
+.page .player-card {
+  flex-direction: row;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--night);
+}
+
+.player-card p {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.player-card .ability {
+  flex: none;
+  align-items: center;
+}
+
+.ability b {
+  font-size: 54px;
+  font-weight: 400;
+  line-height: 0.8;
+  color: var(--gold);
+}
+
+.bars,
+.terms,
+.awards,
+.hall {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 126px 1fr 34px;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--night);
+}
+
+.bars b {
+  font-weight: 400;
+  text-align: right;
+}
+
+.bars .strong {
+  color: var(--gold);
+}
+
+.bars .strong i i {
+  background: var(--gold);
+}
+
+.facts {
+  margin: 0;
+  background: var(--night);
+}
+
+.facts div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 4px 12px;
+  line-height: 1.05;
+  border-top: 2px solid #234b2f;
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+  color: var(--gold);
+}
+
+.seasons {
+  width: 100%;
+  font-size: 19px;
+  background: var(--night);
+  border-collapse: collapse;
+}
+
+.seasons th,
+.seasons td {
+  height: 36px;
+  padding: 0 4px;
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.seasons thead th {
+  height: 28px;
+  font-size: 17px;
+  color: #c9d3c4;
+}
+
+.seasons tbody tr,
+.seasons tfoot tr {
+  border-top: 2px solid #234b2f;
+}
+
+.seasons .young td {
+  color: #9fb3a2;
+}
+
+.wide .icon-picture {
+  margin: 0;
+}
+
+.seasons tfoot {
+  color: var(--gold);
+}
+
+.awards li,
+.hall li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 12px;
+  line-height: 1.05;
+  background: var(--night);
+}
+
+.hall .own {
+  background: #6b4d12;
+}
+
+.awards .icon-picture,
+.awards b,
+.hall b,
+.hall strong {
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.awards small,
+.hall small {
+  display: block;
+  margin-top: 3px;
+}
+
+.choices.offers button > span,
+.choices.drills button > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 0;
+  line-height: 1.05;
+}
+
+.choices.drills li {
+  display: flex;
+  flex-direction: column;
+}
+
+.terms li {
+  display: grid;
+  grid-template-columns: 1fr 48px 104px 48px;
+  gap: 6px;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px 6px 4px 12px;
+  line-height: 1.05;
+  background: var(--night);
+}
+
+.terms li > span:only-of-type:not(:has(~ button)) {
+  grid-column: 1 / 3;
+}
+
+.terms button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+}
+
+.terms b {
+  font-weight: 400;
+  text-align: center;
+  color: var(--gold);
+}
+
+.drill-result {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.drill-result p {
+  margin: 0;
+}
+
+.big-value {
+  padding: 10px 26px;
+  font-size: 72px;
+  line-height: 1;
+  color: var(--night);
+  background: var(--gold);
+}
+
+.big-value.good {
+  background: #8fd694;
+}
+
+.big-value.poor {
+  background: #e59a8c;
+}
+
+.page .final-score {
+  align-items: center;
+  padding: 16px;
+  text-align: center;
+  background: var(--night);
+  border: 4px solid var(--gold);
+}
+
+.final-score b {
+  font-size: 72px;
+  font-weight: 400;
+  line-height: 0.9;
+  color: var(--gold);
+}
+
+.squad .own {
+  background: #6b4d12;
+}
+
 /* Seasons and the world ----------------------------------------------------- */
 
 .page {
@@ -986,7 +1336,9 @@ button.keep {
 }
 
 .page > footer button {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 6px;
 }
 
 .page h2 {

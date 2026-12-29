@@ -37,8 +37,11 @@ export async function playWholeMatch(
       seen = step;
       if (stage !== 'moment') await options.onStage?.(stage);
       else {
+        const before = await read('moments');
         await thumb.waitFor('intro', 'live');
         await thumb.playMoment((await read('kind')) as MomentKind);
+        // The pitch knows the result a little before the page counts it.
+        await page.locator(`main.match:not([data-moments="${before}"])`).waitFor();
         outcomes.push(await read('outcome'));
         await options.onStage?.('result');
         seen = `moment ${await read('moments')}`;

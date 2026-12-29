@@ -1,5 +1,6 @@
 import { matchSetup, playMatch, simulateLeagues, simulateMatch } from '@pk/bots';
 import {
+  ALL_KINDS,
   clockOf,
   countMoments,
   createSquad,
@@ -166,7 +167,7 @@ describe('the played person', () => {
     expect(ratingChange('penalty', 'saved')).toBeLessThan(ratingChange('freeKick', 'saved'));
     expect(ratingChange('track', 'conceded')).toBeLessThan(-0.4);
     expect(worthOf('assist')).toBeLessThan(worthOf('goal'));
-    for (const { goals, conceded, expected } of Object.values(KIND_VALUE)) {
+    for (const { goals, conceded, expected } of ALL_KINDS.map((kind) => KIND_VALUE[kind])) {
       expect(goals + conceded).toBeLessThan(1);
       expect(expected).toBeGreaterThan(0);
     }

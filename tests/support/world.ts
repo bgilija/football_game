@@ -1,4 +1,5 @@
 import { WORLD } from '@pk/content/world';
+import { CAREER_BOTS, liveWeek, startCareer } from '@pk/bots';
 import { createWorld, hashState } from '@pk/core';
 
 /** Fingerprint of the world after some years. */
@@ -6,6 +7,13 @@ export function hashWorld(seed: number, years: number): string {
   const world = createWorld(WORLD, seed, 2026);
   for (let week = 0; week < years * 52; week++) world.advance();
   return hashState(world.state);
+}
+
+/** Fingerprint of a career after some weeks. */
+export function hashCareer(seed: number, nation: number, weeks: number): string {
+  const career = startCareer(WORLD, seed, nation);
+  for (let week = 0; week < weeks; week++) liveWeek(career, CAREER_BOTS.avg);
+  return hashState(career.state);
 }
 
 export interface WeekTimes {

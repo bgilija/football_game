@@ -1,5 +1,5 @@
 import { WORLD_COUNTRIES } from '@pk/content/world';
-import type { World } from '@pk/core';
+import { squadAt, topScorers, type Career } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
 import { translate, type MessageKey } from '../i18n/index.ts';
@@ -8,7 +8,7 @@ import type { Names } from './names.ts';
 import { LeagueTable, Page, Results, Tabs, zonesOf } from './parts.tsx';
 
 interface Props {
-  readonly world: World;
+  readonly career: Career;
   readonly names: Names;
   readonly country: number;
   readonly level: number;
@@ -17,12 +17,13 @@ interface Props {
   readonly onBack: () => void;
 }
 
-const VIEWS = ['table', 'results', 'cup', 'winners'] as const;
+const VIEWS = ['table', 'results', 'scorers', 'cup', 'winners'] as const;
 type View = (typeof VIEWS)[number];
 
 /** Leagues, results, the cup and the winners of one country. */
 export function CountryPage(props: Props) {
-  const { world, names, country, onClub, onLeagueName, onBack } = props;
+  const { career, names, country, onClub, onLeagueName, onBack } = props;
+  const { world } = career;
   const [level, setLevel] = useState(props.level);
   const [view, setView] = useState<View>('table');
   const [renaming, setRenaming] = useState(false);
@@ -48,7 +49,7 @@ export function CountryPage(props: Props) {
         label={(value) => text(`country.${value}`)}
         onChoose={setView}
       />
-      {(view === 'table' || view === 'results') && (
+      {(view === 'table' || view === 'results' || view === 'scorers') && (
         <>
           {levels.length > 1 && (
             <Tabs
@@ -121,6 +122,9 @@ export function CountryPage(props: Props) {
           />
         </>
       )}
+      {view === 'scorers' && (
+        <Scorers career={career} names={names} country={country} level={level} />
+      )}
       {view === 'cup' &&
         (cup.length === 0 ? (
           <p class="empty">{text('country.noCup')}</p>
@@ -145,12 +149,47 @@ export function roundName(text: (key: MessageKey) => string, before: number): st
   return `1/${2 ** before} ${text('round.final').toLowerCase()}`;
 }
 
+function Scorers({
+  career,
+  names,
+  country,
+  level,
+}: Pick<Props, 'career' | 'names' | 'country' | 'level'>) {
+  const { world, club } = career;
+  const home = world.homeOf(club);
+  const plays = home.country === country && home.level === level;
+  const list = topScorers(world, country, level, plays ? career.myGoals() : null, 15);
+  if (!list.some(({ goals }) => goals > 0)) {
+    return <p class="empty">{translate(names.language, 'country.noScorers')}</p>;
+  }
+  return (
+    <ol class="hall">
+      {list.map((scorer, index) => {
+        const person = squadAt(world, scorer.club).find(({ number }) => number === scorer.number);
+        const name = person
+          ? names.person(scorer.club, person, country).full
+          : names.me(career).full;
+        return (
+          <li key={index} class={scorer.number === null ? 'own' : ''}>
+            <b>{index + 1}</b>
+            <span>
+              {name}
+              <small>{names.club(scorer.club).name}</small>
+            </span>
+            <strong>{scorer.goals}</strong>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Winners({
   world,
   names,
   country,
 }: {
-  readonly world: World;
+  readonly world: Career['world'];
   readonly names: Names;
   readonly country: number;
 }) {

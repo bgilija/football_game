@@ -41,6 +41,36 @@ export function speedWithBall(dribbling: number): number {
   return 0.74 + 0.0015 * dribbling;
 }
 
+/** Share of the pressure that gets through to a player. An average one, with 50, feels all of it. */
+export function nerves(composure: number): number {
+  return 1.5 - 0.01 * composure;
+}
+
+/** How much easier a pass is to control than one of an average player, as a chance. */
+export function cleanPass(passing: number): number {
+  return (passing - 50) * 0.004;
+}
+
+/** Error with a ball from the air, compared with an average player. */
+export function clumsiness(technique: number): number {
+  return 1.4 - 0.008 * technique;
+}
+
+/** Advantage in a duel for the ball between bodies of different strength, as a chance. */
+export function push(strength: number, rival: number): number {
+  return (strength - rival) * 0.004;
+}
+
+/** Metres of room that somebody finds because he looked up in time. Negative for a poor eye. */
+export function roomFromVision(vision: number): number {
+  return (vision - 50) * 0.016;
+}
+
+/** How long opponents need to read what he does with the ball, compared with an average player. */
+export function disguise(vision: number): number {
+  return 0.65 + 0.007 * vision;
+}
+
 /** Speed of time while aiming: calm players get more of it. */
 export function aimTimeScale(composure: number): number {
   return 0.3 - 0.0018 * composure;

@@ -1,7 +1,6 @@
 import { clamp } from '../dmath.ts';
 import type { Position, SquadPlayer } from '../matchday/index.ts';
-import { Rng } from '../rng.ts';
-import { mixSeed } from './results.ts';
+import { mixSeed, Rng } from '../rng.ts';
 
 /** A player of a club. Names are numbers here: the content turns them into words. */
 export interface Person extends SquadPlayer {

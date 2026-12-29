@@ -211,6 +211,10 @@ function strikeIntent(
     return { plan: planShot(moment, side * (POST_Y - profile.margin), height, power) };
   };
 
+  const mark = moment.state.course?.marks.find(({ state }) => state === 'waiting');
+  if (mark && kind === 'targets') return { plan: planShot(moment, mark.y, mark.z, 0.85) };
+  if (mark && kind === 'gates') return ground(moment, mark.x, mark.y);
+
   // After a rebound any of these situations is simply a chance to score.
   if (!moment.defending && moment.state.rebounds > 0 && !moment.setPiece) return shot(0.9);
   if (moment.defending) {
@@ -340,6 +344,9 @@ function run(moment: Moment, hand: Rng, variation: number): Command[] {
   const place = moment.meetingPlace;
   if (place) return [towards(me, place.x, place.y)];
   if (moment.defending) return defend(moment, variation);
+
+  const gate = moment.state.course?.marks.find(({ state }) => state === 'waiting');
+  if (gate) return [towards(me, gate.x + 0.6, gate.y)];
 
   if (owner === 0) {
     const commands: Command[] = [];

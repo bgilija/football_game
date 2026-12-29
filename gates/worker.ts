@@ -1,28 +1,37 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import {
   BOTS,
+  CAREER_BOTS,
+  copyCareer,
   generateMoment,
+  measureAttribute,
   measureMatches,
   measureScenario,
   measureShots,
   momentSetup,
+  playCareer,
   runRandomShots,
   simulateLeagues,
   SOLVER,
+  startCareer,
   successRate,
   VARIATIONS,
   type BotName,
+  type CareerBotName,
   type ScenarioName,
   type Situation,
 } from '@pk/bots';
 import { WORLD } from '@pk/content/world';
 import {
   ALL_KINDS,
+  Career,
+  createCareer,
   createWorld,
   hashState,
   readSave,
   World,
   writeSave,
+  type Attributes,
   type PlayablePosition,
 } from '@pk/core';
 import { matchSeconds } from '@pk/ui';
@@ -46,6 +55,18 @@ export type ShotJob =
   | { readonly task: 'league'; readonly seed: number; readonly seasons: number }
   | { readonly task: 'world'; readonly seed: number; readonly seasons: number }
   | {
+      readonly task: 'attribute';
+      readonly attribute: keyof Attributes;
+      readonly seed: number;
+      readonly runs: number;
+    }
+  | {
+      readonly task: 'careers';
+      readonly bot: CareerBotName;
+      readonly seed: number;
+      readonly careers: number;
+    }
+  | {
       readonly task: 'matches';
       readonly bot: BotName;
       readonly position: PlayablePosition;
@@ -56,7 +77,8 @@ export type ShotJob =
 /** Seasons that a world plays without a fault, with a save and a check after each of them. */
 function playSeasons(seed: number, seasons: number): { seasons: number; fault: string | null } {
   let world = createWorld(WORLD, seed, 2026);
-  world.state.club = seed;
+  const person = { name: null, nation: 0, position: 'striker', foot: 'right' } as const;
+  const career = createCareer(world, person, seed);
   const clubs = WORLD.strengths.length;
   for (let done = 0; done < seasons; done++) {
     try {
@@ -80,10 +102,7 @@ function playSeasons(seed: number, seasons: number): { seasons: number; fault: s
           if (goals !== 0 || games !== 0) throw new Error(`wrong table ${country}/${level}`);
         });
       });
-      const text = writeSave(
-        { world: world.state, position: 'striker', match: null, ratings: [] },
-        0,
-      );
+      const text = writeSave({ world: world.state, career, match: null }, 0);
       const saved = readSave(text);
       if (!saved.ok) throw new Error(`the save is ${saved.problem}`);
       if (hashState(saved.game.world) !== hashState(world.state))
@@ -94,6 +113,51 @@ function playSeasons(seed: number, seasons: number): { seasons: number; fault: s
     }
   }
   return { seasons, fault: null };
+}
+
+export interface CareerSample {
+  readonly fault: string | null;
+  /** Largest save, and the longest time to read one. */
+  readonly megabytes: number;
+  readonly loadMs: number;
+}
+
+/** Week in which the career is saved, read and followed in both copies until the end. */
+const HALFWAY = 9 * 52;
+
+/** Whole careers. Halfway a copy goes through a save file and has to end in the same state. */
+function playCareers(bot: CareerBotName, seed: number, careers: number): CareerSample[] {
+  return Array.from({ length: careers }, (_, i) => {
+    const name = `${bot} ${seed + i}`;
+    let [megabytes, loadMs] = [0, 0];
+    try {
+      const nation = ((seed + i) * 37) % WORLD.countries.length;
+      let copy: Career | null = null;
+      const store = (career: Career): Career => {
+        const text = writeSave({ world: career.world.state, career: career.state, match: null }, 0);
+        megabytes = Math.max(megabytes, text.length / 1024 / 1024);
+        const start = performance.now();
+        const saved = readSave(text);
+        loadMs = Math.max(loadMs, performance.now() - start);
+        if (!saved.ok) throw new Error(`the save is ${saved.problem}`);
+        return new Career(new World(WORLD, saved.game.world), saved.game.career);
+      };
+      const start = startCareer(WORLD, seed + i, nation);
+      const end = playCareer(start, CAREER_BOTS[bot], (career, week) => {
+        if (week === HALFWAY) copy = store(copyCareer(career));
+        return career;
+      });
+      store(new Career(start.world, end.state));
+      if (!copy) throw new Error('he retired too early to be saved halfway');
+      const again = playCareer(copy, CAREER_BOTS[bot]);
+      if (hashState(again.state) !== hashState(end.state)) {
+        throw new Error('the saved career went another way');
+      }
+      return { fault: null, megabytes, loadMs };
+    } catch (error) {
+      return { fault: `${name}: ${String(error)}`, megabytes, loadMs };
+    }
+  });
 }
 
 /** Matches of a bot who starts in one position. */
@@ -162,6 +226,10 @@ function run(job: ShotJob): unknown {
       return simulateLeagues(job.seed, job.seasons);
     case 'world':
       return playSeasons(job.seed, job.seasons);
+    case 'attribute':
+      return measureAttribute(job.attribute, job.seed, job.runs);
+    case 'careers':
+      return playCareers(job.bot, job.seed, job.careers);
     case 'matches':
       return playMatches(job.bot, job.position, job.seed, job.matches);
     case 'solvable':

@@ -45,11 +45,24 @@ import {
   acceleration,
   aimPreviewSeconds,
   aimTimeScale,
+  cleanPass,
+  disguise,
   evenAttributes,
+  nerves,
+  push,
   speedWithBall,
   topSpeed,
   type Attributes,
 } from './attributes.ts';
+import {
+  GATE_HALF,
+  passedGate,
+  passQuality,
+  slalomQuality,
+  TARGET_RADIUS,
+  targetQuality,
+  type Course,
+} from './course.ts';
 import { isSuccess, MOMENT_KINDS, type MomentKind, type Outcome } from './kinds.ts';
 import { createLayout, FOOT_SIDE } from './layout.ts';
 import {
@@ -202,6 +215,8 @@ export interface MomentState {
   blockedBy: number | null;
   outcome: Outcome | null;
   cause: Cause | null;
+  /** Gates and targets of an exercise, null in a match. */
+  course: Course | null;
 }
 
 /** Longer than the 0.8 s of the plan: the owner needed more time to read the pitch. */
@@ -337,14 +352,15 @@ export class Moment {
   /** Whether a kick can be drawn back now, which needs the ball at the feet. */
   get canStrike(): boolean {
     const { owner, pending, ending } = this.state;
-    if (pending || ending || this.waitsForBall) return false;
+    if (pending || ending || this.waitsForBall || this.setup.kind === 'slalom') return false;
     return owner === 0;
   }
 
   /** Whether a slide can start now: always while somebody else or nobody has the ball. */
   get canSlide(): boolean {
     const { me, owner, phase, pending, ending } = this.state;
-    if (phase !== 'live' || owner === 0 || pending || ending || this.setPiece) return false;
+    if (this.state.course || phase !== 'live' || owner === 0 || pending || ending || this.setPiece)
+      return false;
     return me.sliding === 0 && me.offBalance === 0;
   }
 
@@ -413,7 +429,10 @@ export class Moment {
     const across = this.setup.foot === 'right' ? -turn : turn;
     const awkward = !this.setPiece && style !== 'header' && across > (45 * PI) / 180;
     return {
-      pressure: this.#ignored === 'pressure' ? 0 : pressureOn(me, opponents),
+      pressure:
+        this.#ignored === 'pressure'
+          ? 0
+          : pressureOn(me, opponents) * nerves(this.setup.attributes.composure),
       energy: this.#ignored === 'tired' ? 1 : this.setup.energy,
       // Shooting hard across to the side of the good foot needs the other one.
       weakFoot: this.#ignored !== 'weakFoot' && awkward,
@@ -722,7 +741,7 @@ export class Moment {
     s.until = Math.max(s.until, s.liveSteps + SECOND_CHANCE * STEPS_PER_SECOND);
     // Everything after a rebound is about the goal, also when the task was a pass.
     const forGoal = this.info.objective !== 'feed' || s.rebounds > 0;
-    const shot = !this.defending && result.kind === 'shot' && forGoal;
+    const shot = !this.defending && result.kind === 'shot' && forGoal && s.course === null;
     const receiver = shot || this.defending ? null : this.#likelyReceiver(result.velocity);
     this.#kick(s.me, result.velocity, result.spin, shot, receiver);
     const wall = this.#random('wall');
@@ -845,10 +864,14 @@ export class Moment {
       if (player.inWall || player.z > 0) jump(player);
     }
     if (waiting) {
-      if (this.setup.kind !== 'penalty') positionKeeper(s.keeper, s.ball, true);
+      if (this.setup.kind !== 'penalty' && !s.course) positionKeeper(s.keeper, s.ball, true);
       return;
     }
     s.liveSteps++;
+    if (s.course) {
+      this.#train(s.course);
+      return;
+    }
     if (s.owner !== null) s.meeting = null;
     else if (s.liveSteps % 6 === 0 || s.worldSteps - s.kickedAt < 2)
       s.meeting = this.#findMeeting();
@@ -868,6 +891,48 @@ export class Moment {
     else this.#looseBall();
     if ((s.phase as Phase) === 'over' || s.ending) return;
     if (s.liveSteps >= s.until && !s.shot) this.#timeIsUp();
+  }
+
+  /** One step of an exercise: only the played person, the ball, and what has to be hit. */
+  #train(course: Course): void {
+    const s = this.state;
+    const { me, ball } = s;
+    const { kind } = this.setup;
+    const from = { x: kind === 'slalom' ? me.x : ball.x, y: kind === 'slalom' ? me.y : ball.y };
+    this.#moveMe();
+    if (s.owner === 0) this.#carry(me);
+    else stepBall(ball, this.#world, this.#onEvent);
+    const mark = course.marks.find(({ state }) => state === 'waiting');
+    if (!mark) return;
+    if (kind === 'targets') {
+      const lost = ball.grounded && length(ball.vx, ball.vy) < 1.5;
+      const behind = ball.x > GOAL_LINE - 0.1 || ball.vx < 0;
+      if (!behind && !lost) return;
+      const hit = length(ball.y - mark.y, ball.z - mark.z) < TARGET_RADIUS;
+      course.quality = lost || ball.x < GOAL_LINE - 1 ? 0 : targetQuality(mark, ball.y, ball.z);
+      this.#endCourse(mark, hit);
+      return;
+    }
+    const aside = passedGate(mark, from, kind === 'slalom' ? me : ball);
+    if (kind === 'gates') {
+      const speed = length(ball.vx, ball.vy);
+      if (s.owner === 0 && s.liveSteps < s.until) return;
+      if (aside !== null && aside < GATE_HALF && ball.z < 1.5) {
+        course.quality = passQuality(speed);
+        this.#endCourse(mark, true);
+      } else if (aside !== null || s.owner === 0 || speed < 0.5) this.#endCourse(mark, false);
+      return;
+    }
+    if (aside !== null) mark.state = aside < GATE_HALF ? 'good' : 'bad';
+    const done = course.marks.every(({ state }) => state !== 'waiting');
+    if (!done && s.liveSteps < s.until) return;
+    course.quality = slalomQuality(course, s.liveSteps * STEP_SECONDS);
+    this.#finish(!done ? 'late' : course.quality >= 0.6 ? 'completed' : 'missed');
+  }
+
+  #endCourse(mark: Course['marks'][number], good: boolean): void {
+    mark.state = good ? 'good' : 'bad';
+    this.#finish(good ? 'completed' : 'missed');
   }
 
   #timeIsUp(): void {
@@ -1089,7 +1154,9 @@ export class Moment {
     const runner = s.intended === null ? null : this.#player(s.intended);
     // Turning and chasing a man who is already at full speed takes longer.
     const late = runner && length(runner.vx, runner.vy) > 4 ? 85 : 40;
-    return s.worldSteps - s.kickedAt < late;
+    // A good eye finds the ball that nobody expects.
+    const trick = s.lastKicker === 0 ? disguise(this.setup.attributes.vision) : 1;
+    return s.worldSteps - s.kickedAt < late * trick;
   }
 
   #organiseDefence(chasers: Set<number> | null): void {
@@ -1443,10 +1510,12 @@ export class Moment {
       if (away > 1.35 || rival.tackleIn > 0 || this.#leavesAlone(rival)) continue;
       const luck = this.#roll('tackle');
       const mine = rival.id === 0;
-      const { defending } = this.#ability(rival);
+      const { defending, strength } = this.#ability(rival);
       // Standing tackles of the played person are weaker: the slide is the real weapon.
       const base = mine ? 0.34 : 0.5;
-      const won = luck.chance(clamp(base + (defending - ability.dribbling) * 0.006, 0.12, 0.88));
+      const chance =
+        base + (defending - ability.dribbling) * 0.006 + push(strength, ability.strength);
+      const won = luck.chance(clamp(chance, 0.12, 0.88));
       if (won && owner.id === 0 && luck.chance(FOULS)) {
         // He got the man and not the ball. Fouls that he shrugs off are not whistled.
         owner.offBalance = 90;
@@ -1609,7 +1678,9 @@ export class Moment {
       const meant = player.id === s.intended;
       const skill = player.side === 'defence' ? defending : technique;
       // Reading an opponent's pass is harder than taking one's own.
-      const chance = (meant ? 1.12 : 0.9) - speed * 0.026 * (1.4 - skill / 100);
+      // A clean pass sits up nicely for the man who gets it.
+      const clean = meant && s.lastKicker === 0 ? cleanPass(this.setup.attributes.passing) : 0;
+      const chance = (meant ? 1.12 : 0.9) + clean - speed * 0.026 * (1.4 - skill / 100);
       player.touchIn = 30;
       if (!this.#roll('touch').chance(clamp(chance, 0.08, 0.98))) {
         // It bounces off him.
@@ -1647,7 +1718,7 @@ export class Moment {
     const luck = this.#roll('header');
     const weights = jumpers.map((p) => {
       const { strength, defending } = this.#ability(p);
-      const force = p.side === 'defence' ? defending : strength;
+      const force = p.side === 'defence' ? (defending + strength) / 2 : strength;
       return (30 + force) * (1.6 - distance(p, s.ball)) * (p.id === s.intended ? 1.35 : 1);
     });
     const winner = jumpers[luck.weighted(weights)];
@@ -1955,5 +2026,6 @@ function createState(setup: MomentSetup): MomentState {
     blockedBy: null,
     outcome: null,
     cause: null,
+    course: layout.course,
   };
 }

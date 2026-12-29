@@ -1,7 +1,8 @@
 import { WORLD } from '@pk/content/world';
-import { World } from '@pk/core';
+import { Career, World, type SaveGame } from '@pk/core';
 import { useEffect, useState } from 'preact/hooks';
 import { translate, type MessageKey } from '../i18n/index.ts';
+import { Icon } from '../Icon.tsx';
 import { Crest } from '../match/Crest.tsx';
 import type { Names } from './names.ts';
 import { Page } from './parts.tsx';
@@ -11,11 +12,12 @@ interface Props {
   readonly names: Names;
   readonly onOpen: (slot: Slot, content: Extract<SlotContent, { type: 'game' }>) => void;
   readonly onNew: (slot: Slot) => void;
+  readonly onHall: () => void;
   readonly onBack: () => void;
 }
 
 /** The three places for games. */
-export function SlotsPage({ names, onOpen, onNew, onBack }: Props) {
+export function SlotsPage({ names, onOpen, onNew, onHall, onBack }: Props) {
   const [slots, setSlots] = useState<ReadonlyMap<Slot, SlotContent>>(new Map());
   const [asked, setAsked] = useState<Slot | null>(null);
   const text = (key: MessageKey): string => translate(names.language, key);
@@ -61,9 +63,10 @@ export function SlotsPage({ names, onOpen, onNew, onBack }: Props) {
                 >
                   <Crest look={names.club(club).look} />
                   <span>
-                    <b>{names.club(club).name}</b>
+                    <b>{nameOf(names, content.game)}</b>
+                    <small>{names.club(club).name}</small>
                     <small>
-                      {seasonName(new World(WORLD, content.game.world))} ·{' '}
+                      {seasonName(names, new World(WORLD, content.game.world))} ·{' '}
                       {date.format(content.savedAt)}
                     </small>
                     {content.restored && <small>{text('slots.restored')}</small>}
@@ -99,14 +102,19 @@ export function SlotsPage({ names, onOpen, onNew, onBack }: Props) {
           );
         })}
       </ul>
+      <button type="button" class="wide" data-go="hall" onClick={onHall}>
+        <Icon name="star" /> {text('hall.title')}
+      </button>
     </Page>
   );
 }
 
-/** A season that crosses the new year has two numbers. */
-export function seasonName(world: World): string {
-  const { country } = world.homeOf(world.state.club ?? 0);
-  const season = world.season(country);
-  if (world.country(country).calendarYear) return String(season);
-  return `${season}/${String((season + 1) % 100).padStart(2, '0')}`;
+function nameOf(names: Names, { world, career }: SaveGame): string {
+  return names.me(new Career(new World(WORLD, world), career)).full;
+}
+
+/** The present season of the followed club, such as 2026/27. */
+export function seasonName(names: Names, world: World): string {
+  const club = world.state.club ?? 0;
+  return names.seasonName(world, club, world.season(world.homeOf(club).country));
 }

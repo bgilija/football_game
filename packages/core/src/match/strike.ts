@@ -1,6 +1,6 @@
 import { clamp, cos, length, PI, pow, sin } from '../dmath.ts';
 import { GOAL_LINE, GOAL_WIDTH } from '../physics/index.ts';
-import type { Attributes } from './attributes.ts';
+import { clumsiness, type Attributes } from './attributes.ts';
 
 /** What the player asked for. Angles are radians, 0 is towards +x, positive to the left. */
 export interface StrikeInput {
@@ -83,7 +83,8 @@ export function strike(
 ): Strike {
   const kind = strikeKind(from.x, from.y, input.heading);
   const skill = kind === 'shot' ? attributes.shooting : attributes.passing;
-  const error = directionError(skill, conditions);
+  const inAir = conditions.style === 'volley' || conditions.style === 'header';
+  const error = directionError(skill, conditions) * (inAir ? clumsiness(attributes.technique) : 1);
   const cx = clamp(input.cx, -1, 1);
   const cy = clamp(input.cy, -1, 1);
 

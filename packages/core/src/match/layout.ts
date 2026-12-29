@@ -10,9 +10,19 @@ import {
   type Side,
 } from '../ai/index.ts';
 import { STEPS_PER_SECOND } from '../clock.ts';
-import { atan2, clamp, cos, PI, sin } from '../dmath.ts';
-import { BALL_RADIUS, createBall, GOAL_LINE, kick, POST_Y, type Ball } from '../physics/index.ts';
+import { atan2, clamp, cos, length, PI, sin } from '../dmath.ts';
+import {
+  BALL_RADIUS,
+  createBall,
+  GOAL_LINE,
+  kick,
+  PITCH_WIDTH,
+  POST_Y,
+  type Ball,
+} from '../physics/index.ts';
 import { Rng } from '../rng.ts';
+import { roomFromVision } from './attributes.ts';
+import { coursePlace, createCourse, type Course } from './course.ts';
 import type { MomentSetup, Script } from './moment.ts';
 
 /** Beside the body rather than under it, so that the ball can always be seen. */
@@ -30,6 +40,8 @@ export interface Layout {
   intended: number | null;
   /** Running direction at the start, 0-1. */
   move: { x: number; y: number };
+  /** Gates and targets of an exercise. */
+  course: Course | null;
 }
 
 /** Starting positions. Places are given in metres from the goal line and to the left. */
@@ -82,6 +94,9 @@ export function createLayout(setup: MomentSetup): Layout {
 
   switch (setup.kind) {
     case 'penalty':
+    case 'targets':
+    case 'slalom':
+    case 'gates':
       break;
     case 'oneOnOne': {
       for (let i = 0; i < (setup.opponents ?? 1); i++) {
@@ -383,6 +398,25 @@ export function createLayout(setup: MomentSetup): Layout {
   me.vy = meRunning.y;
   me.facing = mePlace ? atan2(ballAt.y - start.y, ballAt.x - start.x) : facing;
 
+  if (meSide === 'attack') {
+    // Whoever sees the situation early has already moved away from the nearest opponents.
+    const room = roomFromVision(setup.attributes.vision);
+    for (const player of others) {
+      const away = length(player.x - me.x, player.y - me.y);
+      if (player.side === 'attack' || player.inWall || away > 9 || away < 1) continue;
+      player.x += ((player.x - me.x) / away) * room;
+      player.y += ((player.y - me.y) / away) * room;
+    }
+  }
+
+  if (setup.kind === 'targets' || setup.kind === 'slalom' || setup.kind === 'gates') {
+    const course = createCourse(setup.kind, ballAt, rng);
+    // Nobody is in the goal: the keeper stands beside the pitch.
+    const keeper = createKeeper(50, 0);
+    keeper.y = PITCH_WIDTH;
+    return { me, others, keeper, ball, owner, script, intended, move, course };
+  }
+
   const keeper = placeKeeper(setup, ballAt, others);
   if (keeperDown > 0) {
     keeper.mode = 'down';
@@ -391,7 +425,7 @@ export function createLayout(setup: MomentSetup): Layout {
     keeper.y = clamp(ballAt.y * 0.3 + side * 1.3, -2.4, 2.4);
     keeper.leanY = side * 0.9;
   }
-  return { me, others, keeper, ball, owner, script, intended, move };
+  return { me, others, keeper, ball, owner, script, intended, move, course: null };
 }
 
 const DEFENSIVE = new Set<string>(['interception', 'slideTackle', 'block', 'track', 'clearance']);
@@ -461,5 +495,9 @@ function place(setup: MomentSetup, rng: Rng): { distance: number; side: number }
       return { distance: rng.range(31, 34), side: wide(1, 8) };
     case 'wingRun':
       return { distance: rng.range(22, 26), side: wide(23, 27) };
+    case 'targets':
+    case 'slalom':
+    case 'gates':
+      return coursePlace(setup.kind, rng);
   }
 }

@@ -1,6 +1,6 @@
 import type { ClubEdit } from '@pk/content/pack';
 import { WORLD_CLUBS } from '@pk/content/world';
-import type { Person, World } from '@pk/core';
+import { MY_NUMBERS, type Career, type Person } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
 import { format, translate, type MessageKey } from '../i18n/index.ts';
@@ -11,7 +11,7 @@ import type { Names } from './names.ts';
 import { Page } from './parts.tsx';
 
 interface Props {
-  readonly world: World;
+  readonly career: Career;
   readonly names: Names;
   readonly club: number;
   readonly onEdit: (club: number, edit: ClubEdit | null) => void;
@@ -21,7 +21,9 @@ interface Props {
 }
 
 /** A club with its badge, facts and squad, all of which can be renamed. */
-export function ClubPage({ world, names, club, onEdit, onPlayer, onCountry, onBack }: Props) {
+export function ClubPage({ career, names, club, onEdit, onPlayer, onCountry, onBack }: Props) {
+  const { world } = career;
+  const { position } = career.state.person;
   const [editing, setEditing] = useState(false);
   const [person, setPerson] = useState<Person | null>(null);
   const text = (key: MessageKey): string => translate(names.language, key);
@@ -100,6 +102,19 @@ export function ClubPage({ world, names, club, onEdit, onPlayer, onCountry, onBa
               </tr>
             </thead>
             <tbody>
+              {club === career.club && (
+                <tr class="own">
+                  <td>{MY_NUMBERS[position]}</td>
+                  <th scope="row">
+                    {names.me(career).full}
+                    <small>{text(`status.${career.status}`)}</small>
+                  </th>
+                  <td>{career.age}</td>
+                  <td>
+                    <b>{Math.round(career.ability)}</b>
+                  </td>
+                </tr>
+              )}
               {squadOfClub(world, club).map((each) => (
                 <tr key={each.id} onClick={() => setPerson(each)}>
                   <td>{each.number}</td>

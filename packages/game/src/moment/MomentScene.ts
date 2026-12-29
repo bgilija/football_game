@@ -27,6 +27,7 @@ import { drawBall } from '../art/ball.ts';
 import { createFigureTexture, FEET_ORIGIN, KITS, slidePose, type KitName } from '../art/figure.ts';
 import { drawFrame, drawNet } from '../art/goal.ts';
 import { createPadTexture, PAD_GRID } from '../art/pad.ts';
+import { drawCourse } from '../art/course.ts';
 import { COLOR } from '../art/palette.ts';
 import { createCrowd, createStadium, STADIUM_TOP } from '../art/stadium.ts';
 import { HEIGHT_PIXELS_PER_METRE, PIXELS_PER_METRE, screenX, screenY } from '../projection.ts';
@@ -105,6 +106,8 @@ export class MomentScene extends Phaser.Scene {
   #netFront!: Phaser.GameObjects.Graphics;
   #ball!: Phaser.GameObjects.Graphics;
   #ring!: Phaser.GameObjects.Graphics;
+  /** The target of an exercise hangs in front of the net. */
+  #target!: Phaser.GameObjects.Graphics;
   #overlay!: Phaser.GameObjects.Graphics;
   #padImage!: Phaser.GameObjects.Image;
 
@@ -150,6 +153,7 @@ export class MomentScene extends Phaser.Scene {
     this.#netFront = this.add.graphics().setDepth(ACTION + GOAL_LINE_Y + 0.5);
     this.#ball = this.add.graphics();
     this.#ring = this.add.graphics();
+    this.#target = this.add.graphics().setDepth(ACTION + GOAL_LINE_Y + 0.6);
     this.#overlay = this.add.graphics().setDepth(OVERLAY);
     createPadTexture(this, true);
     this.#padImage = this.add.image(0, 0, createPadTexture(this)).setDepth(OVERLAY + 1);
@@ -453,6 +457,7 @@ export class MomentScene extends Phaser.Scene {
     if (spot) places.push(spot);
     if (script && script.to > 0) places.push(others[script.to - 1] ?? ball);
     if (objective === 'feed') places.push(...others.filter(({ side }) => side === me.side));
+    if (state.course) places.push(...state.course.marks.slice(0, 2));
     return places;
   }
 
@@ -627,6 +632,7 @@ export class MomentScene extends Phaser.Scene {
     }
     this.#drawOffside(marks, moment);
     this.#drawLanding(marks, moment);
+    drawCourse(marks, this.#target.clear(), state.course, this.#clock);
     this.#drawRing(this.#ring.clear(), meX, meY);
     // Above an opponent who stands beside him, below his own feet.
     this.#ring.setDepth(ACTION + screenY(meX) + 23);
@@ -674,7 +680,9 @@ export class MomentScene extends Phaser.Scene {
     const kx = mix(old.keeper.x, keeper.x);
     const ky = mix(old.keeper.y, keeper.y);
     const lean = mix(old.keeper.leanY, keeper.leanY);
-    if (keeper.mode === 'hold') figure('keeper', 'hold', kx, ky, false, 0, lean);
+    if (state.course) {
+      // Nobody guards the goal in an exercise.
+    } else if (keeper.mode === 'hold') figure('keeper', 'hold', kx, ky, false, 0, lean);
     else if (Math.abs(lean) > 0.35) {
       const low = keeper.mode === 'down' || (keeper.plan?.z ?? 1) < 0.9;
       figure('keeper', low ? 'dive-low' : 'dive', kx, ky, lean > 0, keeper.leanZ * 8, lean);
@@ -1075,14 +1083,16 @@ export class MomentScene extends Phaser.Scene {
     const height = this.#height;
     // Pull back from the player at set pieces and near the goal, otherwise push the stick.
     const { objective } = moment.info;
-    const passes = objective === 'feed' || moment.setup.kind === 'oneTwo';
+    const passes = objective === 'feed' || ['oneTwo', 'gates'].includes(moment.setup.kind);
     const near = GOAL_LINE - moment.state.me.x < 17 && objective !== 'advance';
     const shoot = moment.canStrike && (moment.setPiece || passes || near);
     let from: { x: number; y: number } = context.stick;
     let to = { x: from.x, y: from.y - 40 };
     if (moment.setPiece) {
       // Anywhere on the screen, away from the target. The player himself may be at the edge.
-      const goal = moment.info.objective === 'score' ? GOAL_LINE : GOAL_LINE - 8;
+      const { kind } = moment.setup;
+      const atGoal = moment.info.objective === 'score' || kind === 'targets';
+      const goal = atGoal ? GOAL_LINE : GOAL_LINE - 8;
       const target = this.#toView(screenX(0), screenY(goal));
       const dx = context.player.x - target.x;
       const dy = context.player.y - target.y;

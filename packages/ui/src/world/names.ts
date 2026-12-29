@@ -1,7 +1,14 @@
-import type { Look } from '@pk/content';
+import { lookFrom, type Look } from '@pk/content';
 import type { NamePack } from '@pk/content/pack';
 import { PEOPLE, WORLD_CLUBS, WORLD_COUNTRIES } from '@pk/content/world';
-import type { CompetitionId, Person } from '@pk/core';
+import {
+  mixSeed,
+  seedFromText,
+  type Career,
+  type CompetitionId,
+  type Person,
+  type World,
+} from '@pk/core';
 import { translate, type Language } from '../i18n/index.ts';
 
 export interface ClubName {
@@ -33,6 +40,31 @@ export class Names {
     };
   }
 
+  /** A country as a team, with a badge of its own. */
+  nation(index: number): ClubName {
+    const code = WORLD_COUNTRIES[index]?.code ?? '';
+    const name = this.country(index);
+    const short = name.replaceAll(' ', '').slice(0, 3).toLocaleUpperCase(this.language);
+    return { id: code, name, short, look: lookFrom(seedFromText(`nation ${code}`)) };
+  }
+
+  /** The played person. Whoever has no name yet gets one from his country. */
+  me({ state, world }: Career): { readonly full: string; readonly last: string } {
+    const { name, nation } = state.person;
+    if (name) return { full: `${name.first} ${name.last}`.trim(), last: name.last };
+    const people = PEOPLE[WORLD_COUNTRIES[nation]?.tongue ?? ''];
+    const pick = (list: readonly string[] = [], part: number): string =>
+      list[mixSeed(world.state.seed, part) % Math.max(1, list.length)] ?? '';
+    const last = pick(people?.last, 2);
+    return { full: `${pick(people?.first, 1)} ${last}`.trim(), last };
+  }
+
+  /** A season in the calendar of a club. One that crosses the new year has two numbers. */
+  seasonName(world: World, club: number, season: number): string {
+    if (world.country(world.homeOf(club).country).calendarYear) return String(season);
+    return `${season}/${String((season + 1) % 100).padStart(2, '0')}`;
+  }
+
   country(index: number): string {
     return WORLD_COUNTRIES[index]?.name[this.language] ?? '';
   }
@@ -49,6 +81,13 @@ export class Names {
         return this.league(id.country, id.level);
       case 'cup':
         return translate(this.language, 'competition.cup');
+      case 'nations':
+        return translate(
+          this.language,
+          id.confederation === null
+            ? 'competition.world'
+            : `competition.nations.${id.confederation}`,
+        );
       case 'continental':
         return translate(this.language, `competition.continental.${id.confederation}.${id.cup}`);
     }

@@ -28,3 +28,7 @@
   continental cups and tournaments of nations, played as whole seasons with a club of your choice.
 - Three saved games with backups. A match that was left goes on after the last chance.
 - Every club, league and player can be renamed, and names can be taken to another device.
+- The career: begin at sixteen in a youth side and end it with a score in the hall of fame. Ten attributes that all
+  matter, five exercises, status in the team, offers with talks, loans, transfers, injuries, suspensions,
+  the national team, awards and a list of scorers.
+- Skipping a match asks first.
