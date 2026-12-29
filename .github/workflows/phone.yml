@@ -2,7 +2,7 @@ name: Phone
 # Every version of main as a page that can be installed and as an app for Android.
 on:
   push:
-    branches: [main, phone]
+    branches: [main]
   workflow_dispatch:
     inputs:
       emulator:
@@ -64,7 +64,7 @@ jobs:
           path: dist
           retention-days: 3
   emulator:
-    if: github.ref == 'refs/heads/phone' || inputs.emulator
+    if: inputs.emulator
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 25
