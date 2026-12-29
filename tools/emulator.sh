@@ -6,6 +6,8 @@ mkdir -p "$out"
 app=com.pixelcareer.game
 adb install -r apk/*.apk
 adb shell settings put system accelerometer_rotation 0
+# Android explains the full screen once. The explanation would cover the buttons.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/.MainActivity" | tee "$out/start.txt"
 size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
