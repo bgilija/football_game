@@ -193,3 +193,8 @@ Newest last. Each entry: what, why, alternative.
 95. **Old saves become careers** of a man of 22 who is a little better than his club, as he was before.
 96. **A limit of our own in `thresholds.json`**: `attributes.effect.standardErrors`. The plan asks for a significant
     effect and names no number.
+97. **The match is heard while it runs by itself**, asked for by the owner: supporters cheer for a goal of the own team,
+    groan for one of the opponents, and the referee whistles three times at the end. Goals that were already heard
+    on the pitch are not repeated. The chant therefore begins with the kick-off and not with the first moment.
+98. **The log shows at least five events on the smallest phone.** The newest is on top, marked, and drops in from above.
+    Older ones fade and can be reached by scrolling.

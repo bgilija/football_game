@@ -14,10 +14,11 @@ import {
   ratingChange,
   Rng,
   worthOf,
+  type MatchEvent,
   type MatchState,
   type MomentSummary,
 } from '@pk/core';
-import { languages, matchSeconds } from '@pk/ui';
+import { cuesFor, languages, matchSeconds } from '@pk/ui';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import golden from '../golden.json' with { type: 'json' };
@@ -319,5 +320,32 @@ describe('a whole match', () => {
     for (const key of Object.keys(en.messages) as (keyof typeof en.messages)[]) {
       expect(new Set(names(sr.messages[key])), key).toEqual(new Set(names(en.messages[key])));
     }
+  });
+});
+
+describe('sounds of a match', () => {
+  const goal = (side: 0 | 1): MatchEvent => ({
+    tick: 30,
+    type: 'goal',
+    side,
+    scorer: 9,
+    assist: null,
+    penalty: false,
+  });
+  const end: MatchEvent = { tick: 93, type: 'fulltime' };
+
+  it('are joy for the own team, a groan for the other one, and a whistle at the end', () => {
+    expect(cuesFor([goal(0)], 0)).toEqual(['goal']);
+    expect(cuesFor([goal(0)], 1)).toEqual(['against']);
+    expect(cuesFor([goal(1), end], 1)).toEqual(['goal', 'fulltime']);
+    expect(cuesFor([{ tick: 46, type: 'halftime' }], 0)).toEqual([]);
+  });
+
+  it('do not repeat what the pitch has already played', () => {
+    expect(cuesFor([goal(0)], 0, 'goal')).toEqual([]);
+    expect(cuesFor([goal(0)], 0, 'assist')).toEqual([]);
+    expect(cuesFor([goal(1), end], 0, 'conceded')).toEqual(['fulltime']);
+    // A teammate scores after a good pass: that is news.
+    expect(cuesFor([goal(0)], 0, 'completed')).toEqual(['goal']);
   });
 });

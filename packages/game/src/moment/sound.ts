@@ -13,6 +13,9 @@ export type SoundName =
   | 'tackle'
   | 'feint'
   | 'goal'
+  /** The opponents have scored. */
+  | 'against'
+  | 'fulltime'
   | 'success'
   | 'call'
   | 'miss';
@@ -109,6 +112,19 @@ export class Sound {
           this.#tone('triangle', note, note, 0.22, 0.12, i * 0.1);
         }
         return;
+      case 'against':
+        this.#crowd?.groan();
+        // The figure of a goal turned round: it falls.
+        for (const [i, note] of [330, 277, 208].entries()) {
+          this.#tone('triangle', note, note * 0.97, 0.34, 0.13, i * 0.17);
+        }
+        return;
+      case 'fulltime':
+        // Two short blasts and a long one, as referees do.
+        this.#blast(0, 0.28);
+        this.#blast(0.42, 0.28);
+        this.#blast(0.84, 1.15);
+        return;
       case 'success':
         this.#crowd?.applaud();
         this.#tone('triangle', 523, 523, 0.16, 0.12);
@@ -149,6 +165,39 @@ export class Sound {
     oscillator.connect(gain).connect(this.#master);
     oscillator.start(start);
     oscillator.stop(start + seconds);
+  }
+
+  /** A referee's whistle: two close notes and a pea that makes them tremble. */
+  #blast(delay: number, seconds: number): void {
+    if (!this.#context || !this.#master) return;
+    const context = this.#context;
+    const start = context.currentTime + delay;
+    const end = start + seconds;
+    const volume = context.createGain();
+    volume.gain.setValueAtTime(0.0001, start);
+    volume.gain.exponentialRampToValueAtTime(0.28, start + 0.02);
+    volume.gain.setValueAtTime(0.28, end - 0.05);
+    volume.gain.exponentialRampToValueAtTime(0.0001, end);
+    const tremble = context.createGain();
+    tremble.gain.value = 0.65;
+    const pea = context.createOscillator();
+    pea.frequency.value = 34;
+    const depth = context.createGain();
+    depth.gain.value = 0.35;
+    pea.connect(depth).connect(tremble.gain);
+    tremble.connect(volume).connect(this.#master);
+    const notes = [2420, 2610].map((frequency) => {
+      const note = context.createOscillator();
+      note.type = 'triangle';
+      note.frequency.setValueAtTime(frequency * 0.94, start);
+      note.frequency.exponentialRampToValueAtTime(frequency, start + 0.04);
+      note.connect(tremble);
+      return note;
+    });
+    for (const source of [pea, ...notes]) {
+      source.start(start);
+      source.stop(end);
+    }
   }
 
   #burst(frequency: number, seconds: number, volume: number): void {

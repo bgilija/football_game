@@ -1,5 +1,21 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { playWholeMatch } from '../support/match.ts';
+
+/** The newest event is on top, and at least five can be read. Returns how many. */
+async function checkLog(page: Page): Promise<number> {
+  const lines = await page.locator('.live .feed').evaluate((feed) => {
+    const { bottom } = feed.getBoundingClientRect();
+    return [...feed.children].map((line) => ({
+      minute: parseInt(line.querySelector('time')?.textContent ?? '', 10),
+      whole: line.getBoundingClientRect().bottom <= bottom,
+    }));
+  });
+  const whole = lines.filter((line) => line.whole).length;
+  expect(whole).toBeGreaterThanOrEqual(Math.min(5, lines.length));
+  const minutes = lines.map(({ minute }) => minute);
+  expect(minutes).toEqual([...minutes].sort((a, b) => b - a));
+  return whole;
+}
 
 for (const bench of [false, true]) {
   test(`a whole match can be played by touch ${bench ? 'from the bench' : 'from the start'}`, async ({
@@ -12,7 +28,18 @@ for (const bench of [false, true]) {
       if (message.type() === 'error') problems.push(message.text());
     });
     await page.goto(`/?seed=${bench ? 8 : 5}`);
-    const { outcomes } = await playWholeMatch(page, { bench, fast: true });
+    // From the bench on a small phone, to see that the log still has room there.
+    if (bench) await page.setViewportSize({ width: 360, height: 640 });
+    let mostLines = 0;
+    const { outcomes } = await playWholeMatch(page, {
+      bench,
+      fast: true,
+      onStage: async (stage) => {
+        if (stage === 'announce') mostLines = Math.max(mostLines, await checkLog(page));
+      },
+    });
+    expect(mostLines).toBeGreaterThanOrEqual(5);
+    await expect(page.locator('main.match')).toHaveAttribute('data-cue', 'fulltime');
     expect(outcomes.length).toBeGreaterThanOrEqual(bench ? 1 : 3);
     expect(outcomes.every(Boolean)).toBe(true);
 

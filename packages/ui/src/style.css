@@ -542,11 +542,25 @@ button:focus-visible {
   margin: auto;
 }
 
-.waiting {
-  margin: 0;
-  padding: 2px 0;
-  text-align: center;
-  color: #c9d3c4;
+.feed-title {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 -6px;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.feed-title small {
+  flex: none;
+  font-size: 17px;
+  color: var(--gold);
+}
+
+.feed-title .icon-picture {
+  display: inline;
 }
 
 .crest {
@@ -568,7 +582,7 @@ button:focus-visible {
   display: block;
   flex: none;
   width: 100%;
-  max-height: 34dvh;
+  max-height: 25dvh;
   object-fit: contain;
   image-rendering: pixelated;
   background: #285c35;
@@ -615,25 +629,47 @@ button:focus-visible {
 .feed {
   display: flex;
   flex: 1;
-  flex-flow: column wrap; /* a line without room wraps out of sight instead of being cut */
+  flex-direction: column;
+  gap: 3px;
   min-height: 0;
   margin: 0;
-  padding: 0;
-  overflow: hidden;
+  padding: 0 0 10px;
+  overflow-y: auto;
   list-style: none;
+  mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
 }
 
 .feed li {
   display: grid;
-  width: 100%;
-  grid-template-columns: 46px 20px 1fr;
+  flex: none;
+  grid-template-columns: 44px 18px 1fr;
   gap: 4px;
   align-items: baseline;
-  margin-bottom: 4px;
-  padding: 7px 8px;
-  font-size: 21px;
-  line-height: 1.3;
+  padding: 3px 8px;
+  font-size: 19px;
+  line-height: 1.15;
   background: rgb(20 37 28 / 70%);
+}
+
+/* The newest line is marked and drops in from above, so the log is seen to move down. */
+.live .feed li:first-child {
+  border-left: 5px solid var(--gold);
+  animation: drop-in 0.25s ease-out;
+}
+
+.live .feed li:nth-child(n + 4) {
+  opacity: 0.85;
+}
+
+.live .feed li:nth-child(n + 7) {
+  opacity: 0.7;
+}
+
+@keyframes drop-in {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
 }
 
 .feed time {
@@ -938,8 +974,8 @@ button.keep {
 
 .details .feed {
   flex: none;
-  flex-wrap: nowrap;
   overflow: visible;
+  mask-image: none;
 }
 
 .report table {
@@ -1877,7 +1913,32 @@ button:disabled {
   }
 
   .mini-pitch {
-    max-height: 27dvh;
+    max-height: 24dvh;
+  }
+
+  .live {
+    gap: 7px;
+  }
+
+  .live .mini-pitch {
+    max-height: 21dvh;
+  }
+
+  .live header time {
+    padding: 4px 14px;
+  }
+
+  .live .scoreboard div {
+    padding: 4px 8px;
+  }
+
+  .live .my-line {
+    min-height: 34px;
+  }
+
+  .live .feed li {
+    font-size: 18px;
+    line-height: 1.1;
   }
 
   .scoreboard b {

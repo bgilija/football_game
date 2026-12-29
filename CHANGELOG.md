@@ -32,3 +32,4 @@
   matter, five exercises, status in the team, offers with talks, loans, transfers, injuries, suspensions,
   the national team, awards and a list of scorers.
 - Skipping a match asks first.
+- Supporters cheer or groan for goals in the running match, and a whistle ends it. The match log is larger.

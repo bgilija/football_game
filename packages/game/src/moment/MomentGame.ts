@@ -5,6 +5,8 @@ import { GestureReader, type TouchContext } from './gestures.ts';
 import { MomentScene, type MomentCallbacks } from './MomentScene.ts';
 import { Sound } from './sound.ts';
 
+export type { SoundName } from './sound.ts';
+
 /** The canvas with one playable moment. Texts and menus are drawn above it by the UI. */
 export class MomentGame {
   readonly #parent: HTMLElement;

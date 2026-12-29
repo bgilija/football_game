@@ -80,6 +80,13 @@ export class Crowd {
     this.#pause(1.4);
   }
 
+  /** A long, sinking groan after a goal of the opponents, and then a silence that hurts. */
+  groan(): void {
+    this.#sing('ooh', { volume: 3.2, attack: 0.18, hold: 0.8, release: 1.5, glide: 0.62 });
+    this.#surge(0.2, 0.9);
+    this.#pause(3.4);
+  }
+
   miss(): void {
     this.#sing('ooh', { volume: 1.5, attack: 0.1, hold: 0.25, release: 0.7, glide: 0.8 });
     this.#surge(0.14, 0.3);

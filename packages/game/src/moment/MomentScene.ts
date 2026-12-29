@@ -417,7 +417,7 @@ export class MomentScene extends Phaser.Scene {
       this.#sound.play('success');
       vibrate([20, 30, 20]);
     } else {
-      this.#sound.play('miss');
+      this.#sound.play(outcome === 'conceded' ? 'against' : 'miss');
     }
     this.#callbacks.onResult(outcome, cause);
   }

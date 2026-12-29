@@ -1,5 +1,5 @@
 import { isSuccess, type Cause, type Moment, type MomentSetup, type Outcome } from '@pk/core';
-import type { MomentGame } from '@pk/game/moment';
+import type { MomentGame, SoundName } from '@pk/game/moment';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { translate, type Language, type MessageKey } from '../i18n/index.ts';
@@ -25,6 +25,8 @@ interface Props {
   /** Goes on without a touch after this time. */
   readonly autoNextMs?: number;
   readonly onPhase?: (phase: Moment['state']['phase'], moment: Moment) => void;
+  /** Gives a way to play sounds while other screens cover the pitch. */
+  readonly onSound?: (play: (name: SoundName) => void) => void;
   readonly onFinish: (moment: Moment) => void;
   readonly onNext: () => void;
   readonly children?: ComponentChildren;
@@ -56,6 +58,7 @@ export function MomentStage(props: Props) {
 
   useEffect(() => {
     let gone = false;
+    const closed = new AbortController();
     let frame = 0;
     let current: Moment | null = null;
     // Phaser is large, so it loads only when a moment is played.
@@ -78,6 +81,12 @@ export function MomentStage(props: Props) {
           if (success) setFooled((count) => count + 1);
         },
       });
+      const { sound } = game.current;
+      // The tap that opened this screen already allows sound in most browsers. In the others
+      // the next one does, wherever it lands.
+      sound.unlock();
+      window.addEventListener('pointerdown', () => sound.unlock(), { signal: closed.signal });
+      latest.current.onSound?.((name) => sound.play(name));
       setReady(true);
       const tick = (): void => {
         if (timer.current && current) {
@@ -92,6 +101,7 @@ export function MomentStage(props: Props) {
     });
     return () => {
       gone = true;
+      closed.abort();
       cancelAnimationFrame(frame);
       game.current?.destroy();
       game.current = null;

@@ -5,6 +5,7 @@ import {
   type MatchEvent,
   type MatchState,
   type MomentSetup,
+  type Outcome,
   type PlannedMoment,
   type Score,
   type TeamSide,
@@ -15,6 +16,7 @@ import { translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { MomentStage, type Play } from '../moment/MomentStage.tsx';
 import { MomentPreparer } from '../moment/prepare.ts';
 import { MuteButton } from '../screens/MuteButton.tsx';
+import { cuesFor, type Cue } from './cues.ts';
 import { describe } from './feed.ts';
 import type { Fixture } from './fixture.ts';
 import { MatchReport } from './MatchReport.tsx';
@@ -62,6 +64,8 @@ export function LiveMatch(props: LiveProps) {
   const [fresh, setFresh] = useState<readonly MatchEvent[]>([]);
   const [turn, setTurn] = useState(0);
   const [fast, setFast] = useState(false);
+  const playSound = useRef<(cue: Cue) => void>(() => {});
+  const [lastCue, setLastCue] = useState<Cue | null>(null);
   const [muted, setMuted] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const text = (key: MessageKey): string => translate(language, key);
@@ -92,7 +96,12 @@ export function LiveMatch(props: LiveProps) {
   }, []);
 
   /** Shows what happened and goes on after a pause. */
-  const show = (happened: readonly MatchEvent[]): void => {
+  const show = (happened: readonly MatchEvent[], moment: Outcome | null = null): void => {
+    for (const [index, cue] of cuesFor(happened, mySide, moment).entries()) {
+      // A whistle right after a goal waits until the supporters have been heard.
+      setTimeout(() => playSound.current(cue), index * 1500);
+      setLastCue(cue);
+    }
     setEvents([...state.events]);
     setFresh(happened);
     setScene((last) => sceneAfter(match, happened, last));
@@ -151,6 +160,7 @@ export function LiveMatch(props: LiveProps) {
       data-moments={me?.moments ?? 0}
       data-kind={play?.setup.kind}
       data-outcome={lastOutcome}
+      data-cue={lastCue}
     >
       <div class="moment" aria-hidden={stage !== 'moment'}>
         <MomentStage
@@ -161,6 +171,9 @@ export function LiveMatch(props: LiveProps) {
           muted={muted}
           nextLabel="match.continue"
           autoNextMs={RESULT_MS}
+          onSound={(play) => {
+            playSound.current = play;
+          }}
           onPhase={(phase, moment) => {
             if (phase !== 'flight' || moment.setup.kind !== 'penalty') return;
             const { heading } = moment.state.aim;
@@ -175,7 +188,7 @@ export function LiveMatch(props: LiveProps) {
           }}
           onNext={() => {
             setPlay(null);
-            show(fresh);
+            show(fresh, lastOutcome ?? null);
             setStage('feed');
           }}
         >
@@ -213,7 +226,16 @@ export function LiveMatch(props: LiveProps) {
             <Scoreboard language={language} fixture={fixture} match={match} />
             <MiniPitch match={match} scene={scene} />
             {me && <MyLine language={language} match={match} />}
-            {me?.onPitch && me.plan.length > 0 && <p class="waiting">{text('match.waiting')}…</p>}
+            <p class="feed-title">
+              <span>
+                {me?.onPitch && me.plan.length > 0
+                  ? `${text('match.waiting')}…`
+                  : text('feed.title')}
+              </span>
+              <small>
+                {text('feed.newest')} <Icon name="up" size={13} />
+              </small>
+            </p>
             <ol class="feed">
               {events
                 .slice(-FEED_LINES)

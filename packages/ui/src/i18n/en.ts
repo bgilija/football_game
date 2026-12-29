@@ -415,4 +415,6 @@ export const en = {
   'new.about': 'You begin in the youth side. A weaker club gives you a chance sooner.',
   'foot.left': 'Left foot',
   'foot.right': 'Right foot',
+  'feed.title': 'Match report',
+  'feed.newest': 'newest on top',
 } as const;

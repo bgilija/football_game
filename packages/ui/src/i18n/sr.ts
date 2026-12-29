@@ -417,4 +417,6 @@ export const sr: Messages = {
   'new.about': 'Počinješ u mladom timu. U slabijem klubu ćeš brže dobiti šansu.',
   'foot.left': 'Leva noga',
   'foot.right': 'Desna noga',
+  'feed.title': 'Tok utakmice',
+  'feed.newest': 'najnovije je gore',
 };
