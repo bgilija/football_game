@@ -1,5 +1,6 @@
 import type { Attributes } from '../match/attributes.ts';
 import type { Drill } from '../match/drills.ts';
+import type { LifeState } from '../life/types.ts';
 import type { PlayablePosition } from '../matchday/index.ts';
 
 /** Place in the team, from the youth side to the star, plan section 9.4. */
@@ -122,7 +123,18 @@ export type NewsKind =
   | 'demoted'
   | 'called'
   | 'banned'
-  | 'award';
+  | 'award'
+  | 'debt'
+  | 'bank'
+  | 'bootsWorn'
+  | 'love'
+  | 'alone'
+  | 'newCoach'
+  | 'dealOffer'
+  | 'dealWarning'
+  | 'dealFine'
+  | 'dealOver'
+  | 'dealEnds';
 
 /** Something that happened between two matches. The app turns it into words. */
 export interface News {
@@ -132,6 +144,8 @@ export interface News {
   readonly injury?: InjuryKind;
   readonly status?: Status;
   readonly award?: AwardKind;
+  readonly sponsor?: string;
+  readonly item?: string;
 }
 
 /** Everything about the person, as plain data for the save file. */
@@ -144,9 +158,6 @@ export interface CareerState {
   potential: number;
   /** 0-100 */
   energy: number;
-  /** What the coach and the supporters think of him, 0-100. */
-  trust: number;
-  fans: number;
   /** Status at the last change of the week, to tell him about a change. */
   status: Status;
   /** Ratings of the last ten matches, the newest last. */
@@ -164,8 +175,8 @@ export interface CareerState {
   banned: number;
   yellows: number;
   training: {
-    /** The exercise of this week with its value, or a day of rest, or nothing yet. */
-    done: { readonly drill: Drill | 'rest'; readonly value: number } | null;
+    /** The exercise of this week with its value, or nothing yet. */
+    done: { readonly drill: Drill; readonly value: number } | null;
     /** The last exercise. It decides what grows while nothing else is chosen. */
     focus: Drill;
     /** The best value of every exercise. */
@@ -175,8 +186,6 @@ export interface CareerState {
   nextOffer: number;
   /** He has asked his club to let him go. */
   wantsAway: boolean;
-  /** Everything he has earned, in euros. */
-  earned: number;
   season: SeasonLine;
   history: SeasonLine[];
   awards: Award[];
@@ -184,6 +193,8 @@ export interface CareerState {
   month: number[];
   penalties: (-1 | 0 | 1)[];
   news: News[];
+  /** Money, people and everything else away from the pitch. */
+  life: LifeState;
   /** The final score, once the career is over. */
   retired: { readonly age: number; readonly score: number } | null;
 }

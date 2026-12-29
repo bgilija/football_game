@@ -39,3 +39,11 @@ export function format(
 export function translate(language: Language, key: MessageKey): string {
   return languages[language].messages[key];
 }
+
+/** A number with a point or a comma, as the language writes it. */
+export function decimal(language: Language, value: number, digits?: number): string {
+  return value.toLocaleString(language === 'sr' ? 'sr-Latn' : 'en', {
+    minimumFractionDigits: digits ?? 0,
+    maximumFractionDigits: digits ?? 1,
+  });
+}

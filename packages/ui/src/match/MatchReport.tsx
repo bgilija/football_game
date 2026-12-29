@@ -1,6 +1,6 @@
 import { clockOf, type Match, type Score, type TeamSide } from '@pk/core';
 import { Icon } from '../Icon.tsx';
-import { translate, type Language, type MessageKey } from '../i18n/index.ts';
+import { decimal, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { summary } from './feed.ts';
 import type { Fixture } from './fixture.ts';
 import { ResultPicture } from './ResultPicture.tsx';
@@ -38,7 +38,7 @@ export function MatchReport({
   const rows: readonly (readonly [MessageKey, (side: TeamSide) => string])[] = [
     ['match.shots', (side) => String(teams[side].stats.shots)],
     ['match.onTarget', (side) => String(teams[side].stats.onTarget)],
-    ['match.xg', (side) => teams[side].stats.xg.toFixed(1)],
+    ['match.xg', (side) => decimal(language, teams[side].stats.xg, 1)],
     [
       'match.possession',
       (side) => {
@@ -74,7 +74,7 @@ export function MatchReport({
             data-rating={me.rating}
           >
             <small>{text('match.rating')}</small>
-            <b>{me.rating.toFixed(1)}</b>
+            <b>{decimal(language, me.rating, 1)}</b>
           </p>
           <dl>
             {mine.map(([label, value]) => (

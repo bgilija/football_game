@@ -5,7 +5,8 @@ retirement: play the key moments of each match with realistic ball physics, and 
 the player's life between matches. Offline, portrait, English and Serbian.
 
 **Status:** early development. A whole career can be played, from the youth side to the hall of fame, with training,
-transfers and the national team, among 3,037 invented clubs. Life outside of football does not exist yet.
+transfers and the national team, among 3,037 invented clubs. Between the matches there are people with a memory,
+245 events, money and debts, 529 things to buy, a home, sponsors and a newspaper.
 Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and the full specification, in
 Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 

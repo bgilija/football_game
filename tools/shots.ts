@@ -1,12 +1,17 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { chromium, type Page } from '@playwright/test';
-import { ALL_KINDS, MOMENT_KINDS, type MomentKind } from '@pk/core';
+import { CAREER_BOTS, liveWeek, startCareer } from '@pk/bots';
+import { LIFE } from '@pk/content/life';
+import { WORLD, WORLD_COUNTRIES } from '@pk/content/world';
+import { ALL_KINDS, MOMENT_KINDS, writeSave, type MomentKind } from '@pk/core';
 import { languages } from '@pk/ui';
 import { build, preview } from 'vite';
+import { goOn } from '../tests/support/career.ts';
 import { playWholeMatch } from '../tests/support/match.ts';
 import { Thumb } from '../tests/support/thumb.ts';
 
+const savedLife = grownUp();
 const outDir = 'artifacts/shots';
 const site = 'artifacts/shots-site';
 const sizes = [
@@ -17,8 +22,10 @@ const sizes = [
 let problems = false;
 /** Kinds named on the command line, to look at a few of them quickly. */
 const named = ALL_KINDS.filter((kind) => process.argv.includes(kind));
+/** Only the pages of life, which is quick. */
+const onlyLife = process.argv.includes('life');
 /** Only menus and a match. */
-const menus = process.argv.includes('match');
+const menus = onlyLife || process.argv.includes('match');
 const kindsToShoot = menus ? [] : named.length > 0 ? named : ALL_KINDS;
 const MAIN_KINDS: readonly MomentKind[] =
   menus || named.length > 0 ? [] : ['oneOnOne', 'freeKick', 'penalty', 'cross'];
@@ -124,13 +131,13 @@ async function saveSeason(page: Page, suffix: string): Promise<void> {
     ['news', '[data-news="loan"], [data-news="offer"], [data-news="renewal"]'],
     ['end', '.season-end'],
   ]);
-  let last = 90;
+  let last = 260;
   for (let i = 0; i < last; i++) {
     for (const [name, selector] of waiting) {
       if (!(await page.locator(selector).count())) continue;
       waiting.delete(name);
       await save(name);
-      if (name === 'end') last = Math.min(last, i + 18);
+      if (name === 'end') last = Math.min(last, i + 130);
       if (name !== 'news') continue;
       await tap('.week [data-go="offers"]');
       await save('offers');
@@ -147,14 +154,15 @@ async function saveSeason(page: Page, suffix: string): Promise<void> {
       continue;
     }
     if (await page.locator('[data-decision="contract"]').count()) break;
-    const skip = page.locator('.next-match .quiet');
-    if (await skip.count()) {
-      await skip.tap();
-      if (i === 0) await save('skip');
-      await tap('[data-answer="yes"]');
-    } else await tap('.next-match .play');
-    await page.waitForTimeout(20);
+    if (i === 0) {
+      await tap('.next-match .quiet');
+      await save('skip');
+      await tap('[data-answer="no"]');
+    }
+    await goOn(page);
   }
+  // The pages of the clubs are reached through a match.
+  for (let i = 0; i < 40 && !(await page.locator('.team').count()); i++) await goOn(page);
   await save('season');
   await tap('[data-go="player"]');
   for (const [index, name] of ['player', 'contract', 'seasons', 'awards'].entries()) {
@@ -192,13 +200,83 @@ async function saveSeason(page: Page, suffix: string): Promise<void> {
   await save('hall');
 }
 
+/** Life of a man of about 25, played by a bot, because a boy has nothing to show yet. */
+async function saveLife(page: Page, suffix: string, game: string): Promise<void> {
+  await page.goto('http://localhost:4174/');
+  await page.evaluate(async (text) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('pixel-career', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('files');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(new Error('no database'));
+    });
+    await new Promise<void>((resolve) => {
+      const transaction = database.transaction('files', 'readwrite');
+      transaction.objectStore('files').put(text, 'slot-2');
+      transaction.oncomplete = () => resolve();
+    });
+    database.close();
+  }, game);
+  let count = 0;
+  const save = async (name: string): Promise<void> => {
+    await page.waitForTimeout(150);
+    const number = String(++count).padStart(2, '0');
+    await saveMenu(page, `${outDir}/life-${number}-${name}-${suffix}.png`);
+  };
+  const tap = (selector: string): Promise<void> => page.locator(selector).first().tap();
+  const back = (): Promise<void> => tap('.page > header button');
+  await tap('.title .play');
+  await tap('[data-slot="2"] .game, [data-slot="2"]');
+  await save('season');
+  await tap('[data-go="event"]');
+  await save('event');
+  await tap('[data-choice="0"]');
+  await save('answer');
+  await tap('[data-continue]');
+  await tap('[data-go="week"]');
+  await tap('[data-action="family"]');
+  await save('week');
+  await back();
+  await tap('[data-go="life"]');
+  await save('hub');
+  for (const place of ['people', 'money', 'sponsors', 'paper', 'home', 'wardrobe'] as const) {
+    await tap(`[data-go="${place}"]`);
+    if (place === 'people') await tap('.person');
+    await save(place);
+    await back();
+  }
+  await tap('[data-go="shop"]');
+  await save('shop');
+  for (const category of ['boots', 'vehicles', 'style'] as const) {
+    await tap(`[data-category="${category}"]`);
+    await save(category);
+    if (category === 'vehicles') {
+      await page.locator('[data-item]').nth(9).tap();
+      await save('offer');
+      await tap('[data-deal="close"]');
+    }
+    await back();
+  }
+}
+
+/** A saved game with an event, a sponsor who calls, and things that he has bought. */
+function grownUp(): string {
+  const serbia = WORLD_COUNTRIES.findIndex(({ code }) => code === 'RS');
+  const career = startCareer(WORLD, 21, serbia, LIFE);
+  const { life } = career;
+  const ready = (): boolean => life.person !== null && life.state.dealOffers.length > 0;
+  for (let week = 0; week < 450 || !ready(); week++) liveWeek(career, CAREER_BOTS.avg);
+  return writeSave({ world: career.world.state, career: career.state, match: null }, Date.now());
+}
+
 /** Every exercise that is not also a moment of a match, played by a thumb. */
 async function saveTraining(
   page: Page,
   save: (name: string) => Promise<void>,
   tap: (selector: string) => Promise<void>,
 ): Promise<void> {
-  await tap('[data-go="training"]');
+  await tap('[data-go="week"]');
+  await tap('[data-action="training"]');
   await save('training');
   for (const drill of ['targets', 'gates', 'slalom'] as const) {
     await tap(`[data-drill="${drill}"]`);
@@ -207,7 +285,8 @@ async function saveTraining(
     await save(`drill-${drill}`);
     if (drill !== 'slalom') {
       await tap('.hud .icon');
-      await tap('[data-go="training"]');
+      await tap('[data-go="week"]');
+      await tap('[data-action="training"]');
     }
   }
   // Standing still is the quickest way to a result.
@@ -338,10 +417,11 @@ try {
     });
     const page = await context.newPage();
     const suffix = `${language}-${viewport.width}x${viewport.height}`;
-    if (first) await saveScreens(page, suffix);
+    if (first && !onlyLife) await saveScreens(page, suffix);
     if (first && named.length === 0) {
-      await saveSeason(page, suffix);
-      await saveMatch(page, suffix);
+      if (!onlyLife) await saveSeason(page, suffix);
+      await saveLife(page, suffix, savedLife);
+      if (!onlyLife) await saveMatch(page, suffix);
     }
     await playMoments(page, suffix, kinds);
     await context.close();

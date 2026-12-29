@@ -1,0 +1,61 @@
+[
+ {"id":"hospital","who":null,"pause":130,"t":["The children's ward", "Dečje odeljenje"],"x":["The club visits the children's hospital. A girl with her leg in plaster challenges you to wheelchair football.", "Klub je u poseti dečjoj bolnici. Devojčica sa gipsom te izaziva na fudbal u kolicima."],"c":[
+  ["Accept, and do not let her win", "Prihvati i nemoj da popuštaš", "fans+4 calm+4 energy-2", "She wins 6:2 without any help. She signs your shirt.", "Pobeđuje 6:2 bez ikakve pomoći. Potpisuje ti dres."],
+  ["Read them a story as a goalkeeper", "Čitaj im priču kao golman", "fans+4 calm+3", "The dragon is caught in the top corner.", "Zmaj je uhvaćen u gornjem uglu."],
+  ["Stay until the last one is asleep", "Ostani dok i poslednji ne zaspi", "fans+5 calm+5 energy-5", "The last one is the night nurse.", "Poslednja je noćna sestra."]
+ ]},
+ {"id":"oldPitch1","who":null,"needs":"weeks>=10","pause":300,"t":["The pitch behind the factory", "Teren iza fabrike"],"x":["The pitch on which half the town learned to play is overgrown. A caretaker with one rake cannot win this match.", "Teren na kom je pola grada naučilo da igra zarastao je u korov. Domar sa jednim grabuljama ne može da dobije ovu utakmicu."],"c":[
+  ["Come with a shovel", "Dođi sa lopatom", "fans+5 energy-7 calm+2", "You find nineteen balls and one goalpost.", "Nalaziš devetnaest lopti i jednu stativu.", {"next": "oldPitch2", "in": 5}],
+  ["Pay for new grass", "Plati novu travu", "fans+4 money-1.2", "The lorry comes at dawn. The caretaker takes off his cap.", "Kamion stiže u zoru. Domar skida kapu.", {"next": "oldPitch2", "in": 5}],
+  ["Write about it to the town hall", "Piši gradskoj upravi", "media+1", "The answer has a stamp and no content.", "Odgovor ima pečat, ali ne i sadržaj."]
+ ]},
+ {"id":"oldPitch2","who":null,"step":true,"t":["The first match on the new grass", "Prva utakmica na novoj travi"],"x":["The pitch is green. The children argue what it should be called, and the caretaker looks at you.", "Teren je zelen. Deca se svađaju oko imena, a domar gleda u tebe."],"c":[
+  ["Name it after the caretaker", "Nazovite ga po domaru", "fans+8 calm+4", "He sweeps leaves that are not there, to hide his face.", "Čisti lišće kog nema, da sakrije lice."],
+  ["Let the children draw lots", "Neka deca izvuku ime", "fans+5 calm+3", "It is now called \"Tiger Pancake Stadium\". Officially.", "Sada se zove „Stadion Tigar Palačinka“. Zvanično."],
+  ["Your own name sounds good too", "I tvoje ime lepo zvuči", "fame+1.5 fans-2 media+2", "The sign is large. The children say \"the pitch\".", "Tabla je velika. Deca kažu „teren“."]
+ ]},
+ {"id":"walkDogs","who":null,"pause":150,"t":["Forty dogs and one leash", "Četrdeset pasa i jedan povodac"],"x":["The animal shelter is looking for people to walk the dogs on Sunday.", "Azil traži ljude koji bi u nedelju prošetali pse."],"c":[
+  ["Take six at once", "Uzmi šest odjednom", "calm+4 energy-4 fans+2", "You are walked. It was the fastest kilometre of your season.", "Oni šetaju tebe. To je tvoj najbrži kilometar ove sezone."],
+  ["Bring the whole team", "Povedi ceo tim", "mates+5 fans+5 energy-2", "Four dogs find a home. One of them lives with the goalkeeper and saves everything.", "Četiri psa nalaze dom. Jedan živi kod golmana i brani sve."],
+  ["Donate food", "Pokloni hranu", "fans+2 money-0.15", "The bags are gone by Monday. A cat sends regards.", "Džakovi nestaju do ponedeljka. Pozdravlja te jedna mačka."]
+ ]},
+ {"id":"marathon","who":null,"needs":"fame>=6","pause":210,"t":["A run for the library", "Trka za biblioteku"],"x":["The library needs a new roof. The librarian asks whether you would run, dressed as a book.", "Biblioteci treba nov krov. Bibliotekarka pita da li bi trčao, obučen kao knjiga."],"c":[
+  ["Run as the cookbook", "Trči kao kuvar", "fans+6 energy-6 fame+0.6", "You finish in the first hundred, between a dictionary and an atlas.", "Stižeš među prvih sto, između rečnika i atlasa."],
+  ["Give the starting signal", "Daj znak za start", "fans+3", "Bang! Three pigeons and the mayor's hat take off.", "Bum! Poleću tri goluba i gradonačelnikov šešir."],
+  ["Pay for one square metre of roof", "Plati kvadrat krova", "fans+3 money-0.3 calm+1", "It has a small plaque that only birds can read.", "Ima malu pločicu koju mogu da pročitaju samo ptice."]
+ ]},
+ {"id":"blanket","who":null,"needs":"winter","pause":180,"t":["Cold weeks", "Hladne nedelje"],"x":["At the station people hand out soup in the cold. A volunteer recognises you and simply gives you a ladle.", "Na stanici dele supu po hladnoći. Volonterka te prepoznaje i samo ti daje kutlaču."],"c":[
+  ["Stay for the whole evening", "Ostani celo veče", "calm+5 fans+3 energy-4", "Nobody asks for an autograph. Somebody asks for more salt. It is a good evening.", "Niko ne traži autogram. Neko traži još soli. Lepo veče."],
+  ["Buy a hundred warm jackets", "Kupi sto toplih jakni", "fans+5 money-0.7", "The shop assistant asks for which team. \"For the coldest one,\" you say.", "Prodavac pita za koji tim. „Za najhladniji“, kažeš."],
+  ["You are in a hurry today", "Danas žuriš", "calm-2", "You think about the ladle all evening.", "Celo veče misliš na kutlaču."]
+ ]},
+ {"id":"scholarship1","who":null,"needs":"savings>=6","pause":380,"t":["Good with numbers, bad with money", "Jaka sa brojevima, tanka sa novcem"],"x":["A girl from your street has won a place at a school for young scientists, but the family cannot pay for it.", "Devojčica iz tvoje ulice primljena je u školu za mlade naučnike, ali porodica to ne može da plati."],"c":[
+  ["Pay for the first year", "Plati prvu godinu", "calm+4 fans+2 money-1.5", "She calculates to the cent what she will owe you: one Nobel prize.", "U cent je izračunala koliko će ti dugovati: jednu Nobelovu nagradu.", {"next": "scholarship2", "in": 30}],
+  ["Organise a collection in the team", "Organizuj skupljanje novca u timu", "mates+3 calm+3 fans+2", "The goalkeeper gives the most and says nothing about it. You tell everybody.", "Golman daje najviše i ne govori o tome. Ti kažeš svima.", {"next": "scholarship2", "in": 30}],
+  ["Wish her good luck", "Poželi joj sreću", "calm-2", "She thanks you politely.", "Učtivo ti zahvaljuje."]
+ ]},
+ {"id":"scholarship2","who":null,"step":true,"t":["A parcel with wires", "Paket sa žicama"],"x":["She has built something at the new school and sends you the first one: a ball that knows how hard it is hit.", "U novoj školi je nešto napravila i šalje ti prvi primerak: loptu koja zna koliko je jako šutnuta."],"c":[
+  ["Try it out at training", "Isprobaj je na treningu", "mates+4 fans+3 calm+3", "It says \"ouch\" for hard shots. Nobody wants to stop shooting.", "Kod jakih šuteva kaže „jao“. Niko ne želi da prestane da šutira."],
+  ["Help her to sell it", "Pomozi joj da je proda", "money+1.6 media+3 fame+0.5", "You get ten percent. She has already bought her mother a dishwasher.", "Dobijaš deset posto. Majci je već kupila mašinu za sudove."]
+ ]},
+ {"id":"giantCheque","who":null,"needs":"fame>=18","pause":170,"t":["The very big cheque", "Veoma veliki ček"],"x":["At the charity gala you hold a cheque as big as a door. The wind has other plans.", "Na humanitarnoj večeri držiš ček veliki kao vrata. Vetar ima druge planove."],"c":[
+  ["Hold on to it", "Ne puštaj ga", "fans+4 media+3 energy-2", "You fly for one and a half metres. The donations double.", "Letiš metar i po. Donacije se udvostručuju."],
+  ["Let go", "Pusti ga", "media+2 calm+1", "It lands in the fountain. The amount can still be read.", "Pada u fontanu. Iznos se i dalje vidi."],
+  ["Suggest a normal bank transfer", "Predloži običnu uplatu", "calm+1 fans-1", "Practical. There is no photo of it.", "Praktično. O tome nema slike."]
+ ]},
+ {"id":"teachKeeper","who":null,"needs":"injured","pause":200,"t":["A team without a coach", "Tim bez trenera"],"x":["While you cannot play, the girls' team of the district is looking for somebody on the bench. Their record: nine matches, nine defeats.", "Dok ne možeš da igraš, ekipi devojčica iz kraja treba neko na klupi. Učinak: devet utakmica, devet poraza."],"c":[
+  ["Take over", "Preuzmi ih", "calm+5 fans+4 energy-2", "They lose 1:2 and celebrate the goal for forty minutes.", "Gube 1:2 i slave gol četrdeset minuta."],
+  ["Teach them one single trick", "Nauči ih jednom jedinom triku", "fans+3 calm+3", "At the corner all of them shout \"Cake!\" The defence looks round. Goal.", "Kod kornera sve viču „Torta!“ Odbrana se okreće. Gol."],
+  ["You need rest", "Treba ti odmor", "energy+3 calm-1", "They find a retired bus driver. He is good, and always on time.", "Nalaze penzionisanog vozača autobusa. Dobar je i nikad ne kasni."]
+ ]},
+ {"id":"toyDrive","who":null,"needs":"winter fame>=5","pause":200,"t":["A bag full of toys", "Džak pun igračaka"],"x":["The town needs somebody with a white beard for the children's party. The beard is ready, the man has a cold.", "Gradu treba neko sa belom bradom za dečju zabavu. Brada je spremna, ali je čovek prehlađen."],"c":[
+  ["Put on the beard", "Stavi bradu", "fans+6 calm+3 energy-2", "A boy whispers: \"I know who you are. I will not tell anybody. Shoot more with your left.\"", "Dečak šapuće: „Znam ko si. Neću nikome reći. Šutiraj više levom.“"],
+  ["Send the coach", "Pošalji trenera", "coach-2 mates+5", "He is wonderful. He checks the lists of wishes for tactical mistakes.", "Divan je. U spiskovima želja traži taktičke greške."],
+  ["Fill the bag", "Napuni džak", "fans+4 money-0.4", "The shop is empty, and so is your boot. The children are not complaining.", "Prodavnica je prazna, a i tvoj gepek. Deca se ne žale."]
+ ]},
+ {"id":"plantTrees","who":null,"needs":"summer","pause":220,"t":["One tree for every goal", "Po drvo za svaki gol"],"x":["The town wants to plant a tree for each goal of your team last season. They are short of hands.", "Grad hoće da posadi po drvo za svaki gol tvog tima iz prošle sezone. Fali ruku."],"c":[
+  ["Plant your own ones yourself", "Sam posadi svoje", "fans+5 calm+4 energy-5", "You visit them in autumn. The one from the derby is the tallest.", "Obilaziš ih na jesen. Najviše je ono sa derbija."],
+  ["Invite the defenders", "Pozovi odbranu", "mates+4 fans+3 energy-2", "They plant with great care and let nobody through.", "Sade sa velikom pažnjom i nikoga ne propuštaju."],
+  ["Suggest a tree for conceded goals too", "Predloži drvo i za primljene", "coach-3 fans+4 calm+1", "It becomes a whole forest. The coach walks there alone.", "Nastaje cela šuma. Trener tamo šeta sam."]
+ ]}
+]

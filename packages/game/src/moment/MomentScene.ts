@@ -29,7 +29,7 @@ import { drawFrame, drawNet } from '../art/goal.ts';
 import { createPadTexture, PAD_GRID } from '../art/pad.ts';
 import { drawCourse } from '../art/course.ts';
 import { COLOR } from '../art/palette.ts';
-import { createCrowd, createStadium, STADIUM_TOP } from '../art/stadium.ts';
+import { createCrowd, createStadium, STADIUM_TOP, type Board } from '../art/stadium.ts';
 import { HEIGHT_PIXELS_PER_METRE, PIXELS_PER_METRE, screenX, screenY } from '../projection.ts';
 import type { GestureReader, TouchContext } from './gestures.ts';
 import { vibrate } from './haptics.ts';
@@ -90,6 +90,7 @@ export class MomentScene extends Phaser.Scene {
   readonly #gestures: GestureReader;
   readonly #sound: Sound;
   readonly #callbacks: MomentCallbacks;
+  readonly #boards: readonly Board[];
   readonly #queue: Command[] = [];
   #moment: Moment | null = null;
   #before!: Snapshot;
@@ -138,15 +139,21 @@ export class MomentScene extends Phaser.Scene {
   /** Side from which the big ball flies in. */
   #fromLeft = false;
 
-  constructor(gestures: GestureReader, sound: Sound, callbacks: MomentCallbacks) {
+  constructor(
+    gestures: GestureReader,
+    sound: Sound,
+    callbacks: MomentCallbacks,
+    boards: readonly Board[] = [],
+  ) {
     super('Moment');
+    this.#boards = boards;
     this.#gestures = gestures;
     this.#sound = sound;
     this.#callbacks = callbacks;
   }
 
   create(): void {
-    createStadium(this).setDepth(0);
+    createStadium(this, this.#boards).setDepth(0);
     this.#crowd = createCrowd(this).setDepth(1);
     this.#marks = this.add.graphics().setDepth(5);
     this.#netBehind = this.add.graphics().setDepth(ACTION + screenY(GOAL_LINE + 2.5));

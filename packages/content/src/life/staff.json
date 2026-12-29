@@ -1,0 +1,20 @@
+[
+["w01","physio",1,"Physiotherapy student","Student fizioterapije",70],
+["w02","physio",2,"Physiotherapist","Fizioterapeut",850],
+["w03","physio",3,"Physiotherapist of champions","Fizioterapeut šampiona",9500],
+["w04","cook",1,"Neighbour who cooks","Komšinica koja kuva",55],
+["w05","cook",2,"Private cook","Privatni kuvar",700],
+["w06","cook",3,"Chef with a tall hat","Šef sa visokom kapom",7800],
+["w07","trainer",1,"Fitness coach","Kondicioni trener",90],
+["w08","trainer",2,"Personal trainer","Lični trener",1100],
+["w09","trainer",3,"Trainer with a laboratory","Trener sa laboratorijom",12500],
+["w10","adviser",1,"Cousin who studied economics","Rođak ekonomista",60],
+["w11","adviser",2,"Financial adviser","Finansijski savetnik",1300],
+["w12","adviser",3,"Office with a view","Kancelarija sa pogledom",15000],
+["w13","driver",1,"Friend with a licence","Drug sa vozačkom",50],
+["w14","driver",2,"Driver","Vozač",600],
+["w15","driver",3,"Driver and bodyguard","Vozač i telohranitelj",6200],
+["w16","psychologist",1,"Good listener","Neko ko ume da sluša",65],
+["w17","psychologist",2,"Sports psychologist","Sportski psiholog",950],
+["w18","psychologist",3,"Psychologist of captains","Psiholog kapitena",8800]
+]

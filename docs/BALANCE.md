@@ -94,4 +94,26 @@ Bots from the first contract to the end, one of each position. The potential fol
 | avg  | 61-63         | 69-71 | 75-78 | 77-81 | 72-76 | 570-750 | 4-10  |
 | top  | 65-68         | 74-77 | 81-83 | 84-87 | 79-82 | 700-900 | 8-13  |
 
-The bots change clubs more often than people will. Wages are not balanced before M7.
+The bots change clubs more often than people will.
+
+## Life and money
+
+40 careers of a bot that lives in moderation: a home and a car that suit his income, boots that are not worn out, some staff, and
+something nice from time to time. Shares are in percent of everything earned after tax and the agent.
+
+| What                           | Share   |
+| ------------------------------ | ------- |
+| wages before tax               | 115-145 |
+| sponsors before tax            | 25-45   |
+| everyday life                  | 23      |
+| shopping, less what was sold   | 15-35   |
+| staff                          | 8       |
+| homes and vehicles             | 8       |
+| family                         | 4       |
+| saved at the end (plan: 15-35) | 30      |
+
+- Somebody who suddenly buys everything he can, at the age of 18, 20, 23, 26 or 29, owes money after 6 weeks (median of 200
+  cases, plan: 4-10). The middle half needs 5 to 11 weeks.
+- An event comes in about 56% of the weeks. The shortest time before the same one came again was 40 weeks.
+- Fame reaches about 20 at the age of 20 and 40 to 55 at the best age of an average player.
+- At the end of a season he starts a match with 5 to 12 points of energy less, depending on his home and his rest.

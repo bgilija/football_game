@@ -1,4 +1,9 @@
 import { clamp } from '../dmath.ts';
+import { createLife, Life } from '../life/life.ts';
+import { enter } from '../life/money.ts';
+import { remember } from '../life/people.ts';
+import { staffLevel } from '../life/things.ts';
+import { NO_LIFE, type LifeData, type LifeState } from '../life/types.ts';
 import type { Attributes } from '../match/attributes.ts';
 import { isMastered, ROUTINE_TRAINING, WORST_TRAINING, type Drill } from '../match/drills.ts';
 import type { Match, MatchSetup, SquadPlayer, TeamSide } from '../matchday/index.ts';
@@ -50,18 +55,18 @@ export const START_ABILITY = 38;
 /** From this age he may end his career. */
 export const RETIRE_FROM = 32;
 export const RETIRE_AT = 40;
-/** Energy that comes back in a week, plan section 10.1, and what a free day adds. */
+/** Energy that comes back in a week, plan section 10.1. */
 const WEEKLY_REST = 45;
-const DAY_OF_REST = 15;
 /** Share of what is missing that comes back on top, so that nobody runs empty for good. */
 const DEEP_REST = 0.25;
 const DRILL_COST = 8;
-const REST_VALUE = 0.5;
 /** The week before the clubs of a country change leagues: contracts and loans end. */
 const CLOSING_PHASE = 50;
 const WINTER = [21, 22, 23];
 const SUMMER = [42, 43, 44, 45, 46, 47, 48, 49];
 const MOST_OFFERS = 3;
+/** Percent. */
+const WET_MATCHES = 22;
 const YELLOWS_FOR_BAN = 5;
 
 const INJURIES: readonly (readonly [InjuryKind, weight: number, from: number, to: number])[] = [
@@ -73,7 +78,15 @@ const INJURIES: readonly (readonly [InjuryKind, weight: number, from: number, to
 ];
 
 /** Luck of the career, apart from the luck of the world. */
-const LUCK = { start: 60, role: 61, match: 62, injury: 63, offers: 64, season: 65 } as const;
+const LUCK = {
+  start: 60,
+  role: 61,
+  match: 62,
+  injury: 63,
+  offers: 64,
+  season: 65,
+  weather: 66,
+} as const;
 
 export type TeamKind = 'club' | 'youth' | 'nation';
 
@@ -136,8 +149,6 @@ export function createCareer(world: World, person: CareerPerson, club: number): 
     attributes,
     potential: Math.round(clamp(84 + rng.normal(0, 2), 79, 89) * 10) / 10,
     energy: 100,
-    trust: 50,
-    fans: 50,
     status: 'youth',
     recent: [],
     week: null,
@@ -151,15 +162,40 @@ export function createCareer(world: World, person: CareerPerson, club: number): 
     offers: [],
     nextOffer: 1,
     wantsAway: false,
-    earned: 0,
     season: emptyLine(season, club, false),
     history: [],
     awards: [],
     month: [],
     penalties: [],
     news: [],
+    life: createLife(world, person.nation, club),
     retired: null,
   };
+}
+
+/** What the save of a game from before life contains instead of it. */
+interface OldCareer {
+  life: LifeState | null;
+  trust?: number;
+  fans?: number;
+  earned?: number;
+}
+
+/** Share of the wages of the past that somebody has left. */
+const OLD_SAVINGS = 0.2;
+
+function addMissingLife(world: World, state: CareerState): void {
+  const old = state as OldCareer;
+  if (old.life) return;
+  const life = createLife(world, state.person.nation, world.state.club ?? 0);
+  life.relations.coach = old.trust ?? 50;
+  life.relations.fans = old.fans ?? 50;
+  enter(life, 'gifts', (old.earned ?? 0) * OLD_SAVINGS);
+  life.open = [];
+  old.life = life;
+  delete old.trust;
+  delete old.fans;
+  delete old.earned;
 }
 
 /** What a finished match says about the played person. */
@@ -183,10 +219,13 @@ export function performanceIn(match: Match): Performance | null {
 export class Career {
   readonly world: World;
   readonly state: CareerState;
+  readonly life: Life;
 
-  constructor(world: World, state: CareerState) {
+  constructor(world: World, state: CareerState, data: LifeData = NO_LIFE) {
     this.world = world;
     this.state = state;
+    addMissingLife(world, state);
+    this.life = new Life(this, data);
   }
 
   // Facts -------------------------------------------------------------------------------
@@ -227,17 +266,19 @@ export class Career {
   }
 
   get status(): Status {
-    const { person, trust, contract, loan } = this.state;
+    const { person, contract, loan, life } = this.state;
+    const trust = life.relations.coach;
     const promised = loan ? 'starter' : (contract?.status ?? 'reserve');
     const squad = squadAt(this.world, this.club);
     return statusFor(squad, person.position, this.ability, trust, promised, this.age);
   }
 
   /** What has to be decided before time goes on. */
-  get decision(): 'injury' | 'contract' | null {
-    const { injury, contract } = this.state;
+  get decision(): 'injury' | 'contract' | 'event' | null {
+    const { injury, contract, life } = this.state;
     if (contract === null) return 'contract';
-    return injury && injury.plan === null ? 'injury' : null;
+    if (injury && injury.plan === null) return 'injury';
+    return life.event ? 'event' : null;
   }
 
   /** The last season of his contract has come. */
@@ -262,6 +303,12 @@ export class Career {
     const { recent, person } = this.state;
     const average = recent.reduce((sum, rating) => sum + rating, 0) / Math.max(1, recent.length);
     return this.ability + (average - 6.7) * 3 - this.world.nation(person.nation);
+  }
+
+  /** Writes down something that he, and everybody else, should know. */
+  tell(news: News): void {
+    this.state.news.push(news);
+    this.life.hear(news);
   }
 
   myGoals(): MyGoals {
@@ -322,9 +369,12 @@ export class Career {
   matchSetup(engagement: Engagement): MatchSetup {
     const { role, appointment } = engagement;
     if (role === 'out') throw new Error('he is not in the squad');
-    const { person, attributes, energy, trust, penalties } = this.state;
+    const { person, penalties } = this.state;
     const { position, foot } = person;
+    const { relations } = this.state.life;
+    const ground = this.groundOf(engagement);
     const side = this.sideIn(engagement);
+    const atHome = side === 0 && engagement.team !== 'nation';
     const number = MY_NUMBERS[position];
     const [home, away] = this.peopleOf(engagement);
     const mine = (squad: readonly SquadPlayer[]): SquadPlayer[] =>
@@ -336,17 +386,29 @@ export class Career {
         side,
         number,
         position,
-        attributes,
+        attributes: this.life.attributes(ground),
         foot,
-        energy: energy / 100,
-        form: this.form,
-        trust: trust / 100,
+        energy: this.#energyFor(engagement) / 100,
+        form: clamp(this.form + (atHome ? this.life.homeSupport : 0), 0, 1),
+        trust: relations.coach / 100,
+        mates: relations.mates / 100,
       },
-      surface: 'dry',
+      surface: ground === 'wet' ? 'rain' : 'dry',
       windX: 0,
       windY: 0,
       penaltyHistory: penalties,
     };
+  }
+
+  /** Some matches are played in the rain, which other boots are made for. */
+  groundOf({ appointment }: Engagement): 'dry' | 'wet' {
+    return mixSeed(appointment.seed, LUCK.weather) % 100 < WET_MATCHES ? 'wet' : 'dry';
+  }
+
+  /** Energy at the kick-off, after the journey. */
+  #energyFor(engagement: Engagement): number {
+    const journey = this.life.journey(this.sideIn(engagement) === 0);
+    return Math.max(0, this.state.energy - journey);
   }
 
   #strengths(engagement: Engagement): [number, number] {
@@ -379,15 +441,16 @@ export class Career {
       return { tie, performance: null };
     }
     const mine = this.sideIn(engagement);
+    const own = this.life.attributes(this.groundOf(engagement));
     const pair = <T>(values: readonly [T, T]): readonly [T, T] =>
       mine === 0 ? values : [values[1], values[0]];
     const performance = perform(
       {
         position: this.state.person.position,
         role,
-        ability: this.ability,
-        stamina: this.state.attributes.stamina,
-        energy: this.state.energy,
+        ability: abilityOf(own, this.state.person.position),
+        stamina: own.stamina,
+        energy: this.#energyFor(engagement),
         strengths: pair([home, away]),
         score: pair(tie.score),
       },
@@ -408,6 +471,7 @@ export class Career {
     if (team !== 'nation' && s.banned > 0) s.banned--;
     if (!performance) {
       if (engagement.reason === 'coach' || engagement.reason === 'ban') s.week ??= IDLE_QUALITY;
+      this.life.afterMatch(engagement, tie, null);
       return;
     }
     const { rating, minutes, goals, assists, booked, sentOff } = performance;
@@ -428,23 +492,24 @@ export class Career {
       if (appointment.competition.type === 'league') s.month.push(rating);
       if (sentOff) s.banned = 1;
       else if (booked && ++s.yellows % YELLOWS_FOR_BAN === 0) s.banned = 1;
-      if (s.contract) s.earned += goals * s.contract.goalBonus;
+      if (s.contract) enter(s.life, 'bonus', goals * s.contract.goalBonus);
     } else {
       line.caps++;
       line.capGoals += goals;
     }
-    if (s.banned > 0 && senior) s.news.push({ kind: 'banned' });
+    if (s.banned > 0 && senior) this.tell({ kind: 'banned' });
     s.recent = [...s.recent, rating].slice(-10);
     const part = Math.min(1, minutes / 60);
     s.week = Math.max(s.week ?? 0, qualityOf(rating) * (0.4 + 0.6 * part));
     if (team !== 'nation') {
       const weight = senior ? (minutes > 45 ? 2.2 : 1.5) : 1.6;
-      s.trust = clamp(s.trust + (rating - 6.5) * weight, 0, 100);
+      this.life.relate('coach', (rating - 6.5) * weight);
     }
     if (team !== 'youth') {
-      s.fans = clamp(s.fans + (rating - 6.6) * 1.2 + goals * 0.7, 0, 100);
+      this.life.relate('fans', (rating - 6.6) * 1.2 + goals * 0.7);
     }
     s.energy = performance.energy;
+    this.life.afterMatch(engagement, tie, performance);
     this.#maybeInjured(appointment.seed, minutes);
   }
 
@@ -456,7 +521,8 @@ export class Career {
       (minutes / 90) *
       (1 + 2 * (1 - s.energy / 100)) *
       (this.age >= 31 ? 1.5 : 1) *
-      (s.fragile > 0 ? 5 : 1);
+      (s.fragile > 0 ? 5 : 1) *
+      (1 - this.life.comfort.safety);
     if (!rng.chance(risk)) return;
     const [kind, , from, to] =
       INJURIES[rng.weighted(INJURIES.map(([, weight]) => weight))] ?? INJURIES[0] ?? [];
@@ -469,7 +535,7 @@ export class Career {
       const pace = s.attributes.pace - rng.range(0.5, 2);
       s.attributes = { ...s.attributes, pace: Math.round(Math.max(1, pace) * 1000) / 1000 };
     }
-    s.news.push({ kind: 'injury', injury: kind, weeks });
+    this.tell({ kind: 'injury', injury: kind, weeks });
   }
 
   /** Weeks until he plays again when he takes the risk. */
@@ -490,18 +556,20 @@ export class Career {
   /** What the training of this week is worth so far. */
   get trainingValue(): number {
     const { done, best, focus } = this.state.training;
-    if (done) return done.value;
-    return isMastered(best[focus] ?? 0) ? ROUTINE_TRAINING : WORST_TRAINING;
+    const usual = isMastered(best[focus] ?? 0) ? ROUTINE_TRAINING : WORST_TRAINING;
+    const coached = staffLevel(this.state.life, this.life.items, 'trainer') * 0.04;
+    return (done?.value ?? usual) + coached;
   }
 
   get canTrain(): boolean {
-    const { training, injury, retired } = this.state;
-    return training.done === null && injury === null && retired === null;
+    const { training, injury, retired, life } = this.state;
+    const free = life.actions.left > 0 && training.done === null;
+    return free && injury === null && retired === null;
   }
 
   /** Writes down an exercise that was played. */
   train(drill: Drill, value: number): void {
-    if (!this.canTrain) return;
+    if (!this.life.act('training')) return;
     const { training } = this.state;
     training.done = { drill, value };
     training.focus = drill;
@@ -514,11 +582,6 @@ export class Career {
     const best = this.state.training.best[drill] ?? 0;
     if (!this.canTrain || !isMastered(best)) return;
     this.train(drill, ROUTINE_TRAINING);
-  }
-
-  rest(): void {
-    if (!this.canTrain) return;
-    this.state.training.done = { drill: 'rest', value: REST_VALUE };
   }
 
   // Contracts ---------------------------------------------------------------------------
@@ -589,12 +652,11 @@ export class Career {
     this.world.state.club = club;
     s.season = emptyLine(this.#firstSeason(club), club, loan);
     s.offers = [];
-    s.trust = 52;
-    s.fans = 50;
     s.banned = 0;
     s.yellows = 0;
     s.month = [];
     s.wantsAway = false;
+    this.life.move();
     s.status = this.status;
   }
 
@@ -612,21 +674,25 @@ export class Career {
     const s = this.state;
     if (s.wantsAway || s.loan || !s.contract) return;
     s.wantsAway = true;
-    s.trust = Math.max(0, s.trust - 12);
-    s.fans = Math.max(0, s.fans - 18);
+    this.life.relate('coach', -12);
+    this.life.relate('fans', -18);
+    remember(s.life.coach, 'wantedAway', -2, this.now);
   }
 
   #addOffer(offer: Offer | null, news: News['kind']): void {
     if (!offer) return;
     this.state.offers.push(offer);
-    this.state.news.push({ kind: news, club: offer.club });
+    this.tell({ kind: news, club: offer.club });
   }
 
   #newOffer(kind: Offer['kind'], club: number | null, weeks: number, rng: Rng): Offer | null {
     if (club === null) return null;
     const s = this.state;
     const id = s.nextOffer++;
-    return createOffer(this.world, club, this.#candidate(), kind, id, this.now + weeks, rng);
+    const offer = createOffer(this.world, club, this.#candidate(), kind, id, this.now + weeks, rng);
+    // A good agent gets more out of the talks.
+    const skill = (s.life.relations.agent - 50) * 0.002;
+    return { ...offer, limit: Math.max(1.02, offer.limit + skill) };
   }
 
   /** What clubs do about him in this week. */
@@ -642,7 +708,7 @@ export class Career {
     const renewed = s.offers.some(({ kind }) => kind === 'renewal');
     const grown = STATUSES.indexOf(status) > STATUSES.indexOf(own.status);
     const ending = own.until <= season;
-    if (!renewed && s.trust >= 35 && !s.wantsAway) {
+    if (!renewed && s.life.relations.coach >= 35 && !s.wantsAway) {
       if ((ending && (phase === 28 || phase === 43)) || (phase === 42 && grown && !ending)) {
         this.#addOffer(
           this.#newOffer('renewal', own.club, CLOSING_PHASE - phase - 1, rng),
@@ -663,7 +729,12 @@ export class Career {
       return;
     }
     if (candidate.ability < 47 && !s.wantsAway) return;
-    const interest = 0.1 + this.form * 0.22 + (s.wantsAway ? 0.45 : 0) + (ending ? 0.15 : 0);
+    const interest =
+      0.1 +
+      this.form * 0.22 +
+      (s.wantsAway ? 0.45 : 0) +
+      (ending ? 0.15 : 0) +
+      (s.life.relations.agent - 50) * 0.0015;
     if (!rng.chance(interest)) return;
     const wanted = reputedAbility(candidate) - 1 + rng.normal(0, 3);
     const club = findClub(world, candidate, wanted, 4, this.age < 19 ? 10 : 4, rng);
@@ -681,7 +752,7 @@ export class Career {
     const rng = this.#rng(LUCK.offers, this.now, 1);
     s.contract = null;
     s.offers = [];
-    s.news.push({ kind: 'free' });
+    this.tell({ kind: 'free' });
     const candidate = this.#candidate();
     const chosen: number[] = [];
     for (const [lower, near] of [
@@ -708,16 +779,16 @@ export class Career {
     if (s.retired) throw new Error('the career is over');
     if (this.decision) throw new Error(`a decision about the ${this.decision} is missing`);
     for (const engagement of this.engagements()) this.simulate(engagement, 0.85);
-    if (this.decision) this.recover('calm');
+    if (this.decision === 'injury') this.recover('calm');
     const { country, world } = this;
     const { week } = world.state;
     const phase = world.phase(country);
     this.#grow();
-    if (s.contract) s.earned += s.contract.wage;
     if (week % 4 === 3) this.#endMonth();
     if (phase === HONOURS_PHASE) this.#endCompetitions();
     if (phase === CLOSING_PHASE) this.#endSeason();
     if (week === WEEKS - 1) this.#endYear();
+    this.life.endWeek();
     world.advance();
     if (week === KNOCKOUT_WEEKS.at(-1)) this.#celebrateContinent();
     if (week === TOURNAMENT_WEEKS.at(-1)) this.#celebrateNation();
@@ -727,14 +798,15 @@ export class Career {
     const first = s.season.caps === 0 && s.history.every(({ caps }) => caps === 0);
     if (first && this.isInternational) {
       const called = this.world.nationAppointments(s.person.nation).length > 0;
-      if (called) s.news.push({ kind: 'called' });
+      if (called) this.tell({ kind: 'called' });
     }
     const { status } = this;
     if (status !== s.status) {
       const up = STATUSES.indexOf(status) > STATUSES.indexOf(s.status);
-      s.news.push({ kind: up ? 'promoted' : 'demoted', status });
+      this.tell({ kind: up ? 'promoted' : 'demoted', status });
       s.status = status;
     }
+    if (!s.retired) this.life.startWeek();
   }
 
   /** Training, matches, age and rest. */
@@ -748,22 +820,18 @@ export class Career {
       const training = s.injury ? 0 : this.trainingValue;
       const quality = s.injury ? 0 : (s.week ?? usual);
       const change = weeklyGrowth(this.ability, s.potential, age, training, quality);
-      const drill = s.training.done?.drill ?? s.training.focus;
-      const focus = drill === 'rest' ? null : drill;
+      const focus = s.training.done?.drill ?? s.training.focus;
       s.attributes = changeAbility(s.attributes, s.person.position, change, focus);
     }
-    const rested = s.training.done?.drill === 'rest' ? DAY_OF_REST : 0;
-    const slept = WEEKLY_REST + rested + (100 - s.energy) * DEEP_REST;
-    s.energy = Math.round(Math.min(100, s.energy + slept) * 10) / 10;
-    s.trust = Math.round((s.trust + (50 - s.trust) * 0.012) * 10) / 10;
-    s.fans = Math.round((s.fans + (50 - s.fans) * 0.008) * 10) / 10;
+    const slept = WEEKLY_REST + (100 - s.energy) * DEEP_REST;
+    s.energy = Math.round(this.life.sleep(s.energy, slept) * 10) / 10;
     s.training.done = null;
     s.week = null;
     if (s.fragile > 0) s.fragile--;
     if (s.injury && --s.injury.weeks <= 0) {
       if (s.injury.plan === 'early') s.fragile = 6;
       s.injury = null;
-      s.news.push({ kind: 'healthy' });
+      this.tell({ kind: 'healthy' });
     }
   }
 
@@ -771,7 +839,8 @@ export class Career {
     const { year, week } = this.world.state;
     // Seasons and years are named after the half in which they are decided.
     this.state.awards.push({ kind, year: week >= 26 ? year + 1 : year, of });
-    this.state.news.push({ kind: 'award', award: kind });
+    this.tell({ kind: 'award', award: kind });
+    enter(this.state.life, 'prizes', this.life.wage * PRIZES[kind]);
   }
 
   #endMonth(): void {
@@ -854,7 +923,7 @@ export class Career {
       const back = s.loan.club;
       s.loan = null;
       this.#move(back, false);
-      s.news.push({ kind: 'loanEnds', club: back });
+      this.tell({ kind: 'loanEnds', club: back });
     }
     if (this.age >= RETIRE_AT) this.retire();
   }
@@ -892,6 +961,19 @@ const TITLES: Readonly<Record<AwardKind, number>> = {
   cup: 30,
   continental: 90,
   nations: 150,
+};
+
+/** Money for awards, in weekly wages. */
+const PRIZES: Readonly<Record<AwardKind, number>> = {
+  playerOfTheMonth: 0.5,
+  teamOfTheSeason: 1,
+  topScorer: 2,
+  bestYoung: 1,
+  worldPlayer: 6,
+  league: 4,
+  cup: 2,
+  continental: 6,
+  nations: 6,
 };
 
 /** One number for a whole career, to compare it with others. */

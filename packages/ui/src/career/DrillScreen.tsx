@@ -8,7 +8,7 @@ import {
 } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
-import { translate, type Language, type MessageKey } from '../i18n/index.ts';
+import { decimal, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { MomentStage, type Play } from '../moment/MomentStage.tsx';
 import { MuteButton } from '../screens/MuteButton.tsx';
 
@@ -49,7 +49,7 @@ export function DrillScreen({ language, career, drill, onDone, onBack }: Props) 
       <main class="page" data-screen="drill-result" data-value={value}>
         <div class="scroll drill-result">
           <h2>{text(`drill.${drill}`)}</h2>
-          <p class={`big-value ${mood}`}>×{value.toFixed(2)}</p>
+          <p class={`big-value ${mood}`}>×{decimal(language, value, 2)}</p>
           <p>{text(`training.${mood}`)}</p>
           <button type="button" class="play" onClick={() => onDone(value)}>
             {text('match.continue')}

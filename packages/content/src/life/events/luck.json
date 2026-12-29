@@ -1,0 +1,61 @@
+[
+ {"id":"leftSock","who":null,"needs":"season","pause":130,"t":["First the left sock", "Prvo leva čarapa"],"x":["You have scored three times when the left sock went on first. Today you put the right one on first. The bus leaves in four minutes.", "Tri puta si dao gol kad si prvo obuo levu čarapu. Danas si prvo obuo desnu. Autobus kreće za četiri minuta."],"c":[
+  ["Start again from the beginning", "Počni ispočetka", "calm+3 coach-2", "You run after the bus, properly dressed.", "Trčiš za autobusom, propisno obučen."],
+  ["Wear two left ones", "Obuj dve leve", "calm+2 mates+2", "The kit man says that there are no left socks. You know better.", "Ekonom kaže da leve čarape ne postoje. Ti znaš bolje."],
+  ["Nonsense. Go", "Gluposti. Kreni", "calm-2 coach+1", "You think about your right foot until half-time.", "Do poluvremena misliš na desnu nogu.", {"chance": 0.5, "bad": "calm+4 coach+1", "badText": ["You play freely and forget all about it. A new age begins.", "Igraš slobodno i zaboravljaš na sve. Počinje novo doba."]}]
+ ]},
+ {"id":"blackCat","who":null,"needs":"season","pause":170,"t":["The cat on the pitch", "Mačka na terenu"],"x":["Before the kick-off a black cat walks across the pitch and sits down exactly on your spot.", "Pred početak crna mačka prelazi teren i seda tačno na tvoje mesto."],"c":[
+  ["Stroke it", "Pomazi je", "fans+5 calm+2", "It purrs over the stadium microphone. Forty rows go \"Ohh\".", "Prede preko mikrofona na stadionu. Četrdeset redova kaže: „Ooo“."],
+  ["Walk around it, three times", "Obiđi je tri puta", "calm+1 mates+2", "The opponents do it as well, to be on the safe side.", "Za svaki slučaj to rade i protivnici."],
+  ["Let the referee deal with it", "Neka to reši sudija", "calm-1 fans+1", "He shows it a card. It eats the card.", "Pokazuje joj karton. Ona ga pojede."]
+ ]},
+ {"id":"fortuneTeller","who":"mate","pause":210,"t":["Your future in a coffee cup", "Budućnost u šoljici kafe"],"x":["{name}'s aunt reads coffee cups. She looks into yours and says: \"I see a net. And a very large sandwich.\"", "{name} te vodi kod svoje tetke, koja gleda u šolju. Ona kaže: „Vidim mrežu. I ogroman sendvič.“"],"c":[
+  ["Ask on which side the net is", "Pitaj sa koje strane je mreža", "calm+3", "\"Left, low,\" she says. You remember it for the next penalty.", "„Levo, dole“, kaže. Pamtiš to za sledeći penal."],
+  ["Eat the sandwich as soon as possible", "Pojedi sendvič što pre", "energy+3 calm+2 mates+1", "Half of the prophecy is fulfilled.", "Pola proročanstva je ispunjeno."],
+  ["Drink tea from now on", "Od danas pij čaj", "calm+1 mates-1", "She reads tea leaves as well.", "Ona gleda i u čaj."]
+ ]},
+ {"id":"luckyBoots1","who":null,"needs":"season","pause":260,"t":["The boots with the hole", "Kopačke sa rupom"],"x":["Your old boots have a hole, but they know the way to goal. The kit man holds a bin bag.", "Stare kopačke imaju rupu, ali znaju put do gola. Ekonom drži kesu za smeće."],"c":[
+  ["Have them repaired", "Daj ih na popravku", "calm+3 money-0.05", "The shoemaker is 78 and sews a small ball into the lining.", "Obućar ima 78 godina i u postavu ušiva malu loptu.", {"next": "luckyBoots2", "in": 6}],
+  ["Bury them behind the goal", "Zakopaj ih iza gola", "calm+2 mates+3", "There is a minute's silence. The keeper gives a speech.", "Minut ćutanja. Golman drži govor.", {"next": "luckyBoots2", "in": 6}],
+  ["Throw them away", "Baci ih", "calm-3", "You take them out again. You throw them in again.", "Vadiš ih iz kese. Vraćaš ih u kesu."]
+ ]},
+ {"id":"luckyBoots2","who":null,"step":true,"t":["They are back", "Vratile su se"],"x":["The old boots are standing in front of your locker, cleaned and with new laces. Nobody admits to it.", "Stare kopačke stoje ispred tvog ormarića, očišćene i sa novim pertlama. Niko ne priznaje."],"c":[
+  ["Wear them for one training", "Obuj ih za jedan trening", "calm+4 energy+2", "Everything goes in. Then the hole comes back and says goodbye.", "Sve ulazi. Onda se vraća rupa i oprašta se."],
+  ["Thank everybody, one after the other", "Zahvali svima, redom", "mates+6", "It was the laundry lady. She blushes on behalf of the whole club.", "Bila je to gospođa iz perionice. Crveni u ime celog kluba."]
+ ]},
+ {"id":"seatNumber","who":null,"needs":"!youth season","pause":160,"t":["Seat number thirteen", "Sedište broj trinaest"],"x":["In the team bus only number thirteen is free. The last three who sat there missed a penalty on the same day.", "U autobusu je slobodno samo sedište trinaest. Poslednja trojica koji su tu sedeli istog dana su promašili penal."],"c":[
+  ["Sit down and smile", "Sedi i nasmeši se", "calm+3 mates+2", "Nothing happens, except that the seat is the only one with a working lamp.", "Ne dešava se ništa, osim što je to jedino sedište na kom radi lampica."],
+  ["Stand for two hours", "Stoj dva sata", "energy-4 calm+1", "You know every tree on the way now.", "Sada znaš svako drvo na putu."],
+  ["Paint over the number", "Prefarbaj broj", "mates+4 calm+1", "It is now seat twelve B. The curse needs a new address.", "Sada je to dvanaest B. Kletva mora da traži novu adresu."]
+ ]},
+ {"id":"fourLeaf","who":null,"pause":140,"t":["Four leaves", "Četiri lista"],"x":["In training you find a four-leaf clover, right where you should be marking somebody.", "Na treningu nalaziš detelinu sa četiri lista, baš tamo gde treba nekoga da čuvaš."],"c":[
+  ["Put it into your shin pad", "Stavi je u štitnik", "calm+4 coach-1", "He scores, but you have the clover.", "On daje gol, ali ti imaš detelinu."],
+  ["Give it to the reserve keeper", "Pokloni je rezervnom golmanu", "mates+5 calm+1", "He plays on Saturday for the first time in two years.", "U subotu igra prvi put posle dve godine."],
+  ["Leave it for the next one", "Ostavi je sledećem", "calm+2", "The mower finds it. It cuts very beautifully that day.", "Nalazi je kosilica. Tog dana kosi prelepo."]
+ ]},
+ {"id":"ritual","who":"mate","needs":"season weeks>=12","pause":190,"t":["The secret handshake", "Tajni pozdrav"],"x":["{name} wants a handshake for before the match. His proposal has fourteen steps and a jump.", "{name} hoće poseban pozdrav pred utakmicu. Njegov predlog ima četrnaest koraka i skok."],"c":[
+  ["Learn all fourteen", "Nauči svih četrnaest", "mates+7 energy-1", "The referee waits patiently until you are finished.", "Sudija strpljivo čeka da završite.", {"mem": 2}],
+  ["Shorten it to three", "Skrati ga na tri", "mates+4 calm+1", "Clap, elbow, nod. Children copy it in every playground.", "Šaka, lakat, klimanje. Deca ga oponašaju na svakom igralištu."],
+  ["A normal handshake will do", "Dovoljan je običan pozdrav", "mates-2", "He does the fourteen steps alone. The jump looks sad.", "On izvodi četrnaest koraka sam. Skok izgleda tužno."]
+ ]},
+ {"id":"oldCoin","who":null,"pause":250,"t":["A coin in the wash", "Novčić iz pranja"],"x":["In the pocket of your old shorts there is a coin from a country that no longer mints any.", "U džepu starog šortsa je novčić zemlje koja ih više ne kuje."],"c":[
+  ["Toss it for important decisions", "Bacaj ga za važne odluke", "calm+3", "Heads: pasta. Tails: pasta. It is a good coin.", "Pismo: testenina. Glava: testenina. Dobar novčić."],
+  ["Have it valued", "Odnesi ga na procenu", "money+0.6 calm+1", "The dealer puts on a second pair of glasses. That is a good sign.", "Trgovac stavlja i druge naočare. To je dobar znak.", {"chance": 0.5, "bad": "calm+1", "badText": ["\"Beautiful,\" he says. \"It is worth exactly one coffee.\"", "„Prelep“, kaže. „Vredi tačno jednu kafu.“"]}],
+  ["Throw it into the fountain", "Baci ga u fontanu", "calm+4", "You do not tell anybody the wish. It has to do with the top corner.", "Nikome ne govoriš želju. Ima veze sa rašljama."]
+ ]},
+ {"id":"mirrorBreak","who":null,"needs":"season","pause":200,"t":["Seven years", "Sedam godina"],"x":["The dressing room mirror falls down. Everybody looks at you, because you were the last to comb your hair.", "Ogledalo u svlačionici pada. Svi gledaju u tebe, jer si se poslednji češljao."],"c":[
+  ["Sweep up and laugh", "Pometi i nasmej se", "calm+2 mates+2", "For a week nobody knows what he looks like. The mood is excellent.", "Nedelju dana niko ne zna kako izgleda. Raspoloženje je odlično."],
+  ["Buy a new one, twice as big", "Kupi novo, duplo veće", "mates+5 money-0.15", "Now the defenders arrive ten minutes earlier.", "Odbrana sada dolazi deset minuta ranije."],
+  ["Blame the draught", "Okrivi promaju", "mates-2 calm+1", "Somebody hangs up a wanted poster: \"The draught\".", "Neko kači poternicu: „Promaja“."]
+ ]},
+ {"id":"pigeon","who":null,"needs":"season","pause":150,"t":["A gift from above", "Poklon odozgo"],"x":["Five minutes before the match a pigeon hits you on the shoulder. The kit man says it brings luck. He has brought no spare shirt.", "Pet minuta pred utakmicu golub te pogađa u rame. Ekonom kaže da to donosi sreću. Rezervni dres nije poneo."],"c":[
+  ["Wear it with pride", "Nosi to sa ponosom", "fans+3 calm+3", "The fans sing about the pigeon for ninety minutes.", "Navijači devedeset minuta pevaju o golubu."],
+  ["Swap shirts with the keeper", "Zameni dres sa golmanom", "mates+3 calm+1", "The referee needs a moment. So does the keeper.", "Sudiji treba trenutak. I golmanu."],
+  ["Look for the pigeon", "Potraži goluba", "calm-1 fans+2", "It sits on the scoreboard and knows nothing about anything.", "Sedi na semaforu i nema pojma ni o čemu."]
+ ]},
+ {"id":"dream","who":null,"pause":170,"t":["Three in the morning", "Tri ujutru"],"x":["You dream that the goal gets smaller each time you shoot. In the end it is a mouse hole, and the mouse is a good keeper.", "Sanjaš da se gol smanjuje kad god šutneš. Na kraju je mišja rupa, a miš je dobar golman."],"c":[
+  ["Get up and drink warm milk", "Ustani i popij toplo mleko", "calm+3 energy-1", "You sleep again. This time you play together with the mouse.", "Ponovo spavaš. Ovog puta miš je u tvom timu."],
+  ["Draw the dream", "Nacrtaj san", "calm+4 energy-2", "It hangs on the fridge. The coach studies it for a long time.", "Visi na frižideru. Trener ga dugo proučava."],
+  ["Go and shoot at a real goal", "Idi i šutiraj na pravi gol", "energy-6 calm+2 coach+2", "The night watchman keeps goal. He is no mouse, but almost.", "Noćni čuvar staje na gol. Nije miš, ali skoro."]
+ ]}
+]

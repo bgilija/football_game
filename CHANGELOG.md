@@ -33,3 +33,8 @@
   the national team, awards and a list of scorers.
 - Skipping a match asks first.
 - Supporters cheer or groan for goals in the running match, and a whistle ends it. The match log is larger.
+- Life between the matches: three actions a week, coach, partner, agent and teammates who remember what you did, 205 events
+  and 40 sequels in two languages, wages with taxes and costs, debts with ways out, a shop with 529 things from boots to an island, a home
+  and a wardrobe that show them, sponsors with conditions, and a newspaper about what really happened.
+- Some matches are played in the rain, for which other boots are made.
+- Long seasons make tired. Rest, a good home and staff help.

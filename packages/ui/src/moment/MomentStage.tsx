@@ -1,5 +1,5 @@
 import { isSuccess, type Cause, type Moment, type MomentSetup, type Outcome } from '@pk/core';
-import type { MomentGame, SoundName } from '@pk/game/moment';
+import type { Board, MomentCallbacks, MomentGame, SoundName } from '@pk/game/moment';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { translate, type Language, type MessageKey } from '../i18n/index.ts';
@@ -19,6 +19,8 @@ interface Props {
   readonly active?: boolean;
   readonly hints: boolean;
   readonly muted: boolean;
+  /** Advertisements around the pitch, read once. */
+  readonly boards?: readonly Board[] | undefined;
   readonly nextLabel: MessageKey;
   /** Words for the result, instead of those for a match. */
   readonly resultLabel?: (moment: Moment) => MessageKey;
@@ -64,7 +66,7 @@ export function MomentStage(props: Props) {
     // Phaser is large, so it loads only when a moment is played.
     void import('@pk/game/moment').then(({ MomentGame }) => {
       if (gone || !canvas.current) return;
-      game.current = new MomentGame(canvas.current, {
+      const callbacks: MomentCallbacks = {
         onPhase: (next, moment) => {
           current = moment;
           setPhase(next);
@@ -80,7 +82,8 @@ export function MomentStage(props: Props) {
         onFeint: (success) => {
           if (success) setFooled((count) => count + 1);
         },
-      });
+      };
+      game.current = new MomentGame(canvas.current, callbacks, latest.current.boards);
       const { sound } = game.current;
       // The tap that opened this screen already allows sound in most browsers. In the others
       // the next one does, wherever it lands.

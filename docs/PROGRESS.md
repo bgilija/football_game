@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M7 (life). M6 is finished.
+**Current milestone:** M8 (city and fun). M7 is finished.
 
 | Milestone | State       |
 | --------- | ----------- |
@@ -11,13 +11,14 @@
 | M4        | finished    |
 | M5        | finished    |
 | M6        | finished    |
-| M7–M14    | not started |
+| M7        | finished    |
+| M8–M14    | not started |
 
 ## Next step
 
-M7, plan sections 10.1 to 10.7: three actions a week, relations, 200 events, money with taxes and costs, shop, home,
-sponsors and news. `trust`, `fans`, `energy` and `earned` in `CareerState` are the beginnings of it. Build the system with a
-tenth of the content first. An independent review (12.4) is needed at the end.
+M8, plan sections 10.8 to 10.10: map of the city with at least 18 places, 16 mini games, hobbies, journeys, the casino with its
+switch, and at least 14 ways to earn money. The six weeks between seasons get five actions each. `Life.suggest` is the beginning
+of "Suggest a week". Businesses exist already without levels, managers and events of their own.
 
 ## Known bugs
 
@@ -32,3 +33,4 @@ None.
 - The owner played M3 on the same day. The remarks led to decisions 44-61, which wait for a second opinion:
   pace, kick button, small game for balls from the air, and play after rebounds.
 - M4 waits for the owner's opinion: length of a match, difficulty over a whole match, and the rating.
+- M6 and M7 wait for the owner's opinion: exercises, speed of progress, how often events come, and whether money feels right.

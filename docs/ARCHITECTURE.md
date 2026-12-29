@@ -9,13 +9,13 @@ app.config.ts ──► ui ──► game ──► core
 
 An arrow means "imports". `core` imports nothing, so bots can play thousands of matches in Node.
 
-| Package   | Responsibility                                              | State                 |
-| --------- | ----------------------------------------------------------- | --------------------- |
-| `core`    | physics, AI, match, world, career, life, economy, save      | up to career and save |
-| `content` | items, events, sponsors and leagues as JSON, with schemas   | world, crests, names  |
-| `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab     |
-| `ui`      | Preact screens in a DOM layer above the canvas, translation | match, career, world  |
-| `bots`    | automatic players and balance measurements                  | moments, matches      |
+| Package   | Responsibility                                              | State               |
+| --------- | ----------------------------------------------------------- | ------------------- |
+| `core`    | physics, AI, match, world, career, life, economy, save      | up to life and save |
+| `content` | items, events, sponsors and leagues as JSON, with schemas   | world, names, life  |
+| `game`    | Phaser scenes, input, camera, effects                       | moment scene, lab   |
+| `ui`      | Preact screens in a DOM layer above the canvas, translation | match, career, life |
+| `bots`    | automatic players and balance measurements                  | moments, matches    |
 
 Packages are npm workspaces that export TypeScript source. Vite bundles them for the app, and Node
 runs them directly by stripping types, so there is no separate build step for tools.
@@ -141,9 +141,8 @@ numbers into words with these changes applied. `npm run season -- RS 3` prints t
 
 `packages/core/src/career`: `CareerState` is plain data about the played person, and `Career` lets him live in a
 `World`. A week goes like this: `engagements()` tells which matches concern him and what the coach has in mind.
-Each is either played (`matchSetup`, then `finish`) or calculated (`simulate`). `train` or `rest` can be called
-once. `advance()` ends the week: growth, energy, contracts, offers, awards, and then `world.advance()`. It refuses to go
-on while `decision` is not null.
+Each is either played (`matchSetup`, then `finish`) or calculated (`simulate`). `advance()` ends the week: growth, energy,
+contracts, offers, awards, and then `world.advance()`. It refuses to go on while `decision` is not null.
 
 - `growth.ts`: the formula of plan section 9.2 and how a change is spread over the attributes.
 - `selection.ts`: status in the team and the squad with him in it. `performance.ts`: matches that nobody plays.
@@ -152,6 +151,25 @@ on while `decision` is not null.
 `state.news` collects what happened, and `ui/src/career/words.ts` turns it into sentences. `match/drills.ts` and
 `match/course.ts` hold the exercises. `packages/bots/src/careers.ts` plays whole careers without a screen, about
 three seconds each.
+
+## Life
+
+`packages/core/src/life`: `LifeState` is a part of `CareerState`, and `career.life` is the class `Life` around it. The content
+(`LifeData`: events, items, sponsors, news) is given to `Career` by the app, without words. Without it, as in many
+tests, nothing happens apart from wages and relations.
+
+- `life.ts`: actions (`act`), events (`answer`), shopping (`buy`, `sell`, `wear`, `moveTo`), debts (`rescue`), sponsors.
+  `endWeek()` closes the books and lets relations drift, `startWeek()` brings the new event and offers.
+- `money.ts`: `enter` is the only function that changes money. Every euro has a line, which `findFault` in `bots` checks.
+- `people.ts`: traits, memories and what they do to a relation. `effects.ts`: the short notation for effects and conditions.
+- `things.ts`: bonus, comfort and resale value of everything he owns. `sponsors.ts` and `stories.ts`: contracts and the news.
+
+`career.tell(news)` announces what happened. The same call lets the papers write about it.
+
+`packages/content/src/life` holds the content as JSON and `life.ts` reads it: `LIFE` is for the simulation, and `EVENT_WORDS`,
+`ITEM_INFO`, `SPONSOR_INFO` and `STORY_WORDS` are for the screens in `packages/ui/src/life`. `life-schema.ts` describes the files
+for the tests. [CONTENT_GUIDE.md](CONTENT_GUIDE.md) shows how to write an event or an item.
+`packages/game/src/art/people.ts` and `room.ts` draw faces, clothes and the home, `letters.ts` the names on the boards.
 
 ## On the screen
 
@@ -190,4 +208,4 @@ and fails if any threshold was loosened. Results of the independent reviews are 
 2. Add its texts to `i18n/en.ts` and `i18n/sr.ts`.
 3. Add it to `screens` in `tools/shots.ts` and test it with real touches in `tests/e2e`.
 
-Guides for adding an item and an event are written when those systems exist (M7).
+How to add an item, an event or a sponsor is described in [CONTENT_GUIDE.md](CONTENT_GUIDE.md).

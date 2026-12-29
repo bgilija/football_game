@@ -1,0 +1,60 @@
+[
+ {"id":"wrongMessage","who":null,"pause":150,"t":["Sent to the wrong group", "Poslato u pogrešnu grupu"],"x":["You wanted to send your mother a photo of your lunch. It went to the club channel with two hundred thousand followers. It is an ugly lunch.", "Hteo si majci da pošalješ sliku ručka. Otišla je na klupski kanal sa dvesta hiljada pratilaca. Ručak je ružan."],"c":[
+  ["Ask for better recipes", "Zatraži bolje recepte", "fans+6 calm+1", "You get 4,212 recipes and one offer of marriage from a cook aged ninety.", "Dobijaš 4.212 recepata i bračnu ponudu kuvarice od devedeset godina."],
+  ["Delete it", "Obriši", "calm-1 fans-1", "Too late. The lunch has its own account now.", "Kasno. Ručak sada ima svoj nalog."],
+  ["Post it again tomorrow", "Objavi ponovo i sutra", "fans+4 fame+0.7", "\"Ugly lunch at noon\" becomes a daily event.", "„Ružan ručak u podne“ postaje svakodnevni događaj."]
+ ]},
+ {"id":"troll1","who":null,"needs":"fame>=10","pause":220,"t":["The man with the cactus picture", "Čovek sa slikom kaktusa"],"x":["Somebody with a cactus as his picture writes under everything you do: \"My grandmother would have scored.\"", "Neko sa kaktusom na slici ispod svega što uradiš piše: „Moja baba bi to dala.“"],"c":[
+  ["Invite the grandmother", "Pozovi babu", "fans+6 media+3", "He goes quiet for a day. Then he writes: \"She says yes.\"", "Ceo dan ćuti. Onda piše: „Kaže da može.“", {"next": "troll2", "in": 2}],
+  ["Block him", "Blokiraj ga", "calm+2", "A second cactus appears. It is bigger.", "Pojavljuje se drugi kaktus. Veći."],
+  ["Answer with a cactus", "Odgovori kaktusom", "fans+3 calm+1", "You exchange cactuses for weeks. In a way you are friends.", "Nedeljama razmenjujete kaktuse. Na neki način ste drugari."]
+ ]},
+ {"id":"troll2","who":null,"step":true,"t":["Grandmother has a run-up", "Baba uzima zalet"],"x":["She is 84, wears tennis shoes and puts the ball on the spot. The cactus man films and is very quiet. The keeper looks at you for help.", "Ima 84 godine, nosi patike i namešta loptu na belu tačku. Čovek sa kaktusom snima i veoma je tih. Golman te gleda tražeći pomoć."],"c":[
+  ["\"Try to save it\"", "„Probaj da odbraniš“", "fans+7 fame+1.2", "He cannot. Bottom corner. She does not celebrate, she only nods.", "Ne može. Donji ugao. Ona se ne raduje, samo klima glavom."],
+  ["Stand in goal yourself", "Sam stani na gol", "fans+6 fame+1 calm+2", "She sends you the wrong way. The cactus writes: \"I told you so.\"", "Šalje te u pogrešnu stranu. Kaktus piše: „Lepo sam vam rekao.“"]
+ ]},
+ {"id":"danceVideo","who":"mate","pause":130,"t":["A dance in fifteen seconds", "Ples od petnaest sekundi"],"x":["{name} needs you for a dance video. The steps look simple. He has already done forty takes.", "{name} te zove za plesni snimak. Koraci deluju prosto. On ima već četrdeset pokušaja."],"c":[
+  ["Dance along", "Pleši", "mates+5 fans+4 energy-2", "Take 41 is perfect. In take 42 the coach walks through. They publish take 42.", "Snimak 41 je savršen. Kroz snimak 42 prolazi trener. Objavljuju 42."],
+  ["Hold the camera", "Drži kameru", "mates+3", "You film his feet. They have more followers than his face.", "Snimaš mu stopala. Imaju više pratilaca od lica."],
+  ["Invent your own dance", "Smisli svoj ples", "fame+0.8 fans+3 calm-1", "It looks as if you were looking for your keys. The world joins in.", "Izgleda kao da tražiš ključeve. Ceo svet te oponaša."]
+ ]},
+ {"id":"fakeAccount","who":null,"needs":"fame>=20","pause":200,"t":["There are two of you", "Ima vas dvojica"],"x":["Somebody is pretending to be you on the internet. He is funnier than you and answers faster.", "Neko se na internetu predstavlja kao ti. Duhovitiji je i brže odgovara."],"c":[
+  ["Report him", "Prijavi ga", "calm+2 fans-1", "He disappears. People ask why you are so serious lately.", "Nestaje. Ljudi pitaju zašto si u poslednje vreme tako ozbiljan."],
+  ["Hire him", "Zaposli ga", "fans+6 fame+1 money-0.2", "A student of geology. He now writes for you, and you carry his rocks.", "Student geologije. Sada piše za tebe, a ti mu nosiš kamenje."],
+  ["Challenge him to a quiz about yourself", "Izazovi ga na kviz o sebi", "fans+5 media+3 calm-1", "He wins. He knows your shoe size from primary school.", "Pobeđuje. Zna koji si broj cipela nosio u osnovnoj."]
+ ]},
+ {"id":"noPhone","who":"partner","pause":170,"t":["A weekend without screens", "Vikend bez ekrana"],"x":["{name} suggests: from Friday to Sunday no phone. Yours vibrates at the word \"phone\".", "{name} predlaže: od petka do nedelje bez telefona. Tvoj zavibrira na reč „telefon“."],"c":[
+  ["Lock it in the oven", "Zaključaj ga u rernu", "partner+8 calm+5", "You talk, cook and nearly bake the phone.", "Pričate, kuvate i umalo ispečete telefon.", {"mem": 2}],
+  ["Only until Saturday noon", "Samo do subote u podne", "partner+2 calm+2", "At 12.01 you know everything about everybody and nothing about the film you were watching.", "U 12.01 znaš sve o svima, a ništa o filmu koji ste gledali."],
+  ["\"I need it for work\"", "„Treba mi za posao“", "partner-5", "The work consists of videos of falling pandas.", "Posao su snimci pandi koje padaju.", {"mem": -1}]
+ ]},
+ {"id":"collector","who":null,"pause":210,"t":["The man with all your cards", "Čovek sa svim tvojim sličicama"],"x":["A fan writes that he owns 312 cards of you and is missing only one: the one on which you blink.", "Navijač piše da ima 312 tvojih sličica i da mu fali samo jedna: ona na kojoj žmuriš."],"c":[
+  ["Look for it at your parents' house", "Potraži je kod roditelja", "fans+5 family+2 energy-1", "It is in the cookery book, as a bookmark for \"Dumplings\".", "U kuvaru je, obeležava stranu sa knedlama."],
+  ["Blink for a new one", "Zažmuri za novu", "fans+4 calm+2", "Taken with his camera, signed with closed eyes.", "Slikano njegovim aparatom, potpisano zatvorenih očiju."],
+  ["Ask him why", "Pitaj ga zašto", "calm+1 fans+1", "\"Somebody has to,\" he answers. You think about it for days.", "„Neko mora“, odgovara. Danima misliš o tome."]
+ ]},
+ {"id":"password","who":"mate","pause":180,"t":["Your account speaks", "Tvoj nalog priča"],"x":["{name} has found your unlocked phone. In your name he has written to everybody: \"I am looking for a good rabbit.\"", "{name} je našao tvoj otključan telefon. U tvoje ime je svima napisao: „Tražim dobrog zeca.“"],"c":[
+  ["Accept the first rabbit", "Prihvati prvog zeca", "fans+5 calm+3 money-0.05", "He is called Offside and lives in the dressing room from now on.", "Zove se Ofsajd i od danas živi u svlačionici."],
+  ["Take revenge with his phone", "Osveti se njegovim telefonom", "mates+4", "He is now \"looking for somebody to iron\". Nineteen aunts apply.", "Sada on „traži nekog za peglanje“. Javlja se devetnaest tetaka.", {"mem": 1}],
+  ["Change your password to a sentence", "Promeni lozinku u celu rečenicu", "calm+1 mates-1", "It has forty-one letters. You can no longer get in yourself.", "Ima četrdeset jedno slovo. Sada ni ti ne možeš da uđeš."]
+ ]},
+ {"id":"review","who":null,"pause":190,"t":["Two stars out of five", "Dve zvezdice od pet"],"x":["On a website somebody rates your performances like restaurants: \"Warm, but too much salt. Long wait before the main course.\"", "Na jednom sajtu neko ocenjuje tvoje nastupe kao restorane: „Toplo, ali preslano. Dugo se čeka glavno jelo.“"],"c":[
+  ["Offer a dessert on the house", "Ponudi desert na račun kuće", "fans+4 calm+2", "You send him cake after the next goal. He gives three stars.", "Posle sledećeg gola šalješ mu tortu. Daje tri zvezdice."],
+  ["Rate him back", "Oceni i ti njega", "fans+3 media+1", "\"Good handwriting. Sits down too early.\" He frames it.", "„Lep rukopis. Prerano seda.“ On to uramljuje."],
+  ["Read no more reviews", "Ne čitaj više kritike", "calm+3", "You read one more. Then really no more.", "Pročitaš još jednu. Onda stvarno nijednu."]
+ ]},
+ {"id":"charityStream1","who":null,"needs":"fame>=15","pause":260,"t":["Twenty-four hours live", "Dvadeset četiri sata uživo"],"x":["You could play video games for a whole day and night in front of the camera, for a new ambulance.", "Mogao bi ceo dan i noć da igraš igrice pred kamerom, za novo vozilo hitne pomoći."],"c":[
+  ["Do it", "Uradi to", "fans+5 energy-10 fame+0.6", "At four in the morning you interview a plant. Donations rise.", "U četiri ujutru intervjuišeš biljku. Donacije rastu.", {"next": "charityStream2", "in": 2}],
+  ["Do it, but share it with the team", "Uradi to, ali podeli sa timom", "mates+4 fans+4 energy-4", "Everybody takes two hours. The keeper falls asleep, live, for two hours.", "Svako ima po dva sata. Golman spava, uživo, dva sata.", {"next": "charityStream2", "in": 2}],
+  ["Donate instead", "Radije uplati", "money-0.6 calm+1 fans+2", "The bonnet of the ambulance is yours, so to speak.", "Hauba vozila je, takoreći, tvoja."]
+ ]},
+ {"id":"charityStream2","who":null,"step":true,"t":["It has a siren", "Ima sirenu"],"x":["The ambulance is ready. The crew invites you for a ride and lets you choose one: front seat or siren.", "Vozilo je spremno. Ekipa te zove na vožnju i daje ti da biraš: prednje sedište ili sirenu."],"c":[
+  ["The siren", "Sirena", "calm+4 fans+3", "You have waited for this all your life.", "Čekao si ovo ceo život."],
+  ["Neither, carry a bag for a day", "Nijedno, nosi torbu ceo dan", "calm+3 fans+5 energy-4", "Eleven patients, one of them asks you for an injury report.", "Jedanaest pacijenata, a jedan te pita za izveštaj o povredama."]
+ ]},
+ {"id":"birthdayWish","who":null,"needs":"fame>=5","pause":160,"t":["Say hello to Mirko", "Pozdravi Mirka"],"x":["A lady asks for a video greeting: her husband Mirko turns seventy and has not missed a match since he was twelve.", "Gospođa traži video-čestitku: njen muž Mirko puni sedamdeset godina i od dvanaeste nije propustio utakmicu."],"c":[
+  ["Go there in person", "Otiđi lično", "fans+7 calm+4 energy-2", "Mirko opens the door, sees you and closes it again. He is putting on his good shirt.", "Mirko otvara vrata, ugleda te i ponovo ih zatvara. Oblači svečanu košulju."],
+  ["Record it with the whole team", "Snimi sa celim timom", "fans+5 mates+2", "You sing. Mirko plays it for the postman, the doctor and a parking warden.", "Pevate. Mirko je pušta poštaru, doktorki i čoveku koji piše kazne."],
+  ["Send a quick greeting", "Pošalji kratak pozdrav", "fans+2", "You say \"Happy birthday, Marko\". There is no second try.", "Kažeš: „Srećan rođendan, Marko“. Drugog pokušaja nema."]
+ ]}
+]

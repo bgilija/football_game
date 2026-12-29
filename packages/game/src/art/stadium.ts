@@ -1,7 +1,15 @@
 import { GOAL_LINE, PITCH_WIDTH } from '@pk/core';
 import type Phaser from 'phaser';
 import { PIXELS_PER_METRE, screenX, screenY } from '../projection.ts';
+import { eachPixel, textWidth } from './letters.ts';
 import { COLOR, css } from './palette.ts';
+
+/** An advertisement with its colours. */
+export interface Board {
+  readonly name: string;
+  readonly back: number;
+  readonly ink: number;
+}
 
 const S = PIXELS_PER_METRE;
 const MARGIN = 48;
@@ -28,12 +36,15 @@ function noise(x: number, y: number): number {
 }
 
 /** Pitch, boards and a full stand behind the goal. Returns the two frames of the crowd. */
-export function createStadium(scene: Phaser.Scene): Phaser.GameObjects.Image {
+export function createStadium(
+  scene: Phaser.Scene,
+  boards: readonly Board[],
+): Phaser.GameObjects.Image {
   const key = 'stadium';
   if (!scene.textures.exists(key)) {
     const texture = scene.textures.createCanvas(key, WIDTH, ABOVE + BELOW);
     if (!texture) throw new Error('cannot create the stadium');
-    drawStadium(texture.getContext());
+    drawStadium(texture.getContext(), boards);
     texture.refresh();
   }
   return scene.add.image(-WIDTH / 2, STADIUM_TOP, key).setOrigin(0);
@@ -42,9 +53,9 @@ export function createStadium(scene: Phaser.Scene): Phaser.GameObjects.Image {
 /** Top left corner of the drawing in the pitch frame of projection.ts. */
 export const STADIUM_LEFT = -WIDTH / 2;
 
-export function drawStadium(g: CanvasRenderingContext2D): void {
+export function drawStadium(g: CanvasRenderingContext2D, boards: readonly Board[] = []): void {
   drawPitch(g);
-  drawBoards(g);
+  drawBoards(g, boards);
   drawStand(g, 0);
 }
 
@@ -102,6 +113,8 @@ function drawPitch(g: CanvasRenderingContext2D): void {
     along(half, GOAL_LINE, GOAL_LINE - depth);
     along(-half, GOAL_LINE, GOAL_LINE - depth);
   }
+  // The penalty spot, wide and flat like something painted on the grass.
+  g.fillRect(X(0) - 2, Y(GOAL_LINE - 11), 5, 1);
   g.fillRect(X(0) - 1, Y(GOAL_LINE - 11) - 1, 3, 3);
   const arc = (centre: number, from: number, to: number): void => {
     for (let degrees = from; degrees <= to; degrees += 0.7) {
@@ -113,10 +126,16 @@ function drawPitch(g: CanvasRenderingContext2D): void {
   arc(0, 0, 360);
 }
 
-function drawBoards(g: CanvasRenderingContext2D): void {
+function drawBoards(g: CanvasRenderingContext2D, boards: readonly Board[]): void {
   const top = ABOVE - RUN_OFF - BOARD;
   const panel = 52;
   for (let i = 0; i * panel < WIDTH; i++) {
+    // Every second board belongs to one of his sponsors. The middle one is behind the goal.
+    const board = i % 2 === 0 ? boards[(i / 2) % Math.max(1, boards.length)] : undefined;
+    if (board) {
+      drawName(g, board, i * panel, top, panel - 1);
+      continue;
+    }
     const [back, front] = (
       [
         [COLOR.chalk, COLOR.red],
@@ -127,7 +146,6 @@ function drawBoards(g: CanvasRenderingContext2D): void {
     )[i % 4] ?? [COLOR.chalk, COLOR.red];
     g.fillStyle = css(back);
     g.fillRect(i * panel, top, panel - 1, BOARD);
-    // Plain patterns until invented sponsors exist (M7).
     g.fillStyle = css(front);
     const x = i * panel;
     if (i % 4 === 0) for (let d = 0; d < 5; d++) g.fillRect(x + 6 + d * 9, top + 3, 4, 3);
@@ -146,6 +164,22 @@ function drawBoards(g: CanvasRenderingContext2D): void {
   }
   g.fillStyle = 'rgba(20,37,28,0.45)';
   g.fillRect(0, top + BOARD, WIDTH, 2);
+}
+
+/** The name in the middle of its board, or its first word when it is too long. */
+function drawName(
+  g: CanvasRenderingContext2D,
+  { name, back, ink }: Board,
+  x: number,
+  top: number,
+  width: number,
+): void {
+  g.fillStyle = css(back);
+  g.fillRect(x, top, width, BOARD);
+  g.fillStyle = css(ink);
+  const text = textWidth(name) <= width - 2 ? name : (name.split(' ')[0] ?? '').slice(0, 12);
+  const left = x + Math.floor((width - textWidth(text)) / 2);
+  eachPixel(text, (dx, dy) => g.fillRect(left + dx, top + 1 + dy, 1, 1));
 }
 
 function drawStand(g: CanvasRenderingContext2D, frame: number): void {

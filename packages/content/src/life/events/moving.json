@@ -1,0 +1,31 @@
+[
+ {"id":"suitcase1","who":null,"needs":"weeks<8","pause":110,"t":["Everything in two suitcases", "Sve u dva kofera"],"x":["New club, new flat, two suitcases. In one there are clothes, in the other obviously somebody else's clothes.", "Novi klub, novi stan, dva kofera. U jednom je odeća, a u drugom očigledno tuđa odeća."],"c":[
+  ["Look for the owner", "Potraži vlasnika", "calm+2 fans+2 energy-1", "A tango dancer. He has been training in your tracksuit for two days.", "Plesač tanga. Dva dana trenira u tvojoj trenerci.", {"next": "suitcase2", "in": 2}],
+  ["Wear it on the first day", "Obuci to prvog dana", "mates+6 calm+1", "Glittering shirt, tight trousers. Nobody forgets your name.", "Svetlucava košulja, uske pantalone. Niko ne zaboravlja tvoje ime.", {"next": "suitcase2", "in": 2}],
+  ["Call the railway", "Zovi železnicu", "calm-2", "They have found your suitcase. It is having a better journey than you.", "Našli su tvoj kofer. Putuje lepše od tebe."]
+ ]},
+ {"id":"suitcase2","who":null,"step":true,"t":["The dancer gives thanks", "Plesač se zahvaljuje"],"x":["The tango dancer has found his suitcase and invites you to his performance. In the third dance he needs a partner. He is looking at you.", "Plesač tanga je dobio svoj kofer i zove te na nastup. Za treći ples mu treba partner. Gleda u tebe."],"c":[
+  ["Go up onto the stage", "Popni se na scenu", "fans+6 calm+4 fame+0.5", "He leads, you follow. It is your best passing game of the month.", "On vodi, ti pratiš. Tvoja najbolja saradnja ovog meseca."],
+  ["Applaud from row three", "Tapši iz trećeg reda", "calm+3", "He throws you a rose. It has a thorn, but a small one.", "Baca ti ružu. Ima trn, ali mali."]
+ ]},
+ {"id":"cityLost","who":null,"needs":"weeks<12","pause":130,"t":["The wrong tram", "Pogrešan tramvaj"],"x":["On the way to the stadium you have taken the wrong tram. The last stop is a lake with ducks. Training starts in twenty minutes.", "Na putu do stadiona ušao si u pogrešan tramvaj. Poslednja stanica je jezero sa patkama. Trening je za dvadeset minuta."],"c":[
+  ["Borrow a bicycle from an angler", "Pozajmi bicikl od pecaroša", "fans+4 energy-3 coach+2", "You arrive in time, with a fishing rod. He wants both back.", "Stižeš na vreme, sa štapom za pecanje. Pecaroš hoće oba nazad."],
+  ["Call and say where you are", "Zovi i reci gde si", "coach+1 mates+3 calm+1", "The whole team comes to the lake. Training between ducks.", "Ceo tim dolazi na jezero. Trening među patkama.", {"chance": 0.5, "bad": "coach-3 mates+2", "badText": ["\"At the lake,\" you say. You hear laughter, then the word \"laps\".", "„Na jezeru“, kažeš. Čuješ smeh, a onda reč „krugovi“."]}],
+  ["Run", "Trči", "energy-6 coach+4 calm+1", "You are warm when you arrive. The others are only starting.", "Stižeš zagrejan. Ostali tek počinju."]
+ ]},
+ {"id":"firstShirt","who":null,"needs":"weeks<6","pause":100,"t":["Your name on the shirt", "Tvoje ime na dresu"],"x":["The first shirt at the new club is ready. There is a letter too many in your name.", "Prvi dres u novom klubu je gotov. U tvom imenu je jedno slovo viška."],"c":[
+  ["Wear it like that", "Nosi ga tako", "fans+6 calm+2", "The fans pronounce the extra letter, very loudly.", "Navijači izgovaraju i to slovo, veoma glasno."],
+  ["Ask for a new one", "Traži novi", "calm+1", "On the new one there is a letter too few. The kit man goes home early.", "Na novom je jedno slovo manje. Ekonom ide ranije kući."],
+  ["Give the wrong one to your grandmother", "Pokloni pogrešan baki", "family+6 calm+1", "She unpicks the letter and keeps it in her purse.", "Baka opara slovo i čuva ga u novčaniku."]
+ ]},
+ {"id":"oldClubLetter","who":null,"needs":"weeks<40 seasons>=1","pause":240,"t":["Post from the old club", "Pošta iz starog kluba"],"x":["The gatekeeper of your old club has sent you a parcel: your slippers, a photo and a question: \"Do you eat enough?\"", "Portir starog kluba ti je poslao paket: tvoje papuče, sliku i pitanje: „Jedeš li dovoljno?“"],"c":[
+  ["Write back by hand", "Odgovori rukom pisanim pismom", "calm+5 fans+1", "From now on you both write on the first of the month. He tells you more than any newspaper.", "Od sada pišete jedan drugom svakog prvog. Od njega saznaješ više nego iz novina."],
+  ["Call him", "Zovi ga", "calm+3", "He puts you on speaker for the whole kitchen.", "Stavlja te na zvučnik za celu kuhinju."],
+  ["Put on the slippers", "Obuj papuče", "calm+4 energy+2", "They still know the way to the sofa.", "One i dalje znaju put do kauča."]
+ ]},
+ {"id":"welcomeSong","who":"mate","needs":"weeks<10 !youth","pause":90,"t":["Whoever is new has to sing", "Ko je nov, mora da peva"],"x":["The custom of the house: whoever is new climbs onto a chair and sings. {name} hands you a banana as a microphone.", "Kućni običaj: ko je nov, penje se na stolicu i peva. {name} ti daje bananu umesto mikrofona."],"c":[
+  ["A lullaby from home", "Uspavanka iz tvog kraja", "mates+7 calm+2", "It becomes quite silent. Then the biggest defender asks for the second verse.", "Nastaje potpuna tišina. Onda najveći štoper traži drugu strofu.", {"mem": 2}],
+  ["Something everybody knows", "Nešto što svi znaju", "mates+5", "Everybody sings. The chair gives way in the chorus.", "Svi pevaju. Stolica popušta na refrenu."],
+  ["Eat the microphone", "Pojedi mikrofon", "mates+4 calm+2 energy+1", "That had never happened before. It is now the new custom.", "To se nikad ranije nije desilo. Sada je to novi običaj."]
+ ]}
+]

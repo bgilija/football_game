@@ -12,7 +12,7 @@ import {
 } from '@pk/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
-import { translate, type Language, type MessageKey } from '../i18n/index.ts';
+import { decimal, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { MomentStage, type Play } from '../moment/MomentStage.tsx';
 import { MomentPreparer } from '../moment/prepare.ts';
 import { MuteButton } from '../screens/MuteButton.tsx';
@@ -169,6 +169,7 @@ export function LiveMatch(props: LiveProps) {
           active={stage === 'moment'}
           hints={(me?.moments ?? 0) < HINTED_MOMENTS}
           muted={muted}
+          boards={fixture.boards}
           nextLabel="match.continue"
           autoNextMs={RESULT_MS}
           onSound={(play) => {
@@ -341,7 +342,7 @@ function MyLine({ language, match }: { readonly language: Language; readonly mat
   return (
     <div class={`my-line ${me.onPitch ? '' : 'idle'}`}>
       <p>
-        {text('match.rating')} <b>{me.rating.toFixed(1)}</b>
+        {text('match.rating')} <b>{decimal(language, me.rating, 1)}</b>
       </p>
       {me.onPitch ? (
         <p class="energy">

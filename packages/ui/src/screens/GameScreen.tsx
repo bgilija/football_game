@@ -1,13 +1,14 @@
 import { EMPTY_PACK, readPack, writePack, type ClubEdit, type NamePack } from '@pk/content/pack';
+import { LIFE } from '@pk/content/life';
 import { WORLD, WORLD_CLUBS, WORLD_COUNTRIES } from '@pk/content/world';
 import {
   Career,
   COMPUTER_HAND,
   createCareer,
   createWorld,
-  HONOURS_PHASE,
   performanceIn,
   World,
+  type Category,
   type Confederation,
   type Drill,
   type Engagement,
@@ -21,6 +22,15 @@ import { PlayerPage } from '../career/PlayerPage.tsx';
 import { HallPage, RetiredPage } from '../career/RetiredPage.tsx';
 import { TrainingPage } from '../career/TrainingPage.tsx';
 import { translate, type Language, type MessageKey } from '../i18n/index.ts';
+import { EventPage } from '../life/EventPage.tsx';
+import { HomePage, WardrobePage } from '../life/HomePage.tsx';
+import { LifePage, type LifePlace } from '../life/LifePage.tsx';
+import { MoneyPage } from '../life/MoneyPage.tsx';
+import { PaperPage } from '../life/PaperPage.tsx';
+import { PeoplePage } from '../life/PeoplePage.tsx';
+import { CategoryPage, ShopPage } from '../life/ShopPage.tsx';
+import { SponsorsPage } from '../life/SponsorsPage.tsx';
+import { WeekPage } from '../life/WeekPage.tsx';
 import type { Fixture } from '../match/fixture.ts';
 import { LiveMatch } from '../match/LiveMatch.tsx';
 import { ClubPage } from '../world/ClubPage.tsx';
@@ -153,6 +163,11 @@ type View =
   | { readonly page: 'player' }
   | { readonly page: 'training' }
   | { readonly page: 'drill'; readonly drill: Drill }
+  | { readonly page: 'week' }
+  | { readonly page: 'event' }
+  | { readonly page: 'life' }
+  | { readonly page: LifePlace }
+  | { readonly page: 'category'; readonly category: Category; readonly mine: boolean }
   | { readonly page: 'offers' }
   | { readonly page: 'talks'; readonly id: number };
 
@@ -173,7 +188,7 @@ interface Playing {
 function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
   const [career] = useState(() => {
     const { world, career: state } = structuredClone(game);
-    return new Career(new World(WORLD, world), state);
+    return new Career(new World(WORLD, world), state, LIFE);
   });
   const { world, state } = career;
   const [interrupted, setInterrupted] = useState(game.match);
@@ -203,27 +218,21 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
   const close = (): void => setPath(path.slice(0, -1));
   const home = (): void => setPath([{ page: 'season' }]);
 
-  /** Lets weeks pass until something needs him: a match, news, or a decision. */
-  const passWeeks = (): void => {
-    while (!career.decision && !state.retired) {
-      career.advance();
-      const ends = world.phase(career.country) === HONOURS_PHASE;
-      if (ends || state.news.length > 0 || career.engagements().length > 0) return;
-    }
-  };
-
+  /** Ends the week, unless somebody still waits for an answer. */
   const forward = (): void => {
+    if (career.decision || state.retired) return;
     state.news = [];
-    passWeeks();
+    career.advance();
     setInterrupted(null);
     save(null);
   };
 
-  /** After a match: the next one of this week, or the weeks that follow. */
-  const finish = (result: LastResult): void => {
-    setLast(result);
+  /** After a match: what is left of this week, or the next one when nothing is. */
+  const finish = (result: Omit<LastResult, 'week'>): void => {
+    setLast({ ...result, week: career.now });
     setInterrupted(null);
-    if (!career.decision && career.engagements().length === 0) passWeeks();
+    const over = career.engagements().length === 0 && career.life.state.actions.left === 0;
+    if (over && !career.decision && !state.retired) career.advance();
     save(null);
   };
 
@@ -359,11 +368,6 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
             save();
             home();
           }}
-          onRest={() => {
-            career.rest();
-            save();
-            home();
-          }}
           onBack={close}
         />
       );
@@ -379,6 +383,115 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
             home();
           }}
           onBack={home}
+        />
+      );
+    case 'week':
+      return (
+        <WeekPage
+          career={career}
+          names={names}
+          onAct={(action) => {
+            career.life.act(action);
+            save();
+          }}
+          onTraining={() => open({ page: 'training' })}
+          onSuggest={() => {
+            career.life.suggest();
+            save();
+          }}
+          onBack={close}
+        />
+      );
+    case 'event':
+      return <EventPage career={career} names={names} onAnswer={() => save()} onBack={home} />;
+    case 'life':
+      return (
+        <LifePage
+          career={career}
+          names={names}
+          onOpen={(place) => open({ page: place })}
+          onBack={close}
+        />
+      );
+    case 'people':
+      return <PeoplePage career={career} names={names} onBack={close} />;
+    case 'paper':
+      return <PaperPage career={career} names={names} onBack={close} />;
+    case 'money':
+      return (
+        <MoneyPage
+          career={career}
+          names={names}
+          onSupport={(support) => {
+            career.life.state.support = support;
+            save();
+          }}
+          onRescue={(way) => {
+            career.life.rescue(way);
+            save();
+          }}
+          onSell={() => open({ page: 'shop' })}
+          onBack={close}
+        />
+      );
+    case 'sponsors':
+      return (
+        <SponsorsPage
+          career={career}
+          names={names}
+          onSign={(sponsor) => {
+            career.life.sign(sponsor);
+            save();
+          }}
+          onRefuse={(sponsor) => {
+            career.life.refuse(sponsor);
+            save();
+          }}
+          onBack={close}
+        />
+      );
+    case 'shop':
+      return (
+        <ShopPage
+          career={career}
+          names={names}
+          onCategory={(category) => open({ page: 'category', category, mine: false })}
+          onBack={close}
+        />
+      );
+    case 'home':
+      return (
+        <HomePage
+          career={career}
+          names={names}
+          onCategory={(category, mine) => open({ page: 'category', category, mine })}
+          onBack={close}
+        />
+      );
+    case 'wardrobe':
+      return (
+        <WardrobePage
+          career={career}
+          names={names}
+          onCategory={(category, mine) => open({ page: 'category', category, mine })}
+          onBack={close}
+        />
+      );
+    case 'category':
+      return (
+        <CategoryPage
+          key={view.category}
+          career={career}
+          names={names}
+          category={view.category}
+          mine={
+            view.mine &&
+            career.life.state.owned.some(
+              ({ id }) => career.life.item(id).category === view.category,
+            )
+          }
+          onChange={() => save()}
+          onBack={close}
         />
       );
     case 'offers':
@@ -444,7 +557,11 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
             career.recover(plan);
             save();
           }}
-          onTraining={() => open({ page: 'training' })}
+          onWeek={() => open({ page: 'week' })}
+          onEvent={() => open({ page: 'event' })}
+          onLife={() => open({ page: 'life' })}
+          onPaper={() => open({ page: 'paper' })}
+          onMoney={() => open({ page: 'money' })}
           onOffers={() => open({ page: 'offers' })}
           onPlayer={() => open({ page: 'player' })}
           onClub={openClub}

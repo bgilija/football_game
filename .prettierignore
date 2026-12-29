@@ -5,3 +5,4 @@ artifacts/
 test-results/
 playwright-report/
 packages/content/src/world.json
+packages/content/src/life/**/*.json

@@ -198,3 +198,34 @@ Newest last. Each entry: what, why, alternative.
     on the pitch are not repeated. The chant therefore begins with the kick-off and not with the first moment.
 98. **The log shows at least five events on the smallest phone.** The newest is on top, marked, and drops in from above.
     Older ones fade and can be reached by scrolling.
+99. **What he does with a week is optional.** Three actions, two in a week with two matches. What is not used is lost, and
+    "Suggest a week" fills it for those who only want to play. After the last match the week stays open while
+    actions are left, so nobody loses them by playing first. Every week now stops, also in the summer.
+100. **Training is one of the actions**, once a week. A day of rest is an action of its own.
+101. **An event waits until the week ends.** Matches can be played before it is answered. The effects of a choice are
+     hinted at in words that are made from the numbers, so that a hint can never be wrong.
+102. **Only events that come by themselves count towards the 200.** The 40 later steps of chains are extra. An event
+     comes in about half of the weeks. The same one needs at least 40 weeks before it can come again.
+103. **Money in events is counted in weekly wages**, so that a choice hurts a boy and a star alike.
+104. **People remember answers.** Coach, partner, agent and three teammates keep twelve memories. Together these decide where
+     the relation drifts to when nobody looks after it. The strongest one is shown when an event is about that person.
+105. **The coach of a club changes every three to five seasons**, known from the seed. The new one knows nothing.
+106. **The tiredness of a long season** (up to 30 points) is not slept away. Full recovery every week, as section 10.1 gives
+     it, would have made rest, homes, cooks and physiotherapists useless.
+107. **Boots have a ground because one match in five is played in the rain.** The pitch looks the same until M10. Boots on the
+     wrong ground help half as much.
+108. **Buying needs no action.** The action "shopping tour" makes everything 12% cheaper for a week instead.
+109. **Bank and staff look at the income.** Instalments may take half of it and wages of staff 45%. The first
+     instalment comes after four weeks. Somebody who buys everything is below zero after 6 weeks (median).
+110. **After ten weeks below zero the bank sells things** until the debt is gone and turns the rest into a repayment
+     plan. Whoever acts before can sell things himself, agree on a plan, or borrow from the agent.
+111. **Nothing about collections is saved from week to week.** Their value follows from the seed and the date.
+112. **Partners are met from the age of 18**, by going out. Whom he wants to meet is asked once. The texts never say
+     whether the partner is a woman or a man.
+113. **Sponsors ask for one promise and one appearance in nine weeks.** One appearance covers two contracts. At most
+     five contracts at a time and one in each field.
+114. **Old saves get a life** with the opinions they had and a fifth of all wages as savings.
+115. **All 245 events were read by two independent readers**, who corrected 270 places, most of them too literal Serbian.
+     The plan asks for a tenth. The first sample was not good enough to stop there.
+116. **Every kind of thing has a picture of 12 x 12 pixels** in `things.ts`, tinted with the colour of the thing. The first
+     review found that a shop without pictures looks like a list of data.

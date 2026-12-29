@@ -1,0 +1,114 @@
+[
+ {"id":"music","who":"mate","t":["The dressing room speaker", "Zvučnik u svlačionici"],"x":["{name} hands you the speaker before the match. Fifteen people look at you and wait for the first song.", "{name} ti pruža zvučnik pred utakmicu. Petnaest ljudi gleda u tebe i čeka prvu pesmu."],"c":[
+  ["Something everybody can shout", "Nešto što svi mogu da urlaju", "mates+5 calm+1", "By the second chorus even the kit man is on the bench, singing.", "Na drugom refrenu i ekonom stoji na klupi i peva.", {"mem": 1}],
+  ["My own favourite, eleven minutes long", "Moja omiljena, traje jedanaest minuta", "calm+3 mates-3", "You feel wonderful. The others ask whether it is still the same song.", "Ti se osećaš divno. Ostali pitaju da li je to i dalje ista pesma."],
+  ["Silence, I am concentrating", "Tišina, koncentrišem se", "calm+2 mates-2 coach+2", "The coach nods. Somebody quietly calls you Professor from now on.", "Trener klima glavom. Neko te od danas potiho zove Profesor."]
+ ]},
+ {"id":"lateBus","who":"mate","t":["Four minutes to nine", "Četiri minuta do devet"],"x":["Training starts at nine. {name} calls from a bus stop: the bus is not coming, and the last fine still hurts.", "Trening počinje u devet. {name} zove sa stanice: autobus ne dolazi, a prošla kazna još boli."],"c":[
+  ["Turn around and fetch him", "Vrati se po njega", "mates+6 coach-3 energy-2", "You arrive together, late and out of breath. The coach only points at the clock.", "Stižete zajedno, zadihani i kasno. Trener samo pokazuje na sat.", {"mem": 2}],
+  ["Tell the coach he is on his way", "Reci treneru da je na putu", "mates+2 coach+1", "The truth works better than expected. He runs one lap and that is it.", "Istina prolazi bolje nego što se očekivalo. Trči jedan krug i gotovo."],
+  ["Pretend the call broke up", "Pravi se da se veza prekida", "mates-5 calm-1", "\"Hello? Hello?\" he says all week, every time he passes you.", "„Halo? Halo?“, govori cele nedelje kad god prođe pored tebe.", {"mem": -1}]
+ ]},
+ {"id":"prankShoes","who":"mate","t":["Your shoes are on the roof", "Tvoje cipele su na krovu"],"x":["After training your shoes are gone. They are standing on the roof, neatly, side by side. {name} studies the ceiling.", "Posle treninga nema tvojih cipela. Stoje na krovu, uredno, jedna pored druge. {name} proučava plafon."],"c":[
+  ["Climb up and take a bow", "Popni se i pokloni se", "mates+5 fans+1", "Applause from the car park. A photo of it hangs on the wall by Friday.", "Aplauz sa parkinga. Do petka slika već visi na zidu."],
+  ["Fill his bag with whistles", "Napuni mu torbu pištaljkama", "mates+3 calm+2", "Eleven whistles roll out on the team bus. Peace is declared.", "Jedanaest pištaljki ispada u klupskom autobusu. Proglašen je mir.", {"mem": 1}],
+  ["Go home in flip-flops, in silence", "Idi kući u papučama, bez reči", "mates-3 calm-1", "It rains, of course. The shoes come back with an apology drawn on the box.", "Naravno, pada kiša. Cipele stižu nazad, sa izvinjenjem na kutiji."]
+ ]},
+ {"id":"benchCall","who":"coach","needs":"season !injured energy<60","pause":80,"t":["Two minutes left", "Još dva minuta"],"x":["Your legs are heavy when {name} waves from the touchline in a training match: \"You. Two more minutes, up front.\"", "Noge su ti teške kad {name} maše sa aut-linije na treningu: „Ti. Još dva minuta, u napad.“"],"c":[
+  ["Go in and run", "Uđi i trči", "coach+6 energy-9", "You touch the ball once. The coach remembers the forty sprints without it.", "Loptu dodiruješ jednom. Trener pamti četrdeset sprinteva bez nje.", {"mem": 2}],
+  ["Say honestly that you are empty", "Reci iskreno da si prazan", "coach-1 energy+3", "He looks at you for a long time and writes something down. Then he sends you to the bath.", "Gleda te dugo i nešto zapisuje. Onda te šalje u kadu."],
+  ["Tie your laces very slowly", "Vezuj pertle veoma sporo", "coach-7 calm-1", "The final whistle goes while you are on the second bow. {name} has seen everything.", "Dok vežeš drugu mašnicu, svira se kraj. {name} je sve video.", {"mem": -3, "flag": "laces"}]
+ ]},
+ {"id":"lacesAgain","who":"coach","needs":"flag:laces season","pause":300,"t":["A present from the coach", "Poklon od trenera"],"x":["{name} puts a small box on your seat. Inside are laces and a note: \"For next time. Practise at home.\"", "{name} ti stavlja kutijicu na mesto. Unutra su pertle i poruka: „Za sledeći put. Vežbaj kod kuće.“"],"c":[
+  ["Laugh and apologise properly", "Nasmej se i izvini se kako treba", "coach+7 calm+1", "He was waiting for it. \"Everybody gets one,\" he says.", "To je i čekao. „Svako ima pravo na jednu“, kaže.", {"mem": 2}],
+  ["Wear them in the next match", "Uveži ih za sledeću utakmicu", "coach+3 mates+3", "The whole bench sees the bright red laces. So does the coach, who hides a smile.", "Cela klupa vidi crvene pertle. I trener, koji krije osmeh."],
+  ["Ask whether he has nothing better to do", "Pitaj ga zar nema pametnija posla", "coach-6", "He has. He writes the team sheet, slowly.", "Ima. Piše sastav, polako.", {"mem": -2}]
+ ]},
+ {"id":"secretSpeech1","who":"mate","needs":"season","pause":90,"t":["A speech nobody ordered", "Govor koji niko nije tražio"],"x":["The captain has lost his voice. {name} whispers that somebody has to talk to the team before Saturday, and that you have a nice voice.", "Kapiten je izgubio glas. {name} šapuće da neko mora da se obrati timu pre subote, a da ti imaš lep glas."],"c":[
+  ["Fine. I will prepare something", "Dobro. Pripremiću nešto", "calm-1 mates+2", "You write three pages at night. They contain the word \"heart\" nineteen times.", "Noću pišeš tri strane. U njima se devetnaest puta pominje reč „srce“.", {"next": "secretSpeech2", "in": 1}],
+  ["Let the keeper do it", "Neka to uradi golman", "mates-1 calm+1", "The keeper speaks for four seconds: \"Don't let them shoot.\" It is not bad advice.", "Golman govori četiri sekunde: „Ne dajte im da šutiraju.“ I nije loš savet."]
+ ]},
+ {"id":"secretSpeech2","who":"mate","step":true,"t":["Three pages about the heart", "Tri strane o srcu"],"x":["Everybody is silent and looks at you. {name} gives you a thumbs-up. Your paper is upside down.", "Svi ćute i gledaju u tebe. {name} ti podiže palac. Papir ti je naopako okrenut."],"c":[
+  ["Throw it away and speak freely", "Baci ga i pričaj kako znaš", "mates+8 fans+1 calm+2", "You talk about your first muddy pitch. Two people pretend to have something in their eye.", "Pričaš o svom prvom blatnjavom terenu. Dvojica se prave da im je nešto upalo u oko.", {"chance": 0.65, "bad": "mates+1 calm-3", "badText": ["You begin with \"Well\" and end with \"Well\". They clap anyway, out of kindness.", "Počinješ sa „Pa“ i završavaš sa „Pa“. Ipak ti tapšu, iz dobrote."], "mem": 2}],
+  ["Read it, word by word", "Čitaj, reč po reč", "mates+3 coach+2", "After the twelfth \"heart\" somebody starts counting aloud. By nineteen all of them do.", "Posle dvanaestog „srca“ neko počinje glasno da broji. Do devetnaestog broje svi."]
+ ]},
+ {"id":"number","who":"mate","needs":"season weeks>=8","pause":160,"t":["The shirt number", "Broj na dresu"],"x":["{name} wants your shirt number. It was his father's, he says, and offers you his place by the radiator in return.", "{name} želi tvoj broj na dresu. Nosio ga je njegov otac, kaže, i zauzvrat ti nudi svoje mesto pored radijatora."],"c":[
+  ["Talk to the kit man about a second shirt", "Dogovori sa ekonomom još jedan dres", "mates+4", "In training you both wear it. The coach needs a week to stop shouting at the wrong one.", "Na treningu ga nosite obojica. Treneru treba nedelja da prestane da viče na pogrešnog.", {"mem": 2}],
+  ["Only for the place by the radiator", "Samo zbog mesta pored radijatora", "mates+5 energy+3 fans-1", "Warm feet all winter. The fan shop has forty shirts too many.", "Topla stopala cele zime. Prodavnica ima četrdeset dresova viška.", {"mem": 2}],
+  ["The number stays with me", "Broj ostaje kod mene", "mates-4 calm+1", "He understands. He also moves your towel into the draught.", "On razume. Ipak ti premešta peškir na promaju.", {"mem": -1}]
+ ]},
+ {"id":"barber","who":"mate","pause":120,"t":["The dressing room barber", "Berberin iz svlačionice"],"x":["{name} has watched three videos and bought clippers. He is looking for the first volunteer.", "{name} je odgledao tri snimka i kupio mašinicu. Traži prvog dobrovoljca."],"c":[
+  ["Sit down, what can go wrong", "Sedi, šta može da se desi", "mates+6 calm-1", "A lot, as it turns out. Everybody signs the bald patch.", "Mnogo toga, kako se ispostavilo. Svi se potpisuju na ćelavo mesto.", {"mem": 2}],
+  ["Offer him the kit man", "Ponudi mu ekonoma", "mates+2", "The kit man has never looked better. Now {name} works by appointment only.", "Ekonom nikad nije izgledao bolje. Sada {name} radi samo uz zakazivanje."],
+  ["Hide the clippers", "Sakrij mašinicu", "mates-1 calm+1", "They turn up in the coach's drawer. Nobody asks.", "Pojavljuju se u trenerovoj fioci. Niko ništa ne pita."]
+ ]},
+ {"id":"quizNight","who":"mate","pause":100,"t":["Quiz on the team bus", "Kviz u klupskom autobusu"],"x":["Four hours on the motorway. {name} holds a quiz, and you are captain of the back rows. Last question: how tall is a corner flag?", "Četiri sata autoputa. {name} vodi kviz, a ti si kapiten zadnjih redova. Poslednje pitanje: koliko je visoka korner zastavica?"],"c":[
+  ["One and a half metres", "Metar i po", "mates+4 calm+1", "Correct! The front rows demand a recount.", "Tačno! Prednji redovi traže ponovno brojanje."],
+  ["As long as {name} on tiptoe", "Koliko i {name} na prstima", "mates+5 coach+1", "They measure. At the next stop he is officially a corner flag.", "Mere. Na sledećoj pauzi on je zvanično korner zastavica.", {"mem": 1}],
+  ["Ask the driver", "Pitaj vozača", "mates+1 energy+2", "The driver knows everything and is now captain of the back rows.", "Vozač zna sve i sada je on kapiten zadnjih redova."]
+ ]},
+ {"id":"newBoy","who":"mate","needs":"weeks>=20 !youth","pause":130,"t":["The new boy eats alone", "Novi igrač jede sam"],"x":["A new signing sits at the last table and stirs his soup. {name} asks you with a look: you or me?", "Pojačanje sedi za poslednjim stolom i meša supu. {name} te pita pogledom: ti ili ja?"],"c":[
+  ["Take your tray and join him", "Uzmi poslužavnik i sedi kod njega", "mates+6", "He speaks three languages and tells jokes in all of them.", "Govori tri jezika i na svakom priča viceve."],
+  ["Invite him to the card table", "Pozovi ga na partiju karata", "mates+5 money-0.05", "He wins four rounds in a row, politely.", "Učtivo dobija četiri partije zaredom.", {"chance": 0.7, "bad": "mates+3 calm-1", "badText": ["He does not know the rules and wins anyway. You are now poorer and wiser.", "Ne zna pravila i svejedno pobeđuje. Sad si siromašniji i mudriji."]}],
+  ["He will find his way", "Snaći će se", "mates-2", "He does, thanks to {name}. You notice the empty chair next to you.", "Snalazi se, {name} mu pomaže. Ti primećuješ praznu stolicu pored sebe."]
+ ]},
+ {"id":"captainVote","who":"mate","needs":"starter weeks>=30 mates>=55","pause":200,"t":["Vote for the vice-captain", "Glasanje za zamenika kapitena"],"x":["Paper slips go round. {name} has written your name in capital letters and lets everybody see it.", "Kruže papirići. {name} je štampanim slovima napisao tvoje ime i svima ga pokazuje."],"c":[
+  ["Stand up and accept", "Ustani i prihvati", "mates+4 coach+4 fame+0.5 calm-1", "The armband slips to your elbow. You wear it like a crown.", "Traka ti spada do lakta. Nosiš je kao krunu.", {"flag": "vice"}],
+  ["Vote for the oldest player", "Glasaj za najstarijeg", "mates+6 calm+1", "He wins by one vote and has to blow his nose.", "Pobeđuje jednim glasom i mora da obriše nos.", {"mem": 2}],
+  ["Write \"the goalpost\"", "Napiši „stativa“", "mates+3 coach-1", "The goalpost gets four votes. The coach orders a serious second round.", "Stativa dobija četiri glasa. Trener traži ozbiljan drugi krug."]
+ ]},
+ {"id":"snoring","who":"mate","needs":"season !youth","pause":90,"t":["Room 214", "Soba 214"],"x":["Away match, shared room. {name} snores like a chainsaw that has something to say.", "Gostovanje, zajednička soba. {name} hrče kao motorna testera koja ima šta da kaže."],"c":[
+  ["Sleep in the bath", "Spavaj u kadi", "energy-5 mates+2", "The bath is surprisingly good. The tap is not.", "Kada je iznenađujuće dobra. Slavina nije."],
+  ["Whistle a duet with him", "Zviždi u duetu sa njim", "energy-3 mates+4 calm+1", "The room next door knocks and asks for an encore.", "Iz susedne sobe kucaju i traže bis."],
+  ["Wake him and tell him kindly", "Probudi ga i lepo mu reci", "mates-1 energy+2", "He apologises, turns over and starts again in another key.", "Izvinjava se, okreće se i počinje ponovo u drugom tonalitetu."]
+ ]},
+ {"id":"fineBox1","who":"mate","needs":"season weeks>=6","pause":130,"t":["The box of fines", "Kasa za kazne"],"x":["The box for small fines is full, and the team wants you to keep it. {name} whispers: \"The last treasurer bought a trampoline.\"", "Kasa sa sitnim kaznama je puna i tim želi da je čuvaš ti. {name} šapuće: „Prošli blagajnik je kupio trampolinu.“"],"c":[
+  ["Accept and count every coin", "Prihvati i prebroj svaki novčić", "mates+3", "It is a serious sum, plus two buttons and a tooth.", "Suma je ozbiljna, plus dva dugmeta i jedan zub.", {"next": "fineBox2", "in": 3}],
+  ["Suggest a clear glass box", "Predloži providnu kutiju", "mates+2 coach+1", "Trust grows with transparency. The trampoline is never mentioned again.", "Kutija je providna, pa i poverenje raste. Trampolina se više ne pominje."],
+  ["I am bad with money", "Nisam dobar sa novcem", "mates-1 calm+1", "The physio takes it. He sits on it, literally.", "Preuzima je fizioterapeut. Sedi na njoj, bukvalno."]
+ ]},
+ {"id":"fineBox2","who":"mate","step":true,"t":["What to do with the money?", "Šta sa novcem?"],"x":["Three weeks later the box is so heavy that {name} trains with it. The team waits for your idea.", "Posle tri nedelje kasa je toliko teška da {name} trenira sa njom. Ekipa čeka tvoju ideju."],"c":[
+  ["A trip for the kit staff", "Izlet za ekonome i pralju", "mates+7 fans+2", "They send a photo from the lake. The laundry lady waves with both hands.", "Šalju sliku sa jezera. Gospođa iz perionice maše obema rukama.", {"mem": 2}],
+  ["Pizza for everybody", "Pica za sve", "mates+6 coach-3 energy-2", "Forty-one pizzas. The coach finds the bill and one slice, in that order.", "Četrdeset jedna pica. Trener nalazi račun i jedno parče, tim redom."],
+  ["Double it at your own cost", "Dupliraj je iz svog džepa", "mates+8 money-0.3", "There is a barbecue that the town still talks about.", "Pravi se roštilj o kome grad i dalje priča."]
+ ]},
+ {"id":"kitMan","who":null,"needs":"weeks>=15","pause":170,"t":["The kit man retires", "Ekonom ide u penziju"],"x":["After forty years the kit man folds the last towel. He asks you whether you have a shirt he may keep.", "Posle četrdeset godina ekonom slaže poslednji peškir. Pita imaš li neki dres koji bi mogao da zadrži."],"c":[
+  ["Give him the one you wear", "Daj mu onaj sa sebe", "mates+4 fans+4 calm+2", "He folds it perfectly, of course, and leaves with a straight back.", "Naravno, savršeno ga slaže i odlazi uspravnih leđa."],
+  ["Collect signatures from everybody", "Skupi potpise svih", "mates+6 energy-2", "There is no white spot left on the shirt, and no dry eye.", "Na dresu nema više mesta, a nijedno oko nije ostalo suvo."],
+  ["Let him fold your socks once more", "Neka ti još jednom složi čarape", "mates+2 calm+3", "\"Heel to heel,\" he says. You will do it like that all your life.", "„Peta na petu“, kaže. Tako ćeš ih slagati celog života."]
+ ]},
+ {"id":"language","who":"mate","needs":"abroad weeks<40","pause":110,"t":["Words nobody teaches you", "Reči kojih nema u udžbeniku"],"x":["{name} teaches you the language. He says that the word you should say to the coach means \"good morning\".", "{name} te uči jeziku. Kaže da reč koju treba da kažeš treneru znači „dobro jutro“."],"c":[
+  ["Say it to the coach, loudly", "Reci je treneru, glasno", "mates+6 coach-1", "It means \"pancake\". From now on the coach greets you with it.", "Znači „palačinka“. Od tada te trener tako pozdravlja.", {"mem": 1}],
+  ["Check the dictionary first", "Prvo pogledaj u rečnik", "calm+2 mates+1", "You say it to {name} instead. Respect.", "Umesto toga kažeš je njemu. Svaka čast."],
+  ["Teach him one of your words", "Nauči ga jednu svoju reč", "mates+4 calm+1", "He orders lunch with it and gets a bicycle pump.", "Njome naručuje ručak i dobija pumpu za bicikl."]
+ ]},
+ {"id":"towel","who":"mate","pause":90,"t":["War of the towels", "Rat peškirima"],"x":["Wet towels fly through the dressing room. {name} has built a wall out of benches and needs an ally.", "Mokri peškiri lete kroz svlačionicu. {name} je napravio zid od klupa i treba mu saveznik."],"c":[
+  ["Jump behind the wall", "Skoči iza zida", "mates+5 energy-2", "You hold the fortress for eleven minutes. Songs will be written.", "Držite tvrđavu jedanaest minuta. O tome će se pevati pesme."],
+  ["Raise a white towel", "Podigni beli peškir", "mates+2 calm+1", "Peace talks fail because the flag is hit by a sock.", "Pregovori propadaju jer je zastavu pogodila čarapa."],
+  ["Open the door for the coach", "Otvori vrata treneru", "coach+3 mates-4", "One towel hangs in the air for a very long time.", "Jedan peškir vrlo dugo visi u vazduhu.", {"mem": -1}]
+ ]},
+ {"id":"rivalFriend","who":"mate","needs":"season !youth","pause":140,"t":["Against his old club", "Protiv bivšeg kluba"],"x":["{name} played for Saturday's opponents for years. He asks you not to laugh if he does not celebrate.", "{name} je godinama igrao za subotnjeg protivnika. Moli te da se ne smeješ ako ne proslavi gol."],"c":[
+  ["Promise not to celebrate either", "Obećaj da nećeš slaviti ni ti", "mates+5 fans-3", "You both allow yourselves a little smile instead of celebrating.", "Umesto slavlja obojica sebi dozvoljavate mali osmeh.", {"mem": 2}],
+  ["\"You stay calm, I run\"", "„Ti budi miran, ja ću trčati“", "mates+3 fans+2", "A fair division of labour. He even holds your shirt.", "Poštena podela posla. Čak ti pridržava dres."]
+ ]},
+ {"id":"phoneBasket","who":"coach","needs":"season","pause":150,"t":["The basket for telephones", "Korpa za telefone"],"x":["{name} puts a basket on the table: no phones until Sunday. Yours rings in your pocket at that very moment.", "{name} stavlja korpu na sto: bez telefona do nedelje. Tvoj baš tada zazvoni u džepu."],"c":[
+  ["Drop it in, still ringing", "Ubaci ga dok zvoni", "coach+4 calm+3 media-1", "It is your aunt. She sings to the basket for four minutes.", "Zove tetka. Četiri minuta peva korpi."],
+  ["\"That is my watch\"", "„To je moj sat“", "coach-3 mates+3", "The watch says \"Mum\" on the screen. {name} takes both.", "Na satu piše „Mama“. {name} uzima oba.", {"mem": -1}],
+  ["Suggest that he starts with his own", "Predloži da on prvi ubaci svoj", "coach+2 mates+4", "He does. It turns out he has two.", "Ubacuje. Ispostavlja se da ima dva.", {"chance": 0.6, "bad": "coach-4 mates+3", "badText": ["He does, and then hands you the basket to carry. All week.", "Ubacuje, a onda ti daje korpu da je nosiš. Cele nedelje."]}]
+ ]},
+ {"id":"coachBirthday","who":"coach","needs":"weeks>=10","pause":200,"t":["The coach has a birthday", "Treneru je rođendan"],"x":["Nobody knew it except the lady at the gate. {name} is sitting in his office with a sandwich.", "Niko nije znao osim gospođe na kapiji. {name} sedi u kancelariji sa sendvičem."],"c":[
+  ["Organise the whole team to sing", "Skupi ceo tim da peva", "coach+6 mates+3 energy-1", "It sounds terrible. He asks for it again.", "Zvuči užasno. On traži još jednom.", {"mem": 2}],
+  ["A candle in the sandwich", "Sveća u sendviču", "coach+5 calm+1", "He makes a wish and looks at the league table.", "Zamišlja želju i gleda u tabelu.", {"mem": 2}],
+  ["Say nothing, he hates parties", "Prećuti, ne voli proslave", "coach-1", "He does hate parties. He counts, however, who came by.", "Zaista ne voli proslave. Ali broji ko je svratio."]
+ ]},
+ {"id":"tactics","who":"coach","needs":"season !youth","pause":110,"t":["The magnet board", "Tabla sa magnetima"],"x":["{name} has lost one magnet from the tactics board: you. He asks what we should use instead.", "{name} je izgubio jedan magnet sa table: tebe. Pita šta da stavi umesto njega."],"c":[
+  ["A bottle top", "Čep od flaše", "coach+2 mates+2", "You are now officially made of tin, and very quick on the left.", "Sada si zvanično od lima i vrlo si brz po levoj strani."],
+  ["A bean, small but decisive", "Zrno pasulja, malo ali odlučno", "coach+3 fans+1", "The bean plays wonderfully until somebody makes soup.", "Pasulj igra sjajno dok neko ne skuva supu."],
+  ["Two magnets, I run for two", "Dva magneta, trčim za dvojicu", "coach+5 energy-5", "He takes you at your word. Your watch counts fourteen kilometres.", "Drži te za reč. Sat broji četrnaest kilometara.", {"mem": 1}]
+ ]},
+ {"id":"substitution","who":"coach","needs":"starter season","pause":120,"t":["The number on the board is yours", "Na tabli je tvoj broj"],"x":["You are playing well when {name} takes you off after an hour. The bench has kept a seat for you.", "Igraš dobro kad te {name} posle sat vremena vadi iz igre. Klupa ti je sačuvala mesto."],"c":[
+  ["Shake his hand and cheer for the others", "Rukuj se i navijaj za ostale", "coach+5 mates+3 calm-1", "He explains it on Monday: you were limping and did not notice.", "U ponedeljak objašnjava: hramao si, a nisi primetio.", {"mem": 2}],
+  ["Kick a bottle", "Šutni flašicu", "coach-6 fans+1 calm+1", "It hits the mascot. The mascot sits down as well.", "Pogađa maskotu. I maskota seda.", {"mem": -2}],
+  ["Ask him about it in private", "Pitaj ga nasamo", "coach+2", "\"Finally somebody who asks,\" he says and draws for half an hour.", "„Konačno neko ko pita“, kaže i crta pola sata."]
+ ]}
+]

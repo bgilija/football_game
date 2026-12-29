@@ -9,6 +9,8 @@ import {
   type TeamSide,
 } from '@pk/core';
 
+import type { Board } from '@pk/game/moment';
+
 export const RIVALS = { weaker: -7, equal: 0, stronger: 7 } as const;
 export type Rival = keyof typeof RIVALS;
 
@@ -30,6 +32,8 @@ export interface Fixture {
   readonly setup: MatchSetup;
   readonly clubs: readonly [TeamName, TeamName];
   readonly names: readonly [ReadonlyMap<number, string>, ReadonlyMap<number, string>];
+  /** Advertisements of his sponsors. */
+  readonly boards?: readonly Board[];
 }
 
 const NUMBERS: Readonly<Record<PlayablePosition, readonly [first: number, bench: number]>> = {

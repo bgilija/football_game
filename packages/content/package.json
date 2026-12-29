@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./world": "./src/world.ts",
+    "./life": "./src/life.ts",
+    "./life-events": "./src/life/events.ts",
+    "./life-schema": "./src/life-schema.ts",
     "./pack": "./src/pack.ts"
   },
   "dependencies": {

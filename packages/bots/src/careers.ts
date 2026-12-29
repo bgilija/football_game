@@ -5,13 +5,17 @@ import {
   createCareer,
   createWorld,
   DRILLS,
+  NO_LIFE,
   PLAYABLE_POSITIONS,
+  RELATIONS,
   Rng,
   World,
   WORST_TRAINING,
   type CareerState,
+  type LifeData,
   type WorldData,
 } from '@pk/core';
+import { answerEvent, handleMoney, useActions, type LifeStyle } from './life.ts';
 
 /** Whoever leads a career without a screen: how well he plays and how he decides. */
 export interface CareerBot {
@@ -23,20 +27,26 @@ export interface CareerBot {
   readonly ambition: number;
   /** Share of the injuries after which he comes back early. */
   readonly risk: number;
+  readonly style: LifeStyle;
 }
 
 export const CAREER_BOTS = {
-  weak: { hand: 0.55, training: 0.75, ambition: 0.3, risk: 0.5 },
-  avg: { hand: 0.9, training: 1, ambition: 0.6, risk: 0.2 },
-  top: { hand: 1.35, training: 1.2, ambition: 0.8, risk: 0 },
-  random: { hand: 0.8, training: 0.9, ambition: 0.5, risk: 0.5 },
+  weak: { hand: 0.55, training: 0.75, ambition: 0.3, risk: 0.5, style: 'neglect' },
+  avg: { hand: 0.9, training: 1, ambition: 0.6, risk: 0.2, style: 'moderate' },
+  top: { hand: 1.35, training: 1.2, ambition: 0.8, risk: 0, style: 'saver' },
+  random: { hand: 0.8, training: 0.9, ambition: 0.5, risk: 0.5, style: 'spender' },
 } as const satisfies Record<string, CareerBot>;
 
 export type CareerBotName = keyof typeof CAREER_BOTS;
 
 const FIRST_YEAR = 2026;
 
-export function startCareer(data: WorldData, seed: number, nation: number): Career {
+export function startCareer(
+  data: WorldData,
+  seed: number,
+  nation: number,
+  life: LifeData = NO_LIFE,
+): Career {
   const rng = Rng.fromSeed(seed).fork('career');
   const world = createWorld(data, seed, FIRST_YEAR);
   const club = rng.pick((data.countries[nation]?.leagues ?? []).flat());
@@ -44,7 +54,7 @@ export function startCareer(data: WorldData, seed: number, nation: number): Care
   while (world.phase(nation) !== 0) world.advance();
   const position = rng.pick(PLAYABLE_POSITIONS);
   const person = { name: null, nation, position, foot: 'right' } as const;
-  return new Career(world, createCareer(world, person, club));
+  return new Career(world, createCareer(world, person, club), life);
 }
 
 /** One week as a bot lives it. All its luck comes from the week, so it can be repeated. */
@@ -58,12 +68,14 @@ export function liveWeek(career: Career, bot: CareerBot): void {
     career.negotiate(offer.id, { ...offer.terms, wage: Math.round(offer.terms.wage * 1.15) });
     career.accept(offer.id);
   }
-  if (state.energy < 55) career.rest();
-  else {
+  if (state.energy >= 40) {
     const value = bot.training + rng.normal(0, 0.12);
     const rounded = Math.round(Math.min(BEST_TRAINING, Math.max(WORST_TRAINING, value)) * 100);
     career.train(rng.pick(DRILLS), rounded / 100);
   }
+  useActions(career, bot.style);
+  handleMoney(career, bot.style, rng);
+  answerEvent(career, rng);
   for (let match = 0; match < 6; match++) {
     const [next] = career.engagements();
     if (!next) break;
@@ -97,11 +109,19 @@ export function findFault(career: Career): string | null {
   const within = (value: number, low: number, high: number): boolean =>
     Number.isFinite(value) && value >= low && value <= high;
   if (!within(state.energy, 0, 100)) return `energy ${state.energy}`;
-  if (!within(state.trust, 0, 100) || !within(state.fans, 0, 100)) return 'trust or fans';
+  const { life } = state;
+  const bad = RELATIONS.find((relation) => !within(life.relations[relation], 0, 100));
+  if (bad) return `${bad} ${life.relations[bad]}`;
+  if (!within(life.wear, 0, 30)) return `wear ${life.wear}`;
+  if (!within(life.fame, 0, 100) || !within(life.calm, -10, 10)) return 'fame or calm';
+  const booked = Object.values(life.book).reduce((sum, amount) => sum + amount, 0);
+  if (booked !== life.money) return `money ${life.money}, but the books say ${booked}`;
+  if (new Set(life.owned.map(({ id }) => id)).size !== life.owned.length) return 'owned twice';
+  const worn = Object.values(life.worn).find((id) => !life.owned.some((own) => own.id === id));
+  if (worn) return `wears ${worn}, which he does not own`;
   const wrong = ATTRIBUTE_NAMES.find((name) => !within(state.attributes[name], 1, 99));
   if (wrong) return `${wrong} ${state.attributes[wrong]}`;
   if (!within(career.age, 16, 41)) return `age ${career.age}`;
-  if (!within(state.earned, 0, 1e11)) return `earned ${state.earned}`;
   if (state.retired) return null;
   const club = state.loan ? state.season.club : (state.contract?.club ?? career.club);
   if (club !== career.club) return `contract with ${club} but plays for ${career.club}`;
@@ -143,10 +163,43 @@ export function playCareer(
   return { abilities, state: career.state, weeks };
 }
 
+const NET = [
+  'wage',
+  'bonus',
+  'sponsors',
+  'shirts',
+  'prizes',
+  'rent',
+  'business',
+  'tax',
+  'agent',
+] as const;
+
+/** Share of everything earned after tax and the agent that is still there, in percent. */
+export function savedPercent({ life }: CareerState): number {
+  const net = NET.reduce((sum, kind) => sum + (life.book[kind] ?? 0), 0);
+  return (100 * life.money) / net;
+}
+
+/** Longest spree that is followed. Whoever is not in debt by then never will be. */
+const LONGEST_SPREE = 60;
+
+/** Weeks from the first day on which somebody buys everything he can until he owes money. */
+export function weeksToDebt(start: Career): number {
+  const career = copyCareer(start);
+  for (let week = 0; week < LONGEST_SPREE; week++) {
+    if (career.state.life.money < 0) return week;
+    if (career.state.retired) break;
+    liveWeek(career, { ...CAREER_BOTS.avg, style: 'spender' });
+  }
+  return LONGEST_SPREE;
+}
+
 /** A copy that shares nothing with the original. */
 export function copyCareer(career: Career): Career {
   return new Career(
     new World(career.world.data, structuredClone(career.world.state)),
     structuredClone(career.state),
+    career.life.data,
   );
 }

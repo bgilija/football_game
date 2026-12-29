@@ -1,0 +1,14 @@
+[
+["t01","fish","Goldfish","Zlatna ribica",12,1,0.5,0.4,"orange"],
+["t02","hamster","Hamster","Hrčak",20,2,0.8,0.3,"brown"],
+["t03","turtle","Turtle","Kornjača",45,2,0.6,0.6,"green"],
+["t04","rabbit","Rabbit","Zec",35,4,1,0.4,"white"],
+["t05","cat","Cat from the shelter","Mačka iz azila",0,8,1.5,0.7,"grey"],
+["t06","dog","Dog from the shelter","Pas iz azila",0,12,2.2,0.8,"brown"],
+["t07","parrot","Parrot that shouts 'offside'","Papagaj koji viče „ofsajd“",380,7,1.2,0.3,"green"],
+["t08","dog","Sheepdog","Ovčar",700,16,2.2,0.7,"black"],
+["t09","cat","Cat with a passport","Mačka sa pasošem",2600,24,1.4,0.7,"white"],
+["t10","goat","Goat for the lawn","Koza za travnjak",160,9,1.4,0.5,"white"],
+["t11","donkey","Donkey","Magarac",420,14,1.6,0.7,"grey"],
+["t12","alpaca","Alpaca","Alpaka",3900,30,1.8,0.8,"brown"]
+]

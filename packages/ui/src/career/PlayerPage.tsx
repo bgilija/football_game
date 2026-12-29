@@ -7,7 +7,7 @@ import {
 } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
-import { format, translate, type MessageKey } from '../i18n/index.ts';
+import { decimal, format, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { Crest } from '../match/Crest.tsx';
 import { NameForm } from '../world/editors.tsx';
 import type { Names } from '../world/names.ts';
@@ -114,7 +114,7 @@ export function PlayerPage({ career, names, onName, onTransfer, onRetire, onBack
 
 function Skills({ career, names }: Pick<Props, 'career' | 'names'>) {
   const text = (key: MessageKey): string => translate(names.language, key);
-  const { attributes, person, trust, fans, energy } = career.state;
+  const { attributes, person, energy, life } = career.state;
   const weights = POSITION_WEIGHTS[person.position];
   return (
     <>
@@ -132,8 +132,8 @@ function Skills({ career, names }: Pick<Props, 'career' | 'names'>) {
       <h3>{text('player.mood')}</h3>
       <ul class="bars">
         <Bar label={text('player.energy')} value={energy} />
-        <Bar label={text('player.trust')} value={trust} />
-        <Bar label={text('player.fans')} value={fans} />
+        <Bar label={text('relation.coach')} value={life.relations.coach} />
+        <Bar label={text('relation.fans')} value={life.relations.fans} />
         <Bar label={text('player.form')} value={career.form * 100} />
       </ul>
     </>
@@ -165,7 +165,7 @@ function ContractView({
   onRetire,
 }: Pick<Props, 'career' | 'names' | 'onTransfer' | 'onRetire'>) {
   const text = (key: MessageKey): string => translate(names.language, key);
-  const { contract, loan, wantsAway, earned } = career.state;
+  const { contract, loan, wantsAway } = career.state;
   const rows: [MessageKey, string][] = [];
   if (contract) {
     rows.push(
@@ -180,7 +180,7 @@ function ContractView({
   if (loan) rows.push(['terms.loan', names.club(career.club).name]);
   rows.push(
     ['player.value', money(names.language, career.value)],
-    ['player.earned', money(names.language, earned)],
+    ['money.balance', money(names.language, career.life.state.money)],
   );
   return (
     <>
@@ -211,10 +211,12 @@ function ContractView({
   );
 }
 
-const average = (ratings: number, apps: number): string =>
-  apps === 0 ? '–' : (ratings / apps).toFixed(1);
+const averageIn = (language: Language, ratings: number, apps: number): string =>
+  apps === 0 ? '–' : decimal(language, ratings / apps, 1);
 
 export function Seasons({ career, names }: Pick<Props, 'career' | 'names'>) {
+  const average = (ratings: number, apps: number): string =>
+    averageIn(names.language, ratings, apps);
   const text = (key: MessageKey): string => translate(names.language, key);
   const { history, season, retired } = career.state;
   const lines = [...history, ...(retired ? [] : [season])].reverse();

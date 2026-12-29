@@ -8,7 +8,10 @@ import {
 import { useState } from 'preact/hooks';
 import { money, newsLine, teamsOf } from '../career/words.ts';
 import { Icon } from '../Icon.tsx';
-import { format, translate, type MessageKey } from '../i18n/index.ts';
+import { EVENT_WORDS } from '@pk/content/life';
+import { ContactPortrait } from '../life/pictures.tsx';
+import { storyLine } from '../life/words.ts';
+import { decimal, format, translate, type MessageKey } from '../i18n/index.ts';
 import { Crest } from '../match/Crest.tsx';
 import { roundName } from './CountryPage.tsx';
 import type { Names } from './names.ts';
@@ -17,6 +20,8 @@ import { seasonName } from './SlotsPage.tsx';
 
 export interface LastResult extends EngagementResult {
   readonly engagement: Engagement;
+  /** Week in which it was played. */
+  readonly week: number;
 }
 
 interface Props {
@@ -29,7 +34,11 @@ interface Props {
   readonly onSkip: (engagement: Engagement) => void;
   readonly onForward: () => void;
   readonly onRecover: (plan: 'calm' | 'early') => void;
-  readonly onTraining: () => void;
+  readonly onWeek: () => void;
+  readonly onEvent: () => void;
+  readonly onLife: () => void;
+  readonly onPaper: () => void;
+  readonly onMoney: () => void;
   readonly onOffers: () => void;
   readonly onPlayer: () => void;
   readonly onClub: (club: number) => void;
@@ -47,7 +56,14 @@ export function SeasonPage(props: Props) {
   const { year, week } = world.state;
   const { country, level } = world.homeOf(club);
   const { decision } = career;
-  const [engagement] = decision ? [] : career.engagements();
+  const blocked = decision === 'injury' || decision === 'contract';
+  const [engagement] = blocked ? [] : career.engagements();
+  const { life } = career;
+  const { event } = life.state;
+  const { left } = life.state.actions;
+  const story = life.state.stories.findLast(
+    ({ id }) => !life.data.stories.some((each) => each.id === id && each.fan),
+  );
   const date = new Date(Date.UTC(year, 6, 4 + week * 7));
   const day = new Intl.DateTimeFormat(names.language === 'sr' ? 'sr-Latn' : 'en', {
     day: 'numeric',
@@ -79,11 +95,15 @@ export function SeasonPage(props: Props) {
       }
       footer={
         <>
-          <button type="button" data-go="player" onClick={props.onPlayer}>
-            {text('player.title')}
+          <button type="button" data-go="week" disabled={blocked} onClick={props.onWeek}>
+            {text('life.weekShort')}
+            {left > 0 && !blocked && <b class="badge">{left}</b>}
+          </button>
+          <button type="button" data-go="life" onClick={props.onLife}>
+            {text('life.title')}
           </button>
           <button type="button" data-go="country" onClick={() => onCountry(country, level)}>
-            {names.country(country)}
+            {text('life.league')}
           </button>
           <button type="button" data-go="world" onClick={props.onWorld}>
             {text('world.title')}
@@ -95,7 +115,7 @@ export function SeasonPage(props: Props) {
       {state.news.length > 0 && (
         <ul class="news">
           {state.news.map((news, index) => {
-            const line = newsLine(names, news);
+            const line = newsLine(names, news, life.state);
             return (
               <li key={index} data-news={news.kind}>
                 <Icon name={line.icon} /> {line.text}
@@ -126,7 +146,21 @@ export function SeasonPage(props: Props) {
           </button>
         </section>
       )}
-      {world.phase(country) >= HONOURS_PHASE && <SeasonEnd career={career} names={names} />}
+      {event && !blocked && (
+        <button type="button" class="wide event-card" data-go="event" onClick={props.onEvent}>
+          {life.person ? (
+            <ContactPortrait contact={life.person} relation={50} />
+          ) : (
+            <Icon name="question" size={36} />
+          )}
+          <span>
+            {names.words(EVENT_WORDS.get(event.event)?.title)}
+            <small>{life.person ? names.contact(life.person) : text('event.title')}</small>
+          </span>
+          <b>{text('event.open')}</b>
+        </button>
+      )}
+      {world.phase(country) === HONOURS_PHASE && <SeasonEnd career={career} names={names} />}
       {engagement ? (
         <NextMatch
           career={career}
@@ -138,31 +172,39 @@ export function SeasonPage(props: Props) {
           onSkip={() => (engagement.role === 'out' ? props.onSkip(engagement) : setSkipping(true))}
         />
       ) : (
-        decision === null && (
+        !blocked && (
           <section class="next-match">
-            <h3>{text('season.noMatch')}</h3>
-            <button type="button" class="play" data-forward onClick={onForward}>
-              {text('season.forward')}
-            </button>
+            <h3>{text(last && career.now === last.week ? 'season.played' : 'season.noMatch')}</h3>
+            {left > 0 && (
+              <p class="role">{format(names.language, 'life.actions', { count: String(left) })}</p>
+            )}
+            {event ? (
+              <p>{text('event.first')}</p>
+            ) : (
+              <button type="button" class="play" data-forward onClick={onForward}>
+                {text('life.finish')}
+              </button>
+            )}
           </section>
         )
       )}
-      {decision === null && !interrupted && (
+      {!blocked && !interrupted && (
         <div class="actions week">
-          <button
-            type="button"
-            data-go="training"
-            disabled={!career.canTrain}
-            onClick={props.onTraining}
-          >
-            {text('training.title')}
-            <small>{trainingLine(career, text)}</small>
-          </button>
           <button type="button" data-go="offers" onClick={props.onOffers}>
             {text('offers.title')}
             <small>{offers === 0 ? text('offers.few') : String(offers)}</small>
           </button>
+          <button type="button" data-go="money" onClick={props.onMoney}>
+            {text('life.money')}
+            <small>{money(names.language, life.state.money)}</small>
+          </button>
         </div>
+      )}
+      {story && (
+        <button type="button" class="wide paper-strip" data-go="paper" onClick={props.onPaper}>
+          <Icon name="paper" size={27} />
+          <span>{storyLine(names, career, story)}</span>
+        </button>
       )}
       {last && <Last last={last} names={names} />}
       <h3>{names.league(country, level)}</h3>
@@ -179,14 +221,6 @@ export function SeasonPage(props: Props) {
   );
 }
 
-function trainingLine({ state }: Career, text: (key: MessageKey) => string): string {
-  const { done } = state.training;
-  if (state.injury) return text('season.injured');
-  if (!done) return text('training.waiting');
-  if (done.drill === 'rest') return text('training.rested');
-  return `${text(`drill.${done.drill}`)} ×${done.value.toFixed(2)}`;
-}
-
 /** The played person in one line: ability, status and energy. */
 function MyStrip({
   career,
@@ -196,7 +230,13 @@ function MyStrip({
   const text = (key: MessageKey): string => translate(names.language, key);
   const { energy } = career.state;
   return (
-    <button type="button" class="me-strip" data-status={career.status} onClick={onClick}>
+    <button
+      type="button"
+      class="me-strip"
+      data-go="player"
+      data-status={career.status}
+      onClick={onClick}
+    >
       <b>{Math.round(career.ability)}</b>
       <span>
         {names.me(career).full}
@@ -255,6 +295,11 @@ function NextMatch(props: NextProps) {
           </button>
         ))}
       </div>
+      {career.groundOf(engagement) === 'wet' && !out && (
+        <p class="weather">
+          <Icon name="cloud" /> {text('ground.rain')}
+        </p>
+      )}
       <p class="role" data-role={role}>
         {text(out ? `role.${reason ?? 'coach'}` : `role.${role}`)}
       </p>
@@ -299,7 +344,7 @@ function Last({ last, names }: { readonly last: LastResult; readonly names: Name
       {performance && (
         <p>
           <span>
-            {text('match.rating')} <b>{performance.rating.toFixed(1)}</b>
+            {text('match.rating')} <b>{decimal(names.language, performance.rating, 1)}</b>
           </span>
           {performance.goals > 0 && (
             <small>
@@ -372,7 +417,7 @@ function SeasonEnd({ career, names }: Pick<Props, 'career' | 'names'>) {
       {line && line.apps > 0 && (
         <p>
           {text('seasons.apps')} <b>{line.apps}</b> · {text('match.goals')} <b>{line.goals}</b> ·{' '}
-          {text('match.rating')} <b>{(line.ratings / line.apps).toFixed(1)}</b>
+          {text('match.rating')} <b>{decimal(names.language, line.ratings / line.apps, 1)}</b>
         </p>
       )}
       <p>

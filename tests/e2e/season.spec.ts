@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { goOn, saved, screen, startGame } from '../support/career.ts';
+import { goOn, nextWeek, saved, screen, startGame } from '../support/career.ts';
 import { Thumb } from '../support/thumb.ts';
 
 test('a whole season can be followed, saved and continued', async ({ page }) => {
@@ -8,7 +8,7 @@ test('a whole season can be followed, saved and continued', async ({ page }) => 
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   await startGame(page);
-  for (let i = 0; i < 80 && !(await page.locator('.season-end').count()); i++) await goOn(page);
+  for (let i = 0; i < 240 && !(await page.locator('.season-end').count()); i++) await goOn(page);
   const end = page.locator('.season-end');
   await expect(end).toBeVisible();
   const place = Number(await end.getAttribute('data-place'));
@@ -31,7 +31,7 @@ test('a whole season can be followed, saved and continued', async ({ page }) => 
   await page.locator('[data-go="country"]').tap();
   await expect(page.locator('.league-table tbody tr')).toHaveCount(16);
   await page.locator('.page > header button').tap();
-  await goOn(page);
+  await nextWeek(page);
   await expect(page.locator('.season-end')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
@@ -49,6 +49,10 @@ test('a match is skipped only after a second yes', async ({ page }) => {
   await page.locator('.next-match .quiet').tap();
   await page.locator('[data-answer="yes"]').tap();
   await expect(page.locator('.last-result')).toBeVisible();
+  // The rest of the week still belongs to him.
+  await expect(title).toHaveText(before);
+  await page.locator('[data-forward]').tap();
+  await expect(title).not.toHaveText(before);
 });
 
 test('a match that was left goes on after the last moment', async ({ page }) => {

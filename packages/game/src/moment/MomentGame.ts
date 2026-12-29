@@ -1,10 +1,13 @@
 import type { Command, MomentSetup } from '@pk/core';
 import Phaser from 'phaser';
+import type { Board } from '../art/stadium.ts';
 import { pixelScale, type PixelScale } from '../pixel-scale.ts';
 import { GestureReader, type TouchContext } from './gestures.ts';
 import { MomentScene, type MomentCallbacks } from './MomentScene.ts';
 import { Sound } from './sound.ts';
 
+export type { Board } from '../art/stadium.ts';
+export type { MomentCallbacks } from './MomentScene.ts';
 export type { SoundName } from './sound.ts';
 
 /** The canvas with one playable moment. Texts and menus are drawn above it by the UI. */
@@ -19,9 +22,9 @@ export class MomentGame {
   #waiting: MomentSetup | null = null;
   #ready = false;
 
-  constructor(parent: HTMLElement, callbacks: MomentCallbacks) {
+  constructor(parent: HTMLElement, callbacks: MomentCallbacks, boards: readonly Board[] = []) {
     this.#parent = parent;
-    this.#scene = new MomentScene(this.#gestures, this.sound, callbacks);
+    this.#scene = new MomentScene(this.#gestures, this.sound, callbacks, boards);
     const { density, ...size } = this.#size();
     this.#scene.density = density;
     this.#game = new Phaser.Game({

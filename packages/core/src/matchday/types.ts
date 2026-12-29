@@ -43,6 +43,8 @@ export interface PlayedPerson {
   readonly form: number;
   /** What the coach thinks of him, 0-1. */
   readonly trust: number;
+  /** How much his teammates like to play with him, 0-1. An average 0.5 when it is missing. */
+  readonly mates?: number;
 }
 
 export interface MatchSetup {

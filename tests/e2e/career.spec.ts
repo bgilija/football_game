@@ -8,7 +8,8 @@ for (const drill of ['targets', 'slalom', 'gates'] as const) {
   test(`${drill}: a training can be done by touch`, async ({ page }) => {
     test.setTimeout(120_000);
     await startGame(page);
-    await page.locator('[data-go="training"]').tap();
+    await page.locator('[data-go="week"]').tap();
+    await page.locator('[data-action="training"]').tap();
     await page.locator(`[data-drill="${drill}"]`).tap();
     const thumb = await Thumb.on(page);
     const result = screen(page, 'drill-result');
@@ -30,8 +31,10 @@ for (const drill of ['targets', 'slalom', 'gates'] as const) {
     expect(value).toBeLessThanOrEqual(1.3);
     await result.locator('.play').tap();
     // Once a week is enough.
-    await expect(page.locator('[data-go="training"]')).toBeDisabled();
-    await expect(page.locator('[data-go="training"]')).toContainText(`×${value.toFixed(2)}`);
+    await page.locator('[data-go="week"]').tap();
+    await expect(page.locator('[data-action="training"]')).toBeDisabled();
+    await expect(page.locator('[data-action="training"]')).toContainText(`×${value.toFixed(2)}`);
+    await expect(page.locator('[data-actions]')).toHaveAttribute('data-actions', '2');
   });
 }
 
@@ -51,7 +54,7 @@ test('a transfer can be asked for, negotiated and signed', async ({ page }) => {
 
   // Clubs call in the winter at the latest in the summer, or his contract ends.
   const offers = page.locator('[data-news="offer"], [data-decision="contract"]');
-  for (let i = 0; i < 160 && !(await offers.count()); i++) await goOn(page);
+  for (let i = 0; i < 420 && !(await offers.count()); i++) await goOn(page);
   await page.locator('[data-go="offers"]').first().tap();
   await page.locator('[data-offer="transfer"], [data-offer="free"]').first().tap();
   const buyer = (await page.locator('.wide.game b').textContent()) ?? '';

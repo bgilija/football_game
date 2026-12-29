@@ -1,0 +1,86 @@
+[
+ {"id":"microphone","who":null,"needs":"season !youth","t":["A very long microphone", "Veoma dugačak mikrofon"],"x":["After the match a reporter asks: \"What went through your head at that moment?\" There was nothing in your head at that moment.", "Posle utakmice novinar pita: „Šta vam je u tom trenutku prolazilo kroz glavu?“ U tom trenutku ti kroz glavu nije prolazilo ništa."],"c":[
+  ["\"Honestly? Lunch\"", "„Iskreno? Ručak“", "media+5 fans+4 fame+0.5", "The clip runs all evening. A restaurant names a dish after you.", "Snimak se vrti celo veče. Jedan restoran naziva jelo po tebi."],
+  ["\"We take it match by match\"", "„Idemo utakmicu po utakmicu“", "media-1 coach+3", "Nobody quotes it. The coach is delighted.", "Niko to ne objavljuje. Trener je oduševljen."],
+  ["Praise the opponents for five minutes", "Pet minuta hvali protivnika", "media+2 mates-1 calm+1", "The reporter slowly lowers the microphone. The opponents send a card.", "Novinar polako spušta mikrofon. Protivnici šalju čestitku."]
+ ]},
+ {"id":"wrongPhoto","who":null,"needs":"fame>=6","t":["That is not you", "To nisi ti"],"x":["The biggest paper in town writes about you, with a photo of the man who sells tickets.", "Najveće novine u gradu pišu o tebi, uz sliku čoveka koji prodaje karte."],"c":[
+  ["Invite the ticket man to a photo together", "Pozovi prodavca karata da se slikate", "media+4 fans+5", "The two of you hold the paper and laugh. He now signs autographs at the counter.", "Držite novine i smejete se. On sada deli autograme na šalteru."],
+  ["Demand a correction", "Traži ispravku", "media-4 calm+1", "It appears on page thirty-one, below the crossword, with a photo of your elbow.", "Izlazi na trideset prvoj strani, ispod ukrštenice, sa slikom tvog lakta."],
+  ["Grow his moustache", "Pusti brkove kao njegove", "fans+3 fame+0.8 partner-2", "Now the photo is right. Your family needs time.", "Sada je slika tačna. Porodici treba vremena."]
+ ]},
+ {"id":"column1","who":null,"needs":"season fame>=12","pause":120,"t":["The man with the sharp pen", "Čovek sa oštrim perom"],"x":["A well-known columnist writes that you run \"like a wardrobe on the stairs\". Everybody in the club has read it.", "Poznati kolumnista piše da trčiš „kao orman niz stepenice“. U klubu su svi pročitali."],"c":[
+  ["Invite him to a training", "Pozovi ga na trening", "media+4 energy-2", "He accepts at once. He has also brought shorts, which nobody expected.", "Prihvata odmah. Poneo je i šorts, što niko nije očekivao.", {"next": "column2", "in": 2}],
+  ["Hang the article above your place", "Okači članak iznad svog mesta", "calm+2 coach+3", "You look at it every morning. Your sprints get faster.", "Gledaš ga svako jutro. Sprintevi ti postaju brži."],
+  ["Answer with a letter to the editor", "Odgovori pismom redakciji", "media-5 fans+2", "The letter is printed with all your spelling mistakes marked in red.", "Pismo objavljuju sa svim tvojim greškama označenim crvenom."]
+ ]},
+ {"id":"column2","who":null,"step":true,"t":["A columnist in shorts", "Kolumnista u šortsu"],"x":["The columnist stands on the pitch, pale and determined. He asks for \"the same as everybody\".", "Kolumnista stoji na terenu, bled i odlučan. Traži „isto što i svi“."],"c":[
+  ["Give him the full programme", "Daj mu pun program", "media-3 mates+5", "After nine minutes he lies in the centre circle. His next column is about the sky.", "Posle devet minuta leži na sredini terena. Sledeća kolumna mu je o nebu."],
+  ["Run beside him and talk", "Trči pored njega i pričaj", "media+9 fame+1 calm+1", "He writes two pages about hard work. The wardrobe is not mentioned again.", "Piše dve strane o napornom radu. Orman se više ne pominje."],
+  ["Let him take a penalty against the keeper", "Neka šutira penal", "media+6 fans+2", "He scores, by mistake, with his shin. He will tell his grandchildren about it.", "Daje gol, greškom, cevanicom. Pričaće o tome unucima."]
+ ]},
+ {"id":"studio1","who":null,"needs":"fame>=15","pause":190,"t":["A chair in the television studio", "Stolica u televizijskom studiju"],"x":["The sports show wants you as a guest. The host is famous for asking one question that nobody is ready for.", "Sportska emisija te zove u goste. Voditelj je poznat po jednom pitanju za koje niko nije spreman."],"c":[
+  ["Accept", "Prihvati", "media+4 fame+0.5 calm-2", "They put powder on your nose. You sneeze during the rehearsal.", "Stavljaju ti puder na nos. Kijaš tokom probe.", {"next": "studio2", "in": 1}],
+  ["Only if you may bring your grandmother", "Samo ako povedeš baku", "media+6 family+4", "Nobody asks you a single question. The host goes home with a recipe and a jar of jam.", "Tebe ne pitaju ništa. Voditelj odlazi sa receptom i teglom džema."],
+  ["Decline politely", "Učtivo odbij", "media-2 calm+2", "They invite the mascot. The mascot is excellent.", "Zovu maskotu. Maskota je odlična."]
+ ]},
+ {"id":"studio2","who":null,"step":true,"t":["The question", "To pitanje"],"x":["The red light goes on. The host leans forward: \"If you were a vegetable, which one?\"", "Pali se crveno svetlo. Voditelj se naginje ka tebi: „Da ste povrće, koje biste bili?“"],"c":[
+  ["\"A potato. Useful anywhere\"", "„Krompir. Koristan svuda“", "media+7 fans+6 fame+1", "On Saturday the fans bring four hundred potatoes. The kitchen is grateful.", "U subotu navijači donose četiristo krompira. Kuhinja je zahvalna."],
+  ["\"The coach would say cucumber\"", "„Trener bi rekao krastavac“", "media+4 mates+4 coach-2", "The coach does not deny it.", "Trener to ne poriče."],
+  ["Stay silent and think", "Ćuti i razmišljaj", "media+2 calm-1", "Twenty-two seconds of silence. It is the best rated moment of the year.", "Dvadeset dve sekunde tišine. Najgledaniji trenutak godine."]
+ ]},
+ {"id":"rumourHair","who":null,"needs":"fame>=8","pause":140,"t":["Important news about your hair", "Važne vesti o tvojoj kosi"],"x":["A magazine writes on two pages that you wear a wig. The proof is a photo with wind.", "Jedan časopis na dve strane piše da nosiš periku. Dokaz je slika po vetru."],"c":[
+  ["Let the reporter pull it", "Neka novinar povuče", "media+6 calm-1 fans+3", "He pulls. You scream. The case is closed.", "On povuče. Ti vrisneš. Slučaj je zatvoren."],
+  ["Wear a real wig to training", "Dođi na trening sa pravom perikom", "mates+6 fame+0.7", "By noon eleven people wear wigs. The magazine gives up.", "Do podneva perike nosi jedanaest ljudi. Časopis odustaje."],
+  ["Ignore it", "Ne obaziri se", "calm+1 media-1", "Next week they write that your feet are fake.", "Sledeće nedelje pišu da su ti lažna stopala."]
+ ]},
+ {"id":"ghostwriter","who":"agent","needs":"fame>=40 age>=24","pause":400,"t":["Your life in two hundred pages", "Tvoj život na dvesta strana"],"x":["{name} has found a publisher. The writer has already finished chapter one: \"Born in a storm\". You were born on a sunny Tuesday.", "{name} već ima izdavača. Pisac je već završio prvo poglavlje: „Rođen u oluji“. Rođen si jednog sunčanog utorka."],"c":[
+  ["Tell it as it was", "Ispričaj kako je bilo", "media+5 fans+5 family+3", "Chapter one is now called \"A Tuesday\". People love it.", "Prvo poglavlje se sada zove „Utorak“. Ljudi ga obožavaju."],
+  ["The storm stays", "Oluja ostaje", "money+3 fame+1.5 family-3", "It sells very well. Your mother asks where she was during the storm.", "Odlično se prodaje. Majka pita gde je ona bila za vreme oluje.", {"mem": 1}],
+  ["\"It is too early for a book\"", "„Rano je za knjigu“", "calm+3 agent-3", "{name} sighs and offers it to somebody aged nineteen.", "{name} uzdiše i nudi knjigu nekome od devetnaest godina.", {"mem": -1}]
+ ]},
+ {"id":"photographer","who":null,"needs":"fame>=25","pause":130,"t":["A bush with a lens", "Žbun sa objektivom"],"x":["For three days the bush in front of your house has been clicking.", "Već tri dana žbun ispred tvoje kuće škljoca."],"c":[
+  ["Bring the bush some tea", "Odnesi žbunu čaj", "media+7 calm+1", "The photographer comes out, thanks you and shows you a nice photo of your bins.", "Fotograf izlazi, zahvaljuje ti i pokazuje lepu sliku tvojih kanti."],
+  ["Water the garden", "Zalij baštu", "media-5 calm+3", "Thoroughly. The bush leaves with quick steps.", "Temeljno. Žbun odlazi brzim korakom."],
+  ["Go out in the same jacket every day", "Izlazi svaki dan u istoj jakni", "media-1 calm+2", "Every photo looks old. After a week nobody buys them.", "Svaka slika izgleda staro. Posle nedelju dana niko ih ne kupuje."]
+ ]},
+ {"id":"schoolPaper","who":null,"pause":170,"t":["The biggest paper of all", "Najveće novine od svih"],"x":["A nine-year-old reporter from the school paper asks for an interview. She has fourteen questions and a hat.", "Devetogodišnja novinarka školskog lista traži intervju. Ima četrnaest pitanja i šešir."],"c":[
+  ["Answer all fourteen", "Odgovori na svih četrnaest", "media+4 fans+4 calm+2", "Number eight is: \"Why?\" You are still thinking about it.", "Osmo je: „Zašto?“ Još razmišljaš o tome."],
+  ["Let her interview the coach too", "Neka intervjuiše i trenera", "media+3 coach+3", "He tells her the line-up. She prints it before everybody else.", "On joj otkriva sastav. Ona ga objavljuje pre svih ostalih."],
+  ["\"I have only two minutes\"", "„Imam samo dva minuta“", "fans-2 media-1", "\"Then answer quickly,\" she says and looks at her watch.", "„Onda odgovarajte brzo“, kaže i gleda na sat."]
+ ]},
+ {"id":"commentator","who":null,"needs":"injured fame>=10","pause":150,"t":["A place at the microphone", "Mesto za mikrofonom"],"x":["While you are injured, the radio invites you to comment on your team's match.", "Dok si povređen, radio te zove da komentarišeš utakmicu svog tima."],"c":[
+  ["Speak as you would in the dressing room", "Pričaj kao u svlačionici", "media+7 mates+3 calm+1", "You shout \"Mark him!\" so often that a listener marks his brother.", "Toliko puta vičeš „Čuvaj ga!“ da jedan slušalac čuva svog brata."],
+  ["Prepare numbers and facts", "Pripremi brojke i podatke", "media+4 coach+3", "You know the average age of the linesmen. Nobody had asked.", "Znaš prosečne godine linijskih sudija. Niko nije pitao."],
+  ["Rest instead", "Radije se odmaraj", "energy+4 media-1", "You hear the match from the sofa and comment on it for the neighbours' cat.", "Slušaš utakmicu sa kauča i komentarišeš je komšijskoj mački."]
+ ]},
+ {"id":"apology","who":null,"needs":"media<35 season","pause":140,"t":["A headline that is not true", "Naslov koji nije tačan"],"x":["The paper writes that you demanded your own parking space with a roof. You come by bus.", "Novine pišu da si tražio svoje parking mesto sa krovom. Ti dolaziš autobusom."],"c":[
+  ["Take the editor along on the bus", "Povedi urednika autobusom", "media+9 fans+4 energy-1", "He gets off three stops later and writes the best text about you so far.", "Silazi posle tri stanice i piše najlepši tekst o tebi do sada."],
+  ["Let the club answer", "Neka odgovori klub", "media+2", "The club writes one sentence. It contains four commas.", "Klub piše jednu rečenicu. Ima četiri zareza."],
+  ["Never talk to them again", "Nikad više ne pričaj sa njima", "media-6 calm+3 mates+2", "They now quote your silence.", "Sada citiraju tvoje ćutanje."]
+ ]},
+ {"id":"radioCall1","who":null,"needs":"fame>=5","pause":210,"t":["Good morning, you are on the air", "Dobro jutro, u programu ste"],"x":["At seven in the morning the radio rings: whoever sings the club song without a mistake wins a toaster for charity.", "U sedam ujutru zove radio: ko otpeva klupsku pesmu bez greške, dobija toster u humanitarne svrhe."],"c":[
+  ["Sing", "Pevaj", "fans+6 media+3", "You do not know the second verse. You sing the first one twice, with feeling.", "Ne znaš drugu strofu. Prvu pevaš dvaput, sa osećajem.", {"next": "radioCall2", "in": 2}],
+  ["Pass the phone to a teammate", "Daj telefon saigraču", "mates-2 media+2", "He sings a birthday song. The toaster goes to a listener.", "Peva rođendansku pesmu. Toster dobija jedan slušalac."]
+ ]},
+ {"id":"radioCall2","who":null,"step":true,"t":["A song of your own", "Tvoja sopstvena pesma"],"x":["The radio has put a beat under your singing. It plays in shops. A label asks for a second song.", "Radio je tvom pevanju dodao ritam. Pušta se u prodavnicama. Izdavač traži drugu pesmu."],"c":[
+  ["Record it for the children's hospital", "Snimi je za dečju bolnicu", "fans+6 fame+1 calm+2", "Every sale buys a toy. The song is terrible and very successful.", "Od svake prodate pesme kupuje se igračka. Pesma je užasna i veoma uspešna."],
+  ["Take the money", "Uzmi novac", "money+1.5 fame+0.8 mates+2", "The team dances to it every Monday. It is not a compliment.", "Tim pleše uz nju svakog ponedeljka. To nije kompliment."],
+  ["One song is enough for a lifetime", "Jedna pesma je dosta za ceo život", "calm+2", "Your neighbours send flowers.", "Komšije ti šalju cveće."]
+ ]},
+ {"id":"predictions","who":null,"needs":"season fame>=12","pause":130,"t":["Your tip for Saturday", "Tvoja prognoza za subotu"],"x":["A reporter wants the exact result of Saturday's match from you. \"Just for fun,\" he says, already writing.", "Novinar hoće tačan rezultat subotnje utakmice. „Samo iz šale“, kaže i već zapisuje."],"c":[
+  ["\"We win 3:0\"", "„Pobeđujemo 3:0“", "fans+4 coach-3 calm-1", "The opponents hang it in their dressing room. So does your coach.", "Protivnici to kače u svlačionicu. I tvoj trener."],
+  ["\"It will be ninety minutes long\"", "„Trajaće devedeset minuta“", "media+3 coach+3", "He writes it down before he notices.", "Zapisuje pre nego što shvati."],
+  ["Ask him for his tip", "Pitaj njega za prognozu", "media+4", "He talks for ten minutes. The article is about him.", "Priča deset minuta. Članak je o njemu."]
+ ]},
+ {"id":"statue","who":null,"needs":"fame>=35","pause":320,"t":["Something made of clay", "Nešto od gline"],"x":["An artist from the town has made a bust of you. It looks like your uncle, and a little like a horse.", "Umetnik iz grada napravio je tvoju bistu. Liči na strica i pomalo na konja."],"c":[
+  ["Unveil it with pride", "Otkrij je sa ponosom", "fans+6 media+4 calm-1", "Tourists rub its nose for good luck. It gets smaller every week.", "Turisti joj trljaju nos za sreću. Svake nedelje je sve manja."],
+  ["Give it to your uncle", "Pokloni je stricu", "family+6", "He says that he has never been captured so well.", "Kaže da ga niko nije bolje pogodio."],
+  ["Sit for the artist once more", "Poziraj umetniku još jednom", "media+3 energy-2 fans+3", "The second one looks like your aunt. Art needs time.", "Druga liči na tetku. Umetnosti treba vremena."]
+ ]},
+ {"id":"liveOnAir","who":null,"needs":"season !youth fame>=8","pause":120,"t":["The camera is still on", "Kamera je još uključena"],"x":["After the interview you say to the technician what you really think about the pitch: \"I have seen better potatoes grow on tarmac.\" The camera is running.", "Posle intervjua tehničaru kažeš šta stvarno misliš o terenu: „I na asfaltu raste bolji krompir.“ Kamera radi."],"c":[
+  ["Stand by it", "Ostani pri tome", "fans+4 media+4 coach-2", "The groundsman sends you a bag of potatoes. Then he sows new grass.", "Održavalac terena ti šalje džak krompira. Zatim seje novu travu."],
+  ["Apologise to the groundsman", "Izvini se održavaocu terena", "calm+1 mates+2", "He shows you a mole called Peter. Everything makes sense now.", "Pokazuje ti krticu po imenu Petar. Sada je sve jasno."],
+  ["Pretend you spoke about dinner", "Pravi se da si pričao o večeri", "media+2 calm-1", "Nobody believes you. The recipe is requested anyway.", "Niko ti ne veruje. Ipak traže recept."]
+ ]}
+]

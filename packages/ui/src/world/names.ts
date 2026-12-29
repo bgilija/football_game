@@ -1,4 +1,5 @@
 import { lookFrom, type Look } from '@pk/content';
+import { ITEM_INFO, SPONSOR_INFO, WOMEN, type Words } from '@pk/content/life';
 import type { NamePack } from '@pk/content/pack';
 import { PEOPLE, WORLD_CLUBS, WORLD_COUNTRIES } from '@pk/content/world';
 import {
@@ -6,6 +7,7 @@ import {
   seedFromText,
   type Career,
   type CompetitionId,
+  type Contact,
   type Person,
   type World,
 } from '@pk/core';
@@ -91,6 +93,36 @@ export class Names {
       case 'continental':
         return translate(this.language, `competition.continental.${id.confederation}.${id.cup}`);
     }
+  }
+
+  /** Somebody from his life. Teammates keep the names that were changed in the editor. */
+  contact(contact: Contact): string {
+    const mate = /^(\d+)\/(.+)$/.exec(contact.id);
+    const key = mate && `${WORLD_CLUBS[Number(mate[1])]?.id}/${mate[2]}`;
+    if (key && Object.hasOwn(this.pack.players, key)) return this.pack.players[key] ?? '';
+    const tongue = WORLD_COUNTRIES[contact.country]?.tongue ?? '';
+    if (contact.woman) {
+      // Surnames of women differ in some languages, so the given name has to do.
+      const women = WOMEN[tongue] ?? [];
+      return women[contact.first % Math.max(1, women.length)] ?? '';
+    }
+    const people = PEOPLE[tongue];
+    const first = people?.first[contact.first % people.first.length] ?? '';
+    const last = people?.last[contact.last % people.last.length] ?? '';
+    return contact.id.startsWith('partner') ? first : `${first} ${last}`;
+  }
+
+  item(id: string): string {
+    return this.words(ITEM_INFO.get(id)?.name);
+  }
+
+  sponsor(id: string): string {
+    return SPONSOR_INFO.get(id)?.name ?? id;
+  }
+
+  /** Content that comes in both languages. */
+  words(words: Words | undefined): string {
+    return words?.[this.language === 'sr' ? 1 : 0] ?? '';
   }
 
   /** Given name and surname of a player of a club. */

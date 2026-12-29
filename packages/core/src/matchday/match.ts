@@ -189,7 +189,8 @@ export class Match {
       energy: Math.round(this.#energyAt(planned.tick) * 100) / 100,
       keeperSkill: keeper(defends ? mates : rivals),
       defenderSkill: field(rivals),
-      teamSkill: field(mates),
+      // Friends pass earlier and better.
+      teamSkill: field(mates) + Math.round(((me.mates ?? 0.5) - 0.5) * 12),
       surface,
       windX,
       windY,
@@ -651,7 +652,7 @@ function createMe(setup: MatchSetup, last: number, rng: Rng): MyMatch | null {
   const share = (last - from) / last;
   const plan = planMoments(
     me.position,
-    countMoments(me.form, me.trust, share, rng),
+    countMoments(me.form, me.trust, share, rng, me.mates),
     from + 2,
     last - 1,
     rng,

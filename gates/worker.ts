@@ -11,16 +11,19 @@ import {
   momentSetup,
   playCareer,
   runRandomShots,
+  savedPercent,
   simulateLeagues,
   SOLVER,
   startCareer,
   successRate,
   VARIATIONS,
+  weeksToDebt,
   type BotName,
   type CareerBotName,
   type ScenarioName,
   type Situation,
 } from '@pk/bots';
+import { LIFE } from '@pk/content/life';
 import { WORLD } from '@pk/content/world';
 import {
   ALL_KINDS,
@@ -62,6 +65,12 @@ export type ShotJob =
     }
   | {
       readonly task: 'careers';
+      readonly bot: CareerBotName;
+      readonly seed: number;
+      readonly careers: number;
+    }
+  | {
+      readonly task: 'life';
       readonly bot: CareerBotName;
       readonly seed: number;
       readonly careers: number;
@@ -140,9 +149,9 @@ function playCareers(bot: CareerBotName, seed: number, careers: number): CareerS
         const saved = readSave(text);
         loadMs = Math.max(loadMs, performance.now() - start);
         if (!saved.ok) throw new Error(`the save is ${saved.problem}`);
-        return new Career(new World(WORLD, saved.game.world), saved.game.career);
+        return new Career(new World(WORLD, saved.game.world), saved.game.career, LIFE);
       };
-      const start = startCareer(WORLD, seed + i, nation);
+      const start = startCareer(WORLD, seed + i, nation, LIFE);
       const end = playCareer(start, CAREER_BOTS[bot], (career, week) => {
         if (week === HALFWAY) copy = store(copyCareer(career));
         return career;
@@ -157,6 +166,46 @@ function playCareers(bot: CareerBotName, seed: number, careers: number): CareerS
     } catch (error) {
       return { fault: `${name}: ${String(error)}`, megabytes, loadMs };
     }
+  });
+}
+
+/** Ages at which somebody suddenly starts to buy everything. Before 18 nobody gets credit. */
+const SPREES = [18, 20, 23, 26, 29];
+
+export interface LifeSample {
+  /** Money left at the end, in percent of everything earned after tax. */
+  readonly saved: number;
+  readonly weeksToDebt: readonly number[];
+  /** Fewest weeks between two times that the same event came. */
+  readonly repeat: number;
+  readonly events: readonly string[];
+}
+
+/** Whole lives. For the moderate bot also what would happen if he suddenly bought everything. */
+function live(bot: CareerBotName, seed: number, careers: number): LifeSample[] {
+  return Array.from({ length: careers }, (_, i) => {
+    const nation = ((seed + i) * 37) % WORLD.countries.length;
+    const last = new Map<string, number>();
+    const sprees: number[] = [];
+    let repeat = Infinity;
+    let age = 0;
+    const note = (career: Career, week: number): Career => {
+      const id = career.life.state.event?.event;
+      if (id !== undefined) {
+        repeat = Math.min(repeat, week - (last.get(id) ?? -Infinity));
+        last.set(id, week);
+      }
+      if (bot === 'avg' && career.age !== age && SPREES.includes(career.age))
+        sprees.push(weeksToDebt(career));
+      age = career.age;
+      return career;
+    };
+    const { state } = playCareer(
+      startCareer(WORLD, seed + i, nation, LIFE),
+      CAREER_BOTS[bot],
+      note,
+    );
+    return { saved: savedPercent(state), weeksToDebt: sprees, repeat, events: [...last.keys()] };
   });
 }
 
@@ -230,6 +279,8 @@ function run(job: ShotJob): unknown {
       return measureAttribute(job.attribute, job.seed, job.runs);
     case 'careers':
       return playCareers(job.bot, job.seed, job.careers);
+    case 'life':
+      return live(job.bot, job.seed, job.careers);
     case 'matches':
       return playMatches(job.bot, job.position, job.seed, job.matches);
     case 'solvable':

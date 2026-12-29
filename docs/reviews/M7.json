@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-29",
+  "reviewer": "independent agent without project context, 21 screenshots",
+  "scores": [4, 4, 4.5, 4.5, 4, 4],
+  "earlier": [
+    {
+      "scores": [4, 3.5, 4, 4.5, 3.5, 4],
+      "outcome": "not accepted, reworked: small pictures for all things, a room with outlines and shadows, numbers written as in each language, one main button in dialogs, a shadow beside the ball"
+    }
+  ],
+  "openRemarks": [
+    "The furniture in the room is simpler than its picture in the shop and stands close together (M10).",
+    "Every pair of boots is the same picture in another colour (M10).",
+    "The crest, the bar and the shirts of a team have different colours in the running match (M10).",
+    "When defending, nothing says whose goal is shown, and the hint names the button but not the aim (M11).",
+    "Shops begin with the cheapest things and do not say what is better than what he wears.",
+    "A ball in the net has no line for its height."
+  ],
+  "note": "Two different agents judged the screens. The texts were read by two others, see decision 115."
+}

@@ -3,6 +3,7 @@ export * from './career/index.ts';
 export * from './clock.ts';
 export * as dmath from './dmath.ts';
 export * from './hash.ts';
+export * from './life/index.ts';
 export * from './match/index.ts';
 export * from './matchday/index.ts';
 export * from './physics/index.ts';

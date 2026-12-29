@@ -6,7 +6,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./moment": "./src/moment/MomentGame.ts",
-    "./picture": "./src/art/picture.ts"
+    "./picture": "./src/art/picture.ts",
+    "./people": "./src/art/people.ts",
+    "./room": "./src/art/room.ts",
+    "./things": "./src/art/things.ts"
   },
   "dependencies": {
     "phaser": "4.3.0"

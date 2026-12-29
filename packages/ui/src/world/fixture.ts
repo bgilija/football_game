@@ -1,4 +1,6 @@
+import { SPONSOR_INFO } from '@pk/content/life';
 import { squadAt, type Career, type Engagement, type Person, type TeamSide } from '@pk/core';
+import { inkOn, paintOf } from '@pk/game/people';
 import { teamsOf } from '../career/words.ts';
 import type { Fixture } from '../match/fixture.ts';
 import type { Names } from './names.ts';
@@ -22,7 +24,16 @@ export function careerFixture(career: Career, engagement: Engagement, names: Nam
     const mine = setup.me?.side === side ? [[setup.me.number, names.me(career).last] as const] : [];
     return new Map([...list, ...mine]);
   };
-  return { setup, clubs: teamsOf(names, engagement), names: [lastNames(0), lastNames(1)] };
+  const boards = career.life.state.deals.map(({ sponsor }) => {
+    const back = paintOf(SPONSOR_INFO.get(sponsor)?.colors[0] ?? 'white');
+    return { name: names.sponsor(sponsor), back, ink: inkOn(back) };
+  });
+  return {
+    setup,
+    clubs: teamsOf(names, engagement),
+    names: [lastNames(0), lastNames(1)],
+    boards,
+  };
 }
 
 export const squadOfClub = squadAt;

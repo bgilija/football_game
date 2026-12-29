@@ -1,4 +1,4 @@
-import type { Engagement, News } from '@pk/core';
+import type { Engagement, LifeState, News } from '@pk/core';
 import type { IconName } from '../Icon.tsx';
 import { format, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import type { ClubName, Names } from '../world/names.ts';
@@ -6,12 +6,13 @@ import type { ClubName, Names } from '../world/names.ts';
 /** Euros in a short form: 17.200 or 4,2 mil. */
 export function money(language: Language, euros: number): string {
   const locale = language === 'sr' ? 'sr-Latn' : 'en';
-  const digits = { maximumFractionDigits: euros < 10_000_000 ? 1 : 0 };
+  const size = Math.abs(euros);
+  const digits = { maximumFractionDigits: size < 10_000_000 ? 1 : 0 };
   const amount =
-    euros >= 1_000_000
-      ? `${(euros / 1_000_000).toLocaleString(locale, digits)} ${translate(language, 'money.million')}`
-      : Math.round(euros).toLocaleString(locale);
-  return `€${amount}`;
+    size >= 1_000_000
+      ? `${(size / 1_000_000).toLocaleString(locale, digits)} ${translate(language, 'money.million')}`
+      : Math.round(size).toLocaleString(locale);
+  return `${euros < 0 ? '−' : ''}€${amount}`;
 }
 
 /** The two teams of a match: clubs, their youth sides, or countries. */
@@ -26,6 +27,7 @@ export function teamsOf(names: Names, { team, appointment }: Engagement): [ClubN
 export function newsLine(
   names: Names,
   news: News,
+  life?: LifeState,
 ): { readonly icon: IconName; readonly text: string } {
   const { language } = names;
   const club = news.club === undefined ? '' : names.club(news.club).name;
@@ -67,6 +69,32 @@ export function newsLine(
       return {
         icon: 'star',
         text: translate(language, `award.${news.award ?? 'playerOfTheMonth'}`),
+      };
+    case 'debt':
+    case 'bank':
+      return { icon: 'coin', text: text(`news.${news.kind}`) };
+    case 'bootsWorn':
+      return { icon: 'bag', text: text('news.bootsWorn', { item: names.item(news.item ?? '') }) };
+    case 'love':
+      return {
+        icon: 'heart',
+        text: text('news.love', { name: life?.partner ? names.contact(life.partner) : '' }),
+      };
+    case 'alone':
+      return { icon: 'heart', text: text('news.alone') };
+    case 'newCoach':
+      return {
+        icon: 'people',
+        text: text('news.newCoach', { name: life ? names.contact(life.coach) : '' }),
+      };
+    case 'dealOffer':
+    case 'dealWarning':
+    case 'dealFine':
+    case 'dealOver':
+    case 'dealEnds':
+      return {
+        icon: 'megaphone',
+        text: text(`news.${news.kind}`, { sponsor: names.sponsor(news.sponsor ?? '') }),
       };
   }
 }

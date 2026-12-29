@@ -12,7 +12,7 @@ import type { MatchState, PlayablePosition } from '../matchday/index.ts';
 import type { WorldState } from '../world/index.ts';
 
 /** Raised whenever the content of a save changes. Every older version needs a migration. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** A match that was interrupted. It goes on after the last finished moment. */
 export interface MatchInProgress {
@@ -38,10 +38,10 @@ export interface SaveFile {
 type Migration = (game: unknown) => unknown;
 
 /** `MIGRATIONS[n]` turns a save of version n into one of version n + 1. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addCareer };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addCareer, 2: addLife };
 
 /** Before careers existed, somebody without a name followed a club and played its matches. */
-function addCareer(old: unknown): SaveGame {
+function addCareer(old: unknown): unknown {
   const { world, position } = old as {
     readonly world: WorldState;
     readonly position: PlayablePosition;
@@ -57,7 +57,7 @@ function addCareer(old: unknown): SaveGame {
   const wanted = Math.min(90, strength + 3) - abilityOf(even, position);
   const age = 22;
   const terms = usualTerms(strength, 'starter', strength + 3, strength, age, 2);
-  const career: CareerState = {
+  const career: Omit<CareerState, 'life'> & { trust: number; fans: number; earned: number } = {
     person: { name: null, nation, position, foot: 'right' },
     born: (world.year - age) * 52,
     attributes: changeAbility(even, position, wanted, null),
@@ -88,6 +88,16 @@ function addCareer(old: unknown): SaveGame {
     retired: null,
   };
   return { world, career, match: null };
+}
+
+/** Before life existed, only the coach and the supporters had an opinion, and money was counted. */
+function addLife(old: unknown): unknown {
+  const game = old as { readonly career: { readonly training: { readonly done: unknown } } };
+  const { career } = game;
+  const done = career.training.done as { readonly drill: string } | null;
+  // A day of rest used to be a kind of training. The career makes the rest when it is opened.
+  const training = { ...career.training, done: done?.drill === 'rest' ? null : done };
+  return { ...game, career: { ...career, training, life: null } };
 }
 
 export function writeSave(game: SaveGame, savedAt: number): string {

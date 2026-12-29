@@ -79,9 +79,15 @@ const FEWEST_MOMENTS = 3;
 export const MOST_MOMENTS = 9;
 
 /** Plan section 7.2. `share` is the part of the match that he plays. */
-export function countMoments(form: number, trust: number, share: number, rng: Rng): number {
+export function countMoments(
+  form: number,
+  trust: number,
+  share: number,
+  rng: Rng,
+  mates = 0.5,
+): number {
   const full = clamp(
-    Math.round(4 + 2.5 * form + 1.5 * trust + rng.normal(0, 0.8)),
+    Math.round(4 + 2.5 * form + 1.5 * trust + 1.2 * (mates - 0.5) + rng.normal(0, 0.8)),
     FEWEST_MOMENTS,
     MOST_MOMENTS,
   );

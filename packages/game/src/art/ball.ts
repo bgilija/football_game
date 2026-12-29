@@ -21,6 +21,8 @@ export function drawBall(g: Phaser.GameObjects.Graphics, ball: BallPoint, roll =
   // The shadow is dark and wide on the ground and shrinks away from the ball in the air.
   const onPitch = ball.x < GOAL_LINE + 4;
   if (onPitch) {
+    // It falls to the side, so that it is seen beside a ball that lies on the ground.
+    g.fillStyle(COLOR.night, 0.6).fillRect(cx - 1, ground, 7, 3);
     g.fillStyle(COLOR.night, 0.75).fillRect(cx - 3, ground - 1, 7, 2);
     g.fillStyle(COLOR.night, 0.75).fillRect(cx - 2, ground - 2, 5, 4);
   }

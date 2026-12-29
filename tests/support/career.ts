@@ -20,12 +20,12 @@ export async function startGame(page: Page): Promise<void> {
   await expect(screen(page, 'season')).toBeVisible();
 }
 
-/** Decides what has to be decided, skips a match, or goes on when there is none. */
+/** Decides what has to be decided, skips a match, or ends the week when nothing is left to do. */
 export async function goOn(page: Page): Promise<void> {
   const title = page.locator('.page h2');
-  const before = await title.textContent();
   const injury = page.locator('[data-decision="injury"] .keep');
   const contract = page.locator('[data-decision="contract"] .play');
+  const event = page.locator('[data-go="event"]');
   const skip = page.locator('.next-match .quiet');
   if (await injury.count()) {
     await injury.tap();
@@ -37,11 +37,27 @@ export async function goOn(page: Page): Promise<void> {
     await page.locator('[data-answer="accept"]').tap();
     return;
   }
+  if (await event.count()) {
+    await event.tap();
+    await page.locator('[data-choice]').first().tap();
+    await page.locator('[data-continue]').tap();
+    return;
+  }
   if (await skip.count()) {
     await skip.tap();
     await page.locator('[data-answer="yes"]').tap();
-  } else await page.locator('.next-match .play').tap();
+    return;
+  }
+  const before = await title.textContent();
+  await page.locator('.next-match .play').tap();
   await expect(title)
     .not.toHaveText(before ?? '', { timeout: 400 })
     .catch(() => {});
+}
+
+/** Lets the present week pass, whatever it still brings. */
+export async function nextWeek(page: Page): Promise<void> {
+  const title = page.locator('.page h2');
+  const before = await title.textContent();
+  for (let i = 0; i < 12 && (await title.textContent()) === before; i++) await goOn(page);
 }

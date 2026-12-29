@@ -1,0 +1,75 @@
+[
+ {"id":"anniversary","who":"partner","pause":110,"t":["It is a special day", "Danas je poseban dan"],"x":["{name} is looking at you full of expectation. You know that today is something. You do not know what.", "{name} te gleda sa iščekivanjem. Znaš da je danas nešto. Ne znaš šta."],"c":[
+  ["Admit it and ask", "Priznaj i pitaj", "partner+3 calm+1", "It is one year since you both got stuck in that lift. You go and ride in it again.", "Godinu dana je otkako ste se zaglavili u onom liftu. Idete da se ponovo vozite."],
+  ["\"Of course! I have booked a table\"", "„Naravno! Rezervisao sam sto“", "partner+6 money-0.1", "You book it in the bathroom, whispering. It works.", "Rezervišeš ga iz kupatila, šapatom. Uspeva.", {"chance": 0.6, "mem": 1, "bad": "partner-4 calm-2", "badText": ["\"How nice,\" says {name}. \"I only wanted to tell you that the plumber is coming.\" Now you have to explain the table.", "„Baš lepo“, kaže {name}. „A danas nam dolazi vodoinstalater.“ Sada moraš da objasniš sto."]}],
+  ["Look at the calendar in secret", "Potajno pogledaj kalendar", "partner+1 calm-1", "It says: \"Bins\". It is also a special day, in its way.", "Piše: „Iznesi smeće.“ I to je na svoj način poseban dan."]
+ ]},
+ {"id":"offsideLove","who":"partner","needs":"season","pause":180,"t":["Explaining offside", "Objašnjavanje ofsajda"],"x":["{name} wants to understand offside at last, once and for all, at dinner.", "{name} želi konačno da razume ofsajd, jednom zauvek, uz večeru."],"c":[
+  ["Show it with the salt and the cutlery", "Pokaži pomoću slanika i viljušaka", "partner+6 calm+2", "Now {name} sees it earlier than the linesman, and says so, loudly.", "Sada {name} vidi ofsajd pre linijskog, i to glasno kaže.", {"mem": 1}],
+  ["\"Nobody understands it completely\"", "„Niko ga ne razume do kraja“", "partner+3 calm+2", "That is the most honest answer that has ever been given.", "To je najiskreniji odgovor koji je ikad dat."],
+  ["Send a link", "Pošalji link", "partner-3", "{name} sends you a link in return: \"How to talk to each other\".", "{name} ti zauzvrat šalje link: „Kako razgovarati“.", {"mem": -1}]
+ ]},
+ {"id":"meetParents1","who":"partner","pause":9999,"t":["Sunday lunch with the in-laws", "Nedeljni ručak kod roditelja"],"x":["{name} would like to introduce you to the family. The father supports the greatest rival and has ironed the flag.", "{name} želi da te upozna sa porodicom. Otac, inače, navija za najvećeg rivala i opeglao je zastavu."],"c":[
+  ["Go, with flowers and respect", "Idi, sa cvećem i poštovanjem", "partner+7 calm-1", "He serves you from the smallest plate. After dessert he asks about your left foot.", "Služi te u najmanjem tanjiru. Posle deserta pita za tvoju levu nogu.", {"next": "meetParents2", "in": 4, "mem": 2}],
+  ["Go in your club scarf", "Idi sa šalom svog kluba", "partner+3 calm+2", "A silence with eleven different meanings. Grandmother laughs.", "Tišina sa jedanaest značenja. Baka se smeje.", {"next": "meetParents2", "in": 4}],
+  ["Postpone it until after the season", "Odloži za kraj sezone", "partner-6 calm+1", "{name} puts the date in the calendar in red.", "{name} upisuje datum u kalendar crvenim slovima.", {"mem": -1}]
+ ]},
+ {"id":"meetParents2","who":"partner","step":true,"t":["The father comes to the stadium", "Otac dolazi na stadion"],"x":["{name}'s father wants to see you play. He will sit in the away section, \"on principle\".", "{name} javlja: otac hoće da te gleda na stadionu. Sedeće među gostujućim navijačima, „iz principa“."],"c":[
+  ["Wave to him after the match", "Mahni mu posle utakmice", "partner+6 fans-1 calm+3", "He waves back, very small, below the seat.", "Odmahuje ti, sasvim malo, ispod stolice."],
+  ["Send him a shirt with his name", "Pošalji mu dres sa njegovim imenom", "partner+7", "He wears it. Under two jumpers.", "Nosi ga. Ispod dva džempera.", {"mem": 2}]
+ ]},
+ {"id":"cookingSurprise","who":"partner","pause":130,"t":["Smoke in the kitchen", "Dim u kuhinji"],"x":["{name} has cooked. It is black, it smokes, and it was supposed to be a cake.", "{name} sprema iznenađenje. Crno je, puši se i trebalo je da bude torta."],"c":[
+  ["Eat a piece and praise it", "Pojedi parče i pohvali", "partner+6 energy-1", "You crunch. \"Interesting,\" you say. {name} tries it and laughs until the tears come.", "Krcka. „Zanimljivo“, kažeš. {name} proba i smeje se do suza."],
+  ["Bake a second one together", "Ispecite drugu zajedno", "partner+8 energy-2 calm+2", "There is flour on the ceiling. The second one is excellent, or you are very hungry.", "Brašno je na plafonu. Druga je odlična, ili ste veoma gladni.", {"mem": 2}],
+  ["Open the window and order pizza", "Otvori prozor i poruči picu", "partner+2 calm+2 money-0.02", "The delivery man brings his own fire extinguisher. He knows the address.", "Dostavljač nosi svoj aparat za gašenje. Zna adresu."]
+ ]},
+ {"id":"jealousPhoto","who":"partner","needs":"fame>=15","pause":190,"t":["A photo without a story", "Slika bez priče"],"x":["In a magazine you are laughing next to a famous singer. {name} puts the magazine on the breakfast table, open.", "U časopisu se smeješ pored poznate pevačice. {name} stavlja časopis na sto za doručak, otvoren."],"c":[
+  ["Tell what happened: she stood on your foot", "Ispričaj: stala ti je na nogu", "partner+4 calm+1", "You show the bruise. It is a very famous bruise.", "Pokazuješ modricu. To je veoma poznata modrica.", {"mem": 1}],
+  ["\"It is part of my job\"", "„To je deo posla“", "partner-6", "Breakfast consists of dry bread and silence.", "Za doručak su suv hleb i tišina.", {"mem": -2}],
+  ["Bring {name} along next time", "Sledeći put idite zajedno", "partner+7 media+3", "{name} and the singer talk about gardening all evening. You hold two bags.", "{name} i pevačica celo veče pričaju o baštovanstvu. Ti držiš dve torbe.", {"mem": 2}]
+ ]},
+ {"id":"movingIn","who":"partner","needs":"partner>=60","pause":9999,"t":["A second toothbrush", "Druga četkica za zube"],"x":["For weeks there has been a second toothbrush in your bathroom. Today {name} came with a box and a lamp.", "Nedeljama je u tvom kupatilu druga četkica. Danas {name} donosi kutiju i lampu."],"c":[
+  ["Clear half the wardrobe", "Isprazni pola ormana", "partner+10 calm+3", "You find eleven single socks and your childhood.", "Nalaziš jedanaest neuparenih čarapa i svoje detinjstvo.", {"mem": 3, "flag": "together"}],
+  ["Discuss the lamp", "Raspravljajte o lampi", "partner+3 calm-1", "It is a stork. It stays. You get used to it in about a year.", "To je roda. Ostaje. Navići ćeš se za oko godinu dana.", {"mem": 1, "flag": "together"}],
+  ["\"That is a little fast\"", "„Malo je brzo“", "partner-9 calm-2", "The box goes home again. The toothbrush remains, as a warning.", "Kutija se vraća. Četkica ostaje, kao opomena.", {"mem": -2}]
+ ]},
+ {"id":"ownJob1","who":"partner","needs":"weeks>=10","pause":260,"t":["A big chance", "Velika prilika"],"x":["{name} has a great chance: an exhibition of their own. The opening is on the evening of your most important match.", "{name} dobija priliku iz snova: sopstvenu izložbu. Otvaranje je iste večeri kad i tvoja najvažnija utakmica."],"c":[
+  ["Run there after the final whistle", "Odjuri tamo posle kraja utakmice", "partner+8 energy-5", "You arrive in your kit, with mud. The critics take you for an installation.", "Stižeš u opremi, blatnjav. Kritičari misle da si deo postavke.", {"next": "ownJob2", "in": 2, "mem": 3}],
+  ["Send the whole team's families", "Pošalji porodice cele ekipe", "partner+5 mates+3", "Forty people and nine children. Everything is sold, even the coat stand.", "Četrdeset ljudi i devetoro dece. Sve je prodato, čak i čiviluk.", {"next": "ownJob2", "in": 2, "mem": 1}],
+  ["\"There will be other exhibitions\"", "„Biće još izložbi“", "partner-9 coach+2", "{name} nods and paints a very dark picture.", "{name} klima glavom i slika veoma tamnu sliku.", {"mem": -3}]
+ ]},
+ {"id":"ownJob2","who":"partner","step":true,"t":["A picture of you", "Tvoj portret"],"x":["{name} has painted you from behind, taking a corner. A museum wants to buy it. {name} asks what you think.", "{name} skida prekrivač sa slike: ti otpozadi, dok izvodiš korner. Muzej želi da je kupi. {name} pita šta misliš."],"c":[
+  ["Let it go to the museum", "Neka ide u muzej", "partner+6 fame+1 money+0.8", "People stand in front of your back and are silent.", "Ljudi stoje ispred tvojih leđa i ćute."],
+  ["Keep it at home", "Zadržite je kod kuće", "partner+7 calm+4", "It hangs above the sofa. Guests always ask where the ball is going.", "Visi iznad kauča. Gosti uvek pitaju kuda ide lopta.", {"mem": 2}]
+ ]},
+ {"id":"holiday","who":"partner","needs":"summer","pause":160,"t":["Sea or mountains", "More ili planina"],"x":["{name} wants to go to the mountains, you to the sea. On the table there are two catalogues and one stubborn silence.", "{name} želi u planine, ti na more. Na stolu su dva kataloga i jedna tvrdoglava tišina."],"c":[
+  ["The mountains", "Planina", "partner+7 energy+6 calm+3 money-0.4", "You learn to yodel. A cow answers.", "Učiš da jodluješ. Odgovara ti krava."],
+  ["The sea", "More", "partner-2 energy+8 calm+4 money-0.4", "{name} finds a mountain by the sea and climbs it. Every day.", "{name} nalazi planinu pored mora i penje se. Svaki dan."],
+  ["A lake in the mountains", "Jezero u planini", "partner+5 energy+6 calm+4 money-0.5", "Nobody got what they wanted, and both are happy.", "Niko nije dobio ono što želi, a srećni ste i ti i {name}.", {"mem": 1}]
+ ]},
+ {"id":"danceClass","who":"partner","pause":200,"t":["Two left feet", "Dve leve noge"],"x":["{name} has signed you both up for a dance course. \"You are a footballer, you must have it in your legs.\"", "{name} te vodi na kurs plesa: „Fudbaler si, to moraš da imaš u nogama.“"],"c":[
+  ["Take it seriously", "Shvati to ozbiljno", "partner+7 energy-3 calm+2", "You mark {name} very closely. The teacher whistles for a foul.", "Čuvaš svoj par izbliza, kao štoper. Instruktorka svira faul.", {"mem": 1}],
+  ["Go once, bravely", "Idi jednom, hrabro", "partner+4 energy-1", "One waltz, three victims, all of them other people's toes.", "Jedan valcer, tri žrtve, i sve su to tuđi prsti."],
+  ["Offer your grandmother as a substitute", "Pošalji baku kao zamenu", "partner+1 family+4", "The two of them win the spring competition.", "Zajedno pobeđuju na prolećnom takmičenju."]
+ ]},
+ {"id":"badMood","who":"partner","needs":"rating<6 season","pause":140,"t":["The match comes home", "Utakmica dolazi kući"],"x":["After the bad match you slam the door. {name} looks at the door, then at you.", "Posle loše utakmice zalupiš vratima. {name} gleda u vrata, pa u tebe."],"c":[
+  ["Apologise to the door and to {name}", "Izvini se vratima, pa svojoj polovini", "partner+5 calm+2", "You are given soup and exactly ten minutes to complain. They are enough.", "Dobijaš supu i tačno deset minuta za žaljenje. Dovoljno je.", {"mem": 1}],
+  ["Talk about it all night", "Pričaj o tome celu noć", "calm+4 partner-3 energy-2", "At two {name} knows the offside trap by heart, and so do the neighbours.", "U dva {name} zna ofsajd zamku napamet, a i komšije."],
+  ["Say nothing until Monday", "Ćuti do ponedeljka", "partner-6 calm-1", "You talk to the plant. The plant sides with whoever waters it.", "Pričaš sa biljkom. Biljka drži stranu onome ko je zaliva.", {"mem": -1}]
+ ]},
+ {"id":"proposal1","who":"partner","needs":"partner>=72 age>=22 weeks>=20 flag:together","pause":9999,"t":["A small box in the boot bag", "Kutijica u torbi za kopačke"],"x":["For three weeks you have been carrying a ring in your boot bag. {name} is just looking for the shoe polish.", "Tri nedelje nosiš prsten u torbi za kopačke. {name} upravo traži kremu za cipele."],"c":[
+  ["Ask now, between the boots", "Pitaj sada, među kopačkama", "partner+14 calm+6", "\"Yes,\" says {name}. \"But first air this bag.\"", "„Da“, kaže {name}. „Ali prvo provetri torbu.“", {"mem": 3, "flag": "engaged", "next": "proposal2", "in": 6}],
+  ["Ask on Saturday, on the scoreboard", "Pitaj u subotu, na semaforu", "partner+10 fans+8 fame+1.5 calm+3", "Twenty thousand people hold their breath. Then the scoreboard shows 1:0 for you.", "Dvadeset hiljada ljudi zadržava dah. Onda semafor pokazuje 1:0 za tebe.", {"mem": 3, "flag": "engaged", "next": "proposal2", "in": 6, "chance": 0.85, "bad": "partner+7 fans+6 calm+2", "badText": ["The scoreboard fails after \"Will you\". {name} stands up in the stand and shouts \"Yes!\" anyway.", "Semafor se gasi posle „Hoćeš li“. {name} ustaje na tribini i svejedno viče: „Da!“"]}],
+  ["Hide the box in the freezer", "Sakrij kutijicu u zamrzivač", "calm-3", "It is now between the peas and the spinach. Life goes on.", "Sada je između graška i spanaća. Život ide dalje."]
+ ]},
+ {"id":"proposal2","who":"partner","step":true,"t":["Three hundred guests or three", "Trista gostiju ili troje"],"x":["The wedding needs a plan. Your mother has a list, {name}'s mother has a longer one, and the team has already ordered shirts.", "Svadbi treba plan. Tvoja majka ima spisak, druga majka duži, a tim je već naručio majice."],"c":[
+  ["A great feast with everybody", "Velika svadba sa svima", "partner+8 family+8 mates+5 money-3", "Eleven musicians, nine cakes and a goat, whose origin nobody can explain.", "Jedanaest muzičara, devet torti i koza čije poreklo niko ne ume da objasni.", {"mem": 3}],
+  ["Only the closest, by the river", "Samo najbliži, pored reke", "partner+12 calm+6 family+2 money-0.5", "The coach holds the rings and does not let them out of his sight.", "Trener drži burme i ne ispušta ih iz vida.", {"mem": 3}],
+  ["On the pitch, in the centre circle", "Na terenu, u centralnom krugu", "partner+9 fans+8 money-1 fame+1", "The groundsman cries, partly because of the heels.", "Održavalac terena plače, delom i zbog štikli.", {"mem": 3}]
+ ]},
+ {"id":"strayCat","who":"partner","needs":"!pet","pause":260,"t":["Something is sitting at the door", "Neko sedi pred vratima"],"x":["A cat has been sitting at your door for three days. {name} says: \"This is our cat now.\" The cat says nothing.", "Tri dana pred vratima sedi mačka. {name} kaže: „To je sad naša mačka.“ Mačka ne kaže ništa."],"c":[
+  ["Let it in", "Pusti je unutra", "partner+7 calm+4 money-0.05", "It inspects the flat, finds it acceptable and occupies your place.", "Pregleda stan, ocenjuje ga kao prihvatljiv i zauzima tvoje mesto.", {"mem": 1}],
+  ["Look for its owner", "Potraži vlasnika", "partner+2 calm+1 energy-1", "It is called Colonel and belongs to the whole street.", "Zove se Pukovnik i pripada celoj ulici."],
+  ["Close the door gently", "Nežno zatvori vrata", "partner-3", "It is sitting on the windowsill now. It is not angry, only disappointed.", "Sada sedi na prozoru. Nije ljuta, samo razočarana."]
+ ]}
+]

@@ -1188,6 +1188,7 @@ button.keep {
 }
 
 .facts dd {
+  flex: none;
   margin: 0;
   text-align: right;
   color: var(--gold);
@@ -1346,6 +1347,584 @@ button.keep {
 
 .squad .own {
   background: #6b4d12;
+}
+
+/* Life ---------------------------------------------------------------------- */
+
+.portrait {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  border: 3px solid var(--night);
+}
+
+.portrait.large {
+  width: 96px;
+  height: 96px;
+}
+
+.my-picture {
+  width: 144px;
+  height: 240px;
+  image-rendering: pixelated;
+  border: 4px solid var(--night);
+}
+
+.room {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  border: 4px solid var(--night);
+}
+
+.badge {
+  display: inline-block;
+  min-width: 24px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-weight: 400;
+  color: var(--night);
+  background: var(--gold);
+}
+
+.page .event-card,
+.page .paper-strip {
+  justify-content: flex-start;
+  padding: 8px 12px;
+  line-height: 1.05;
+  text-align: left;
+}
+
+.page .event-card {
+  color: var(--night);
+  background: var(--chalk);
+}
+
+.page .event-card small {
+  margin-top: 4px;
+  color: #4d5a5e;
+}
+
+.event-card span,
+.paper-strip span {
+  flex: 1;
+}
+
+.event-card b {
+  padding: 8px 10px;
+  font-weight: 400;
+  background: var(--gold);
+}
+
+.event-card .icon-picture,
+.paper-strip .icon-picture {
+  flex: none;
+  margin: 0;
+}
+
+.paper-strip {
+  font-size: 20px;
+}
+
+.weather {
+  color: #8fc7e8;
+}
+
+.weather .icon-picture {
+  display: inline;
+}
+
+.choices.deeds button {
+  grid-template-columns: 34px 1fr auto;
+  min-height: 62px;
+  padding: 6px 12px;
+  line-height: 1.05;
+}
+
+.choices.deeds button > span:nth-child(2),
+.choices.answers button > span,
+.choices.goods button > span {
+  display: flex;
+  grid-column: auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.choices.answers button > span {
+  grid-column: 1 / -1;
+}
+
+.choices.deeds .done {
+  opacity: 1;
+  color: var(--night);
+  background: #8fd694;
+}
+
+.page .choices.deeds .done small {
+  color: var(--night);
+}
+
+.choices.answers button {
+  min-height: 68px;
+  padding: 8px 14px;
+  line-height: 1.05;
+}
+
+.page .choices.answers small {
+  color: var(--gold);
+}
+
+.page .scene {
+  gap: 12px;
+  padding: 14px;
+  color: var(--night);
+  background: var(--chalk);
+}
+
+.scene p {
+  margin: 0;
+}
+
+.scene .tale {
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.page .scene small {
+  color: #4d5a5e;
+}
+
+.scene .memory {
+  padding: 8px 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  background: #ddd8bd;
+}
+
+.scene .icon-picture {
+  display: inline;
+}
+
+.scene .chosen {
+  font-size: 19px;
+  color: #9c2f45;
+}
+
+.speaker {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.speaker span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.speaker b {
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  font-size: 19px;
+  list-style: none;
+}
+
+.changes li,
+.scene .memory {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.changes .icon-picture,
+.memory .icon-picture {
+  flex: none;
+  margin: 0;
+}
+
+.changes .up {
+  color: #1f5c3a;
+}
+
+.changes .down {
+  color: #9c2f45;
+}
+
+.page .portrait-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.portrait-card .my-picture {
+  width: 96px;
+  height: 160px;
+}
+
+.portrait-card.tall .my-picture {
+  width: 144px;
+  height: 240px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tiles button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 92px;
+  padding: 8px 6px;
+  line-height: 1;
+}
+
+.tiles button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 14px;
+  min-height: 60px;
+}
+
+.tiles .icon-picture {
+  margin: 0;
+  color: var(--gold);
+}
+
+.relations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relations li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--night);
+}
+
+.relations p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  line-height: 1.05;
+}
+
+.relations b {
+  font-weight: 400;
+}
+
+.meter {
+  height: 12px;
+  background: #0c1711;
+  border: 2px solid #31503c;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: #8fd694;
+}
+
+.meter .low {
+  background: #e59a8c;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+  padding: 8px 10px;
+  line-height: 1.05;
+  text-align: left;
+}
+
+.person small {
+  display: block;
+  margin-top: 4px;
+}
+
+.memories span {
+  display: block;
+  margin-top: 6px;
+  padding-left: 8px;
+  color: var(--chalk);
+  border-left: 4px solid #8fd694;
+}
+
+.memories .bad {
+  border-color: #e59a8c;
+}
+
+.page .balance {
+  align-items: center;
+  padding: 14px;
+  line-height: 1;
+  background: var(--night);
+  border: 4px solid var(--gold);
+}
+
+.balance b {
+  font-size: 46px;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.balance.debt {
+  border-color: #e59a8c;
+}
+
+.balance.debt b {
+  color: #e59a8c;
+}
+
+.page h4 {
+  margin: 0 0 -6px;
+  font-size: 18px;
+  font-weight: 400;
+  color: #c9d3c4;
+}
+
+.facts small {
+  display: block;
+}
+
+.ledger div {
+  min-height: 34px;
+}
+
+.facts .minus {
+  color: #e59a8c;
+}
+
+.purse {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--gold);
+  background: var(--night);
+}
+
+.purse .icon-picture {
+  margin: 0;
+}
+
+.purse b {
+  flex: 1;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 0 12px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips button {
+  flex: none;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 18px;
+}
+
+.choices.goods button {
+  grid-template-columns: 42px 1fr auto;
+  min-height: 60px;
+  padding: 6px 12px 6px 8px;
+  line-height: 1.05;
+}
+
+.goods b {
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.goods .far {
+  background: #263d2f;
+}
+
+.goods .far b {
+  color: #c9d3c4;
+}
+
+.thing {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  image-rendering: pixelated;
+}
+
+.thing.large {
+  width: 56px;
+  height: 56px;
+}
+
+.goods .portrait {
+  width: 42px;
+  height: 42px;
+}
+
+.dialog.offer {
+  inset: auto 12px 24px;
+  grid-template-columns: 1fr;
+}
+
+.dialog.offer .thing,
+.dialog.offer .portrait {
+  justify-self: center;
+  width: 84px;
+  height: 84px;
+}
+
+.dialog.offer button {
+  min-height: 54px;
+  padding: 6px 12px;
+  line-height: 1.05;
+}
+
+.dialog.offer .keep {
+  background: var(--gold);
+}
+
+.alert {
+  color: #e59a8c;
+}
+
+.placed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1.05;
+  list-style: none;
+}
+
+.placed li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px 10px 2px 4px;
+  background: var(--night);
+}
+
+.placed b {
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.logo {
+  display: inline-block;
+  padding: 5px 12px 3px;
+  line-height: 1;
+  border-bottom: 4px solid;
+}
+
+.page .deal {
+  gap: 10px;
+  padding: 12px;
+  background: var(--night);
+}
+
+.deal p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 0;
+}
+
+.deal b {
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.deal ul {
+  margin: 0;
+  padding: 0 0 0 20px;
+  list-style: square;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.page .masthead {
+  flex: none;
+  padding: 8px;
+  font-size: 34px;
+  text-align: center;
+  color: var(--night);
+  background: var(--chalk);
+  border-bottom: 4px double var(--night);
+}
+
+.issue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  line-height: 1.1;
+  color: var(--night);
+  background: var(--chalk);
+}
+
+.issue p {
+  margin: 0;
+}
+
+.issue .headline {
+  font-size: 27px;
+  line-height: 1.05;
+}
+
+.issue time,
+.page .issue small {
+  color: #4d5a5e;
+}
+
+.issue blockquote {
+  margin: 0;
+  padding: 0 0 0 10px;
+  font-size: 19px;
+  border-left: 5px solid #8a96a3;
+}
+
+.issue .logo {
+  align-self: flex-end;
+  font-size: 18px;
 }
 
 /* Seasons and the world ----------------------------------------------------- */
