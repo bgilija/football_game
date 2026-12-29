@@ -1,12 +1,21 @@
 import { WORLD } from '@pk/content/world';
-import { Career, World, type SaveGame } from '@pk/core';
-import { useEffect, useState } from 'preact/hooks';
+import { Career, World, type LoadProblem, type SaveGame } from '@pk/core';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { giveFile } from '../app/files.ts';
 import { translate, type MessageKey } from '../i18n/index.ts';
 import { Icon } from '../Icon.tsx';
 import { Crest } from '../match/Crest.tsx';
 import type { Names } from './names.ts';
 import { Page } from './parts.tsx';
-import { deleteGame, loadGame, SLOTS, type Slot, type SlotContent } from './storage.ts';
+import {
+  deleteGame,
+  exportGame,
+  importGame,
+  loadGame,
+  SLOTS,
+  type Slot,
+  type SlotContent,
+} from './storage.ts';
 
 interface Props {
   readonly names: Names;
@@ -19,6 +28,10 @@ interface Props {
 /** The three places for games. */
 export function SlotsPage({ names, onOpen, onNew, onHall, onBack }: Props) {
   const [slots, setSlots] = useState<ReadonlyMap<Slot, SlotContent>>(new Map());
+  const file = useRef<HTMLInputElement>(null);
+  /** The place that a file is loaded into, and what was wrong with the last one. */
+  const [target, setTarget] = useState<Slot>(1);
+  const [problem, setProblem] = useState<LoadProblem | null>(null);
   const [asked, setAsked] = useState<Slot | null>(null);
   const text = (key: MessageKey): string => translate(names.language, key);
   const look = async (): Promise<void> => {
@@ -30,6 +43,12 @@ export function SlotsPage({ names, onOpen, onNew, onHall, onBack }: Props) {
   useEffect(() => {
     void look();
   }, []);
+  const give = async (slot: Slot): Promise<void> => {
+    const saved = await exportGame(slot);
+    if (saved === null) return;
+    const today = new Date().toISOString().slice(0, 10);
+    await giveFile(`pixel-career-${today}-${slot}.json`, saved);
+  };
   const date = new Intl.DateTimeFormat(names.language === 'sr' ? 'sr-Latn' : 'en', {
     day: 'numeric',
     month: 'short',
@@ -38,6 +57,28 @@ export function SlotsPage({ names, onOpen, onNew, onHall, onBack }: Props) {
   });
   return (
     <Page language={names.language} name="slots" title={text('slots.title')} onBack={onBack}>
+      <input
+        ref={file}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={async (event) => {
+          const input = event.currentTarget;
+          const [chosen] = input.files ?? [];
+          if (chosen) {
+            setProblem(
+              await importGame(target, await chosen.text()).catch(() => 'damaged' as const),
+            );
+            await look();
+          }
+          input.value = '';
+        }}
+      />
+      {problem && (
+        <p class="message" role="status" data-problem={problem}>
+          {text(`slots.${problem}`)}
+        </p>
+      )}
       <ul class="slots">
         {SLOTS.map((slot) => {
           const content = slots.get(slot);
@@ -47,6 +88,17 @@ export function SlotsPage({ names, onOpen, onNew, onHall, onBack }: Props) {
               <li key={slot}>
                 <button type="button" class="wide" data-slot={slot} onClick={() => onNew(slot)}>
                   {slot}. {text('slots.new')}
+                </button>
+                <button
+                  type="button"
+                  class="quiet"
+                  data-load={slot}
+                  onClick={() => {
+                    setTarget(slot);
+                    file.current?.click();
+                  }}
+                >
+                  {text('slots.load')}
                 </button>
               </li>
             );
@@ -94,9 +146,16 @@ export function SlotsPage({ names, onOpen, onNew, onHall, onBack }: Props) {
                   </button>
                 </div>
               ) : (
-                <button type="button" class="quiet" onClick={() => setAsked(slot)}>
-                  {text('slots.delete')}
-                </button>
+                <div class="slot-actions">
+                  {content.type === 'game' && (
+                    <button type="button" class="quiet" data-store onClick={() => void give(slot)}>
+                      {text('slots.store')}
+                    </button>
+                  )}
+                  <button type="button" class="quiet" data-delete onClick={() => setAsked(slot)}>
+                    {text('slots.delete')}
+                  </button>
+                </div>
               )}
             </li>
           );

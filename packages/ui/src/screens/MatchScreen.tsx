@@ -66,7 +66,13 @@ export function MatchScreen({ language, onBack }: Props) {
   return (
     <main class="setup" data-screen="setup">
       <header>
-        <button type="button" class="icon" aria-label={text('moment.back')} onClick={onBack}>
+        <button
+          type="button"
+          class="icon"
+          data-back
+          aria-label={text('moment.back')}
+          onClick={onBack}
+        >
           <Icon name="back" size={22} />
         </button>
         <h2>{text('match.setup')}</h2>

@@ -38,3 +38,5 @@
   and a wardrobe that show them, sponsors with conditions, and a newspaper about what really happened.
 - Some matches are played in the rain, for which other boots are made.
 - Long seasons make tired. Rest, a good home and staff help.
+- The game can be installed from the browser and played without a connection, and there is an app for Android. A new version
+  is offered on the title screen. Saved games can be taken along as files. The back button of the phone works.

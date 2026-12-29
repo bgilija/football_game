@@ -767,4 +767,7 @@ export const en = {
   'life.ready': 'Done',
   'event.first': 'Decide first, then the week can end',
   'people.mate': 'Teammate',
+  'slots.store': 'Save to a file',
+  'slots.load': 'Load from a file',
+  'title.update': 'New version: tap to start it',
 } as const;

@@ -1,8 +1,12 @@
 import { CLUBS, SURNAMES } from '@pk/content';
+import { EVENT_WORDS, ITEM_INFO, SPONSOR_INFO, STORY_WORDS, WOMEN } from '@pk/content/life';
 import { PEOPLE, WORLD_CLUBS } from '@pk/content/world';
 import { languages } from '@pk/ui';
 import { expect, test } from '@playwright/test';
 import { appConfig } from '../../app.config.ts';
+
+// Blocking them, as the other tests do, would be reported in the console.
+test.use({ serviceWorkers: 'allow' });
 
 test('the title screen switches language by touch and remembers it', async ({ page }) => {
   const problems: string[] = [];
@@ -37,6 +41,15 @@ test('the pixel font has every letter of both languages', async ({ page }) => {
         ...WORLD_CLUBS.flatMap(({ name, city }) => [name, city]),
         ...Object.values(PEOPLE).flatMap(({ first, last }) => [...first, ...last]),
         ...CLUBS.map(({ name }) => name),
+        ...[...EVENT_WORDS.values()].flatMap(({ title, text, choices }) => [
+          ...title,
+          ...text,
+          ...choices.flatMap(({ label, result, bad }) => [...label, ...result, ...bad]),
+        ]),
+        ...[...STORY_WORDS.values()].flat(),
+        ...[...ITEM_INFO.values()].flatMap(({ name }) => [...name]),
+        ...[...SPONSOR_INFO.values()].map(({ name }) => name),
+        ...Object.values(WOMEN).flat(),
       ].join(''),
     ),
   ].filter((letter) => letter.trim() !== '');

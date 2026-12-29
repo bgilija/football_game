@@ -15,7 +15,8 @@ export default defineConfig({
   retries: 0,
   timeout: 90_000,
   reporter: [['list']],
-  use: { ...phone, trace: 'retain-on-failure' },
+  // Only the test of the offline game keeps files, the others would download everything again.
+  use: { ...phone, trace: 'retain-on-failure', serviceWorkers: 'block' },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
     // iOS runs JavaScriptCore, so CI repeats the determinism check in WebKit.

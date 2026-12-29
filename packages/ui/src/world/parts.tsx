@@ -24,6 +24,7 @@ export function Page({ language, name, title, onBack, children, footer, dialog }
         <button
           type="button"
           class="icon"
+          data-back
           aria-label={translate(language, 'moment.back')}
           onClick={onBack}
         >

@@ -1,6 +1,8 @@
 import { render } from 'preact';
 import { lazy, Suspense } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
+import { listenForBack } from './app/back.ts';
+import { keepOffline } from './app/offline.ts';
 import { detectLanguage, isLanguage, type Language } from './i18n/index.ts';
 import { MatchScreen } from './screens/MatchScreen.tsx';
 import { PracticeScreen } from './screens/PracticeScreen.tsx';
@@ -23,6 +25,8 @@ function initialLanguage(): Language {
 
 function App() {
   const [language, setLanguage] = useState(initialLanguage);
+  const [update, setUpdate] = useState<(() => void) | null>(null);
+  useEffect(() => keepOffline((start) => setUpdate(() => start)), []);
   const [screen, setScreen] = useState<'title' | 'game' | 'match' | 'practice'>('title');
   useEffect(() => {
     document.documentElement.lang = language;
@@ -48,6 +52,7 @@ function App() {
       onPlay={() => setScreen('game')}
       onQuick={() => setScreen('match')}
       onPractice={() => setScreen('practice')}
+      onUpdate={update}
     />
   );
 }
@@ -55,3 +60,4 @@ function App() {
 const root = document.getElementById('ui');
 if (!root) throw new Error('missing #ui element');
 render(<App />, root);
+listenForBack();

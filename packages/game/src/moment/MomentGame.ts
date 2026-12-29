@@ -108,6 +108,9 @@ export class MomentGame {
 
   #listen(): void {
     const { signal } = this.#stop;
+    document.addEventListener('visibilitychange', () => this.sound.setHidden(document.hidden), {
+      signal,
+    });
     const send = (commands: Command[]): void => {
       if (commands.length > 0) this.#scene.send(commands);
     };

@@ -216,6 +216,7 @@ export function LiveMatch(props: LiveProps) {
               <button
                 type="button"
                 class="icon"
+                data-back
                 aria-label={text('moment.back')}
                 onClick={() => setLeaving(true)}
               >

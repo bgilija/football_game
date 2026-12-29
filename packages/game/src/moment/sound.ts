@@ -56,6 +56,12 @@ export class Sound {
     this.#crowd = new Crowd(context, master, this.#chant);
   }
 
+  /** Silence while the game is in the background, where the supporters would go on singing. */
+  setHidden(hidden: boolean): void {
+    if (hidden) void this.#context?.suspend();
+    else void this.#context?.resume();
+  }
+
   setMuted(muted: boolean): void {
     this.muted = muted;
     if (this.#master) this.#master.gain.value = muted ? 0 : 0.5;

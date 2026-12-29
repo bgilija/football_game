@@ -2077,6 +2077,18 @@ button.quiet:not(.result) {
   flex-direction: column;
 }
 
+.slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.title .update {
+  min-height: 54px;
+  color: var(--night);
+  background: #8fd694;
+}
+
 .slots b {
   font-size: 22px;
 }

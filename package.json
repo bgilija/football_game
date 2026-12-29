@@ -25,9 +25,12 @@
     "play": "node tools/not-ready.ts play M2",
     "season": "node tools/season.ts",
     "world": "node tools/world/build.ts",
-    "build:android": "node tools/not-ready.ts build:android M13"
+    "build:android": "vite build && cap sync android && cd android && gradlew assembleRelease",
+    "icons": "node tools/icons.ts",
+    "android:key": "node tools/android-key.ts"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@preact/preset-vite": "2.10.6",
@@ -40,5 +43,12 @@
     "typescript-eslint": "8.77.0",
     "vite": "8.4.6",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.3"
   }
 }

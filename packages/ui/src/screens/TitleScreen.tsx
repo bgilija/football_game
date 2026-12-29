@@ -9,9 +9,12 @@ interface Props {
   readonly onPlay: () => void;
   readonly onQuick: () => void;
   readonly onPractice: () => void;
+  /** Starts a newer version that has been downloaded, if there is one. */
+  readonly onUpdate: (() => void) | null;
 }
 
-export function TitleScreen({ language, onLanguage, onPlay, onQuick, onPractice }: Props) {
+export function TitleScreen(props: Props) {
+  const { language, onLanguage, onPlay, onQuick, onPractice, onUpdate } = props;
   const picture = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = picture.current;
@@ -30,7 +33,13 @@ export function TitleScreen({ language, onLanguage, onPlay, onQuick, onPractice 
         </h1>
       </header>
       <section>
-        <p>{translate(language, 'title.tagline')}</p>
+        {onUpdate ? (
+          <button type="button" class="update" data-update onClick={onUpdate}>
+            {translate(language, 'title.update')}
+          </button>
+        ) : (
+          <p>{translate(language, 'title.tagline')}</p>
+        )}
         <button type="button" class="play" onClick={onPlay}>
           {translate(language, 'title.play')}
         </button>
@@ -55,7 +64,9 @@ export function TitleScreen({ language, onLanguage, onPlay, onQuick, onPractice 
             </button>
           ))}
         </div>
-        <small>{appConfig.version}</small>
+        <small data-version>
+          {appConfig.version} · {__BUILD__}
+        </small>
       </section>
     </main>
   );

@@ -202,6 +202,16 @@ view. `?shot=curl&at=0.75` freezes a moment. The page exists only in development
 Numbers come from `gates/thresholds.json`. The gate compares that file with all its earlier versions
 and fails if any threshold was loosened. Results of the independent reviews are in `docs/reviews`.
 
+## On a phone
+
+`.github/workflows/phone.yml` runs for every push to `main`. It builds the app for Android with Capacitor (`capacitor.config.ts`,
+`android/`) and puts a website together with `tools/site.ts`: the newest version in the root, older ones in `v/<commit>/`, the
+APKs in `apk/`, and `versions.html`. Started by hand, it also runs the app in an emulator (`tools/emulator.sh`) and keeps pictures.
+
+`packages/ui/src/app` holds what differs between a browser and the app: `offline.ts` (service worker), `back.ts` (back button) and
+`files.ts` (giving a file to the person). `npm run icons` makes all icons from `public/icon.svg`. The commit that is played is shown
+at the bottom of the title screen.
+
 ## How to add a screen
 
 1. Create `packages/ui/src/screens/<Name>Screen.tsx` with a `data-screen` attribute.

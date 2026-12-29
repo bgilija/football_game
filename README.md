@@ -19,6 +19,11 @@ Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 5. `npm run dev`, then open http://localhost:5173. To play on a phone in the same network,
    run `npm run dev -- --host` and open the address it prints
 
+## Play on a phone
+
+Every version of `main` is on https://bgilija.github.io/football_game/versions.html, as a page that can be installed and played
+offline, and as an APK for Android.
+
 ## Commands
 
 | Command                  | What it does                                                         |
@@ -30,9 +35,11 @@ Serbian, is [GAME_PLAN.md](GAME_PLAN.md).
 | `npm run season -- RS 3` | tables of a country for some seasons, here three in Serbia           |
 | `npm run world`          | makes the committed clubs and leagues again from their sources       |
 | `npm run check:commits`  | author and wording rules for the commit history                      |
+| `npm run icons`          | makes all icons from `public/icon.svg`                               |
+| `npm run android:key`    | makes the signing key for test versions, once, by the owner          |
 | `npm run format`         | formats all files                                                    |
 
-`npm run play`, `season` and `build:android` are reserved and explain when they arrive.
+`npm run build:android` needs the Android SDK. The workflow `Phone` does the same on GitHub. `npm run play` is reserved.
 
 ## Where things are
 

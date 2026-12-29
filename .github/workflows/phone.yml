@@ -1,0 +1,145 @@
+name: Phone
+# Every version of main as a page that can be installed and as an app for Android.
+on:
+  push:
+    branches: [main, phone]
+  workflow_dispatch:
+    inputs:
+      emulator:
+        description: Start the app in an emulator and take pictures
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: phone
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the number of commits is the version code
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - id: key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.p12"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/key.p12" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No key yet, so the app is signed with a key that changes. See docs/OWNER_TODO.md"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - run: ANDROID_VERSION_CODE=$(git rev-list --count HEAD) ./gradlew assembleRelease --no-daemon
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: dist
+          retention-days: 3
+  emulator:
+    if: github.ref == 'refs/heads/phone' || inputs.emulator
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: apk
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: bash tools/emulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: emulator
+          path: artifacts/emulator
+          retention-days: 14
+  site:
+    needs: android
+    # The page is worth having also when the app could not be built.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages is not switched on yet. See docs/OWNER_TODO.md"
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/cache@v6
+        with:
+          path: artifacts/versions
+          key: versions-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: versions-
+      - uses: actions/download-artifact@v8
+        if: needs.android.result == 'success'
+        with:
+          name: apk
+          path: artifacts/apk
+      - run: node tools/site.ts "$(ls artifacts/apk/*.apk 2>/dev/null | head -1)" "${{ needs.android.outputs.signed }}"
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.on == 'true'
+        with:
+          path: artifacts/site
+      - id: deployment
+        if: steps.pages.outputs.on == 'true'
+        uses: actions/deploy-pages@v5

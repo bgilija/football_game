@@ -769,4 +769,7 @@ export const sr: Messages = {
   'life.ready': 'Gotovo',
   'event.first': 'Prvo odluči, pa nedelja može da se završi',
   'people.mate': 'Saigrač',
+  'slots.store': 'Sačuvaj u fajl',
+  'slots.load': 'Učitaj iz fajla',
+  'title.update': 'Nova verzija: dodirni da je pokreneš',
 };

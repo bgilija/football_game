@@ -12,6 +12,7 @@
 | All sprites, stadium and sounds                             | made by code in this repository                                | own work                                  |
 | `public/icon.svg`                                           | drawn for this project                                         | own work                                  |
 | Cities in `content/src/world.json`                          | Natural Earth, https://www.naturalearthdata.com, and own lists | public domain, own work                   |
+| Capacitor with its plugins App, Filesystem and Share        | https://github.com/ionic-team/capacitor                        | MIT                                       |
 | zod                                                         | https://github.com/colinhacks/zod                              | MIT                                       |
 | Club names and surnames in `content`                        | clubs invented, surnames are common                            | own work                                  |
 

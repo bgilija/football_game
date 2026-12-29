@@ -1,5 +1,9 @@
+import { LIFE } from '@pk/content/life';
+import { WORLD } from '@pk/content/world';
 import {
+  Career,
   readSave,
+  World,
   writeSave,
   type LoadProblem,
   type PlayablePosition,
@@ -114,6 +118,28 @@ export async function loadGame(slot: Slot): Promise<SlotContent> {
   if (second.ok)
     return { type: 'game', game: second.game, savedAt: second.savedAt, restored: true };
   return { type: 'problem', problem: result.problem };
+}
+
+/** The text of a saved game, to take it to another device. */
+export async function exportGame(slot: Slot): Promise<string | null> {
+  await queue;
+  const text = await readFile(fileOf(slot));
+  return text !== null && readSave(text).ok ? text : null;
+}
+
+/** Puts a game from a file into a place. Returns what is wrong with it, or null. */
+export async function importGame(slot: Slot, text: string): Promise<LoadProblem | null> {
+  const result = readSave(text);
+  if (!result.ok) return result.problem;
+  try {
+    // Whoever cannot be brought to life here would only stop the game later.
+    const { world, career } = structuredClone(result.game);
+    void new Career(new World(WORLD, world), career, LIFE).engagements();
+  } catch {
+    return 'damaged';
+  }
+  await saveGame(slot, result.game);
+  return null;
 }
 
 export async function deleteGame(slot: Slot): Promise<void> {

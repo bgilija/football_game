@@ -229,3 +229,13 @@ Newest last. Each entry: what, why, alternative.
      The plan asks for a tenth. The first sample was not good enough to stop there.
 116. **Every kind of thing has a picture of 12 x 12 pixels** in `things.ts`, tinted with the colour of the thing. The first
      review found that a shop without pictures looks like a list of data.
+117. **The game comes to the phone in two ways before M13**, asked for by the owner: as a page that can be installed and as an
+     APK, both made from every version of `main` and offered on one page of GitHub Pages. The workflow does not wait for the
+     other checks, so a version can be tried minutes after a push. The page lists the last 20.
+118. **The service worker is our own** (`tools/offline-plugin.ts`, about 40 lines) instead of a plugin. It answers only for the files
+     of its own version. A new version is offered on the title screen and never replaces the running one by itself.
+119. **All versions in the browser share their saved games**, because they have the same address. A save of a newer version is
+     refused by an older one. Games move between places as files.
+120. **The key for test versions belongs to the owner** and is made on the computer of the owner. Without it the APK is signed
+     with a key that changes, and the old app has to be removed before a new one can be installed.
+121. **The back button of the phone does what the button on the screen does.** It leaves the game only from the title.

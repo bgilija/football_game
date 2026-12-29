@@ -16,6 +16,7 @@ import {
   type SaveGame,
 } from '@pk/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { giveFile } from '../app/files.ts';
 import { DrillScreen } from '../career/DrillScreen.tsx';
 import { OffersPage, TalksPage } from '../career/OffersPage.tsx';
 import { PlayerPage } from '../career/PlayerPage.tsx';
@@ -315,7 +316,7 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
           onConfederation={setConfederation}
           onCountry={(country) => open({ page: 'country', country, level: 0 })}
           onContinent={() => open({ page: 'continent' })}
-          onExport={() => download('pixel-career-names.json', writePack(pack))}
+          onExport={() => void giveFile('pixel-career-names.json', writePack(pack))}
           onImport={async (text): Promise<MessageKey> => {
             const result = readPack(text);
             if (!result.ok) return `import.${result.problem}`;
@@ -603,12 +604,4 @@ function withClub(pack: NamePack, club: number, edit: ClubEdit | null): NamePack
   const id = WORLD_CLUBS[club]?.id ?? '';
   const rest = Object.fromEntries(Object.entries(pack.clubs).filter(([each]) => each !== id));
   return { ...pack, clubs: edit === null ? rest : { ...rest, [id]: edit } };
-}
-
-function download(name: string, text: string): void {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
 }

@@ -128,7 +128,13 @@ export function PracticeScreen({ language, onBack }: Props) {
         }}
       >
         <div class="hud">
-          <button type="button" class="icon" aria-label={text('moment.back')} onClick={onBack}>
+          <button
+            type="button"
+            class="icon"
+            data-back
+            aria-label={text('moment.back')}
+            onClick={onBack}
+          >
             <Icon name="back" size={22} />
           </button>
           <p class="score" data-successes={successes}>
