@@ -239,3 +239,11 @@ Newest last. Each entry: what, why, alternative.
 120. **The key for test versions belongs to the owner** and is made on the computer of the owner. Without it the APK is signed
      with a key that changes, and the old app has to be removed before a new one can be installed.
 121. **The back button of the phone does what the button on the screen does.** It leaves the game only from the title.
+122. **Passes are helped, by the owner's wish after playing on a phone** (2026-12-31). A pass that points roughly at a teammate, or
+     at the place where he stands, is turned to where he will be, and its power is corrected by at most 20% down and 30% up
+     (`match/guide.ts`). The dotted line shows the corrected path, and white corners on the grass show who gets the ball. The
+     error of the kick, opponents in the way and offside stay, so choosing the right man is the difficult part. Shots are never
+     helped, and the line did not become longer (the owner refused that for free kicks).
+123. **The played person gets a loose ball from 1.4 m** instead of 1 m, 1.25 m against a pass of the opponents, and makes part of
+     the last steps by himself unless the thumb steers away. A first touch fails less often, and the ball stays near him. Before,
+     the help ended as soon as the thumb moved, and even in the right place he often let the ball run through.

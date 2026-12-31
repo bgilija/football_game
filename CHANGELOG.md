@@ -40,3 +40,5 @@
 - Long seasons make tired. Rest, a good home and staff help.
 - The game can be installed from the browser and played without a connection, and there is an app for Android. A new version
   is offered on the title screen. Saved games can be taken along as files. The back button of the phone works.
+- Passing, receiving and cutting out passes are easier with a thumb: a rough pass finds the teammate, white corners show who gets
+  the ball, and the played person no longer steps over a ball that comes close by.

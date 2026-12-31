@@ -22,25 +22,39 @@ these. A player who does nothing succeeds in 0-15%.
 | ------------ | ------- |
 | oneOnOne     | 75%     |
 | edgeShot     | 37%     |
-| volley       | 54%     |
-| header       | 57%     |
-| rebound      | 71%     |
-| finalPass    | 83%     |
-| cross        | 70%     |
-| switchPlay   | 91%     |
-| oneTwo       | 71%     |
-| counter      | 46%     |
-| penalty      | 81%     |
+| volley       | 59%     |
+| header       | 58%     |
+| rebound      | 76%     |
+| finalPass    | 97%     |
+| cross        | 69%     |
+| switchPlay   | 94%     |
+| oneTwo       | 79%     |
+| counter      | 47%     |
+| penalty      | 80%     |
 | freeKick     | 12%     |
-| corner       | 60%     |
-| interception | 81%     |
+| corner       | 68%     |
+| interception | 95%     |
 | slideTackle  | 79%     |
-| block        | 75%     |
-| track        | 77%     |
-| clearance    | 78%     |
+| block        | 76%     |
+| track        | 81%     |
+| clearance    | 80%     |
 | getOpen      | 100%    |
-| beatOffside  | 38%     |
-| wingRun      | 77%     |
+| beatOffside  | 46%     |
+| wingRun      | 76%     |
+
+The bots aim almost perfectly. A second one behaves like a thumb (it points at the place where the teammate stands, 7 degrees off,
+and steers a fifth of a second late), without looking for the best moment. It was measured before and after decisions 122 and 123:
+
+| Moment       | Before | After |
+| ------------ | ------ | ----- |
+| finalPass    | 46%    | 58%   |
+| oneTwo       | 27%    | 52%   |
+| corner       | 60%    | 75%   |
+| switchPlay   | 36%    | 40%   |
+| cross        | 38%    | 36%   |
+| interception | 62%    | 79%   |
+
+What is left are mostly balls struck into an opponent.
 
 ## Leagues
 
@@ -56,13 +70,13 @@ Bots between teams of their own level, 24 matches each. Such teams alone would s
 
 | Bot, position   | Goals | Assists | Team | Rating |
 | --------------- | ----- | ------- | ---- | ------ |
-| avg striker     | 1.25  | 0.54    | 2.50 | 7.0    |
-| avg winger      | 0.71  | 0.67    | 2.17 | 7.1    |
-| avg midfielder  | 0.50  | 0.42    | 1.63 | 7.2    |
-| avg full back   | 0.00  | 0.33    | 1.13 | 6.7    |
-| avg centre back | 0.33  | 0.17    | 1.33 | 6.7    |
-| top striker     | 1.71  | 0.83    | 3.08 | 7.7    |
-| top winger      | 0.79  | 1.13    | 2.75 | 7.5    |
+| avg striker     | 1.29  | 0.54    | 2.54 | 7.1    |
+| avg winger      | 0.63  | 0.96    | 2.29 | 7.1    |
+| avg midfielder  | 0.50  | 0.25    | 1.38 | 7.0    |
+| avg full back   | 0.00  | 0.54    | 1.13 | 6.7    |
+| avg centre back | 0.38  | 0.00    | 1.29 | 6.7    |
+| top striker     | 1.67  | 0.83    | 3.17 | 7.8    |
+| top winger      | 0.83  | 1.33    | 2.71 | 7.7    |
 
 The bots aim better than most people will, so real players should score less. See decision 65.
 
@@ -70,19 +84,20 @@ The bots aim better than most people will, so real players should score less. Se
 
 The `avg` bot in moments where each attribute should help, 7,200 with the same luck, once with 50 and once with 80.
 The last column says how many standard errors the effect is away from nothing (the gate asks for 3).
+The last column is from after decisions 122 and 123, the others from before.
 
 | Attribute | 50    | 80    | Standard errors |
 | --------- | ----- | ----- | --------------- |
-| pace      | 0.161 | 0.188 | 11.8            |
-| stamina   | 0.384 | 0.397 | 3.8             |
-| strength  | 0.338 | 0.352 | 11.7            |
-| technique | 0.453 | 0.472 | 8.3             |
-| dribbling | 0.397 | 0.447 | 11.2            |
-| passing   | 0.294 | 0.307 | 6.0             |
-| shooting  | 0.442 | 0.626 | 37.5            |
-| vision    | 0.304 | 0.319 | 5.9             |
-| composure | 0.475 | 0.489 | 6.2             |
-| defending | 0.210 | 0.258 | 23.3            |
+| pace      | 0.161 | 0.188 | 10.4            |
+| stamina   | 0.384 | 0.397 | 4.1             |
+| strength  | 0.338 | 0.352 | 11.2            |
+| technique | 0.453 | 0.472 | 5.8             |
+| dribbling | 0.397 | 0.447 | 9.9             |
+| passing   | 0.294 | 0.307 | 7.8             |
+| shooting  | 0.442 | 0.626 | 35.6            |
+| vision    | 0.304 | 0.319 | 5.6             |
+| composure | 0.475 | 0.489 | 5.8             |
+| defending | 0.210 | 0.258 | 22.7            |
 
 ## Careers
 

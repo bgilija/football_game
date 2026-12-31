@@ -12,6 +12,7 @@ import {
   strikeKind,
   type Command,
   type MomentEvent,
+  type MomentKind,
   type MomentSetup,
   type MomentState,
   ALL_KINDS,
@@ -254,6 +255,89 @@ describe('moment', () => {
       expect(met).toBeGreaterThan(24);
     },
   );
+
+  /** A moment in which no opponent can get in the way. */
+  const undisturbed = (kind: MomentKind, seed: number): Moment => {
+    const moment = new Moment(momentSetup(kind, 'avg', seed));
+    until(moment, 'live');
+    for (const player of moment.state.others) {
+      if (player.side === 'defence') Object.assign(player, { y: 33, offBalance: 9999 });
+    }
+    return moment;
+  };
+  const DEGREE = Math.PI / 180;
+  /** Direction in which the ball will leave, as the screen shows it. */
+  const direction = (moment: Moment, heading: number, power: number): number => {
+    moment.step([{ type: 'aim', heading, power }]);
+    const [first, last] = [moment.preview()[0], moment.preview().at(-1)];
+    if (!first || !last) throw new Error('no path');
+    return Math.atan2(last[1] - first[1], last[0] - first[0]);
+  };
+
+  it('turns a rough pass to the teammate, and into his way when he runs', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const side = seed % 2 === 0 ? 1 : -1;
+      const seen = (run: number, beside: number): number => {
+        const moment = undisturbed('finalPass', seed);
+        const { ball, others } = moment.state;
+        const mates = others.filter((player) => player.side === 'attack');
+        for (const mate of mates) Object.assign(mate, { x: ball.x - 30, vx: 0, vy: 0 });
+        const [mate] = mates;
+        if (!mate) throw new Error('no teammate');
+        Object.assign(mate, { x: ball.x + 12, y: ball.y + 3, vy: run });
+        const heading = Math.atan2(mate.y - ball.y, mate.x - ball.x);
+        const turned = direction(moment, heading + beside * DEGREE, 0.45) - heading;
+        expect(moment.passTarget()?.id).toBe(mate.id);
+        return turned / DEGREE;
+      };
+      // Beside a man who stands still, the ball goes to him.
+      expect(Math.abs(seen(0, 8 * side)), String(seed)).toBeLessThan(3);
+      // Aimed at a man who runs, it goes in front of him.
+      expect(seen(6 * side, 0) * side, String(seed)).toBeGreaterThan(12);
+    }
+  });
+
+  it('shows the path of the corrected pass, and leaves shots and wide kicks alone', () => {
+    const moment = new Moment({ ...momentSetup('counter', 'avg', 3), opponents: 0 });
+    until(moment, 'live');
+    const { me, others } = moment.state;
+    const at = (heading: number): number => direction(moment, heading, 0.6);
+    me.vx = me.vy = 0;
+    const goal = Math.atan2(-me.y, GOAL_LINE - me.x);
+    // From here a kick at the goal is a shot, also with a teammate in the way.
+    me.x = moment.state.ball.x = GOAL_LINE - 20;
+    for (const mate of others) Object.assign(mate, { x: GOAL_LINE - 10, y: me.y * 0.5 });
+    expect(at(goal)).toBeCloseTo(goal, 1);
+    expect(moment.passTarget()).toBeNull();
+    // Nobody is behind him.
+    expect(at(Math.PI)).toBeCloseTo(Math.PI, 1);
+    expect(moment.passTarget()).toBeNull();
+  });
+
+  it('a pass that comes close by is received although the thumb steers beside it', () => {
+    let received = 0;
+    let tried = 0;
+    for (let seed = 0; seed < 40; seed++) {
+      const moment = undisturbed('getOpen', seed);
+      for (let i = 0; i < 600 && moment.state.intended !== 0; i++) moment.step([{ type: 'call' }]);
+      const { state } = moment;
+      if (state.intended !== 0) continue;
+      tried++;
+      // Always runs at a place more than a metre beside the ball, and never lets go.
+      const side = seed % 2 === 0 ? 1.4 : -1.4;
+      for (let i = 0; i < 700 && state.phase === 'live' && state.owner === null; i++) {
+        const { ball, me } = state;
+        const speed = Math.hypot(ball.vx, ball.vy) || 1;
+        const dx = ball.x - (ball.vy / speed) * side - me.x;
+        const dy = ball.y + (ball.vx / speed) * side - me.y;
+        const away = Math.hypot(dx, dy) || 1;
+        moment.step([{ type: 'move', x: dx / away, y: dy / away }]);
+      }
+      if (state.owner === 0) received++;
+    }
+    expect(tried).toBeGreaterThan(20);
+    expect(received / tried).toBeGreaterThan(0.75);
+  });
 
   it('sends a tapped ball away from the side that was hit', () => {
     const hit = (cx: number, cy: number): { vy: number; vz: number } => {

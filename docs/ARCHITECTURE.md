@@ -67,6 +67,8 @@ every step.
 - `moment.ts`: `Moment.step(commands, onEvent)` advances 1/120 s of real time. Slow motion runs fewer
   world steps. Everything a player does is a `Command`, so touch, bots and replays use the same path.
   The attack always goes towards +x, also when the played person defends.
+- `guide.ts`: turns a rough pass of the played person to the teammate he meant. `Moment.preview` and `passTarget`
+  use the same function, so the screen shows what will really be struck.
 - `state` is plain data. `clone(luck)` plays ahead, if wanted with other random events. After a failed
   shot, `#explain` replays it without pressure, tiredness and so on.
 - A ball in the air can be struck before it arrives: the strike waits in `state.pending`.

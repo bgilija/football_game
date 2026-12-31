@@ -70,9 +70,15 @@ export function strikeSpeed(kind: Strike['kind'], power: number, shooting: numbe
   return 6 + pow(clamp(power, 0, 1), 1.15) * (fastest - 6);
 }
 
+/** The power that gives a pass this speed, the other way round. */
+export function strikePower(speed: number): number {
+  return pow(clamp((speed - 6) / 18, 0, 1), 1 / 1.15);
+}
+
 /**
  * Turns the input into a moving ball. `luck` holds three standard normal values for
- * direction, speed and height; zeros give the intended strike.
+ * direction, speed and height; zeros give the intended strike. A pass to a teammate in front
+ * of the goal is told apart from a shot with `kind`.
  */
 export function strike(
   from: { readonly x: number; readonly y: number },
@@ -80,8 +86,8 @@ export function strike(
   attributes: Attributes,
   conditions: StrikeConditions,
   luck: readonly [number, number, number],
+  kind = strikeKind(from.x, from.y, input.heading),
 ): Strike {
-  const kind = strikeKind(from.x, from.y, input.heading);
   const skill = kind === 'shot' ? attributes.shooting : attributes.passing;
   const inAir = conditions.style === 'volley' || conditions.style === 'header';
   const error = directionError(skill, conditions) * (inAir ? clumsiness(attributes.technique) : 1);

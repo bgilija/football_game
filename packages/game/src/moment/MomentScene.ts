@@ -667,12 +667,14 @@ export class MomentScene extends Phaser.Scene {
       figure('me', pose, meX, meY, flip);
     }
 
+    const passTo = this.#passTo(moment);
     others.forEach((player: Player, i) => {
       const from = old.others[i] ?? player;
       const x = mix(from.x, player.x);
       const y = mix(from.y, player.y);
       const kit =
         `${player.side === me.side ? 'mate' : 'opponent'}${(i % 4) as 0 | 1 | 2 | 3}` as const;
+      if (player.id === passTo) this.#drawPassTarget(marks, x, y);
       if (player.offBalance > 0) {
         figure(kit, 'fall', x, y, i % 2 === 0);
         return;
@@ -813,6 +815,37 @@ export class MomentScene extends Phaser.Scene {
     g.fillRect(sx - 9, sy - 5, 3, 1).fillRect(sx + 7, sy - 5, 3, 1);
     g.fillRect(sx - 9, sy + 4, 3, 1).fillRect(sx + 7, sy + 4, 3, 1);
     g.fillRect(sx - 10, sy - 4, 1, 8).fillRect(sx + 10, sy - 4, 1, 8);
+  }
+
+  /** The teammate for whom the ball is meant: while it is aimed, and until he has it. */
+  #passTo(moment: Moment): number | null {
+    const { phase, aim, owner, lastKicker, intended } = moment.state;
+    if (phase === 'over' || phase === 'intro') return null;
+    if (phase === 'aim' || phase === 'contact') {
+      if (aim.power === 0) return null;
+      const { cx, cy } = (phase === 'contact' && this.#gestures.contact) || { cx: 0, cy: 0 };
+      return moment.passTarget(cx, cy)?.id ?? null;
+    }
+    return owner === null && lastKicker === 0 ? intended : null;
+  }
+
+  /** Four white corners on the grass around him, unlike the golden ring of the played person. */
+  #drawPassTarget(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+    const wide = this.#clock % 0.6 < 0.3 ? 11 : 10;
+    const sx = this.#snap(screenX(y));
+    const sy = this.#snap(screenY(x));
+    for (const [color, shift] of [
+      [COLOR.night, 1],
+      [COLOR.white, 0],
+    ] as const) {
+      g.fillStyle(color, shift ? 0.5 : 1);
+      for (const side of [-1, 1]) {
+        const left = side < 0 ? sx - wide : sx + wide - 4;
+        const edge = side < 0 ? sx - wide : sx + wide - 1;
+        g.fillRect(left, sy - 7 + shift, 5, 2).fillRect(left, sy + 6 + shift, 5, 2);
+        g.fillRect(edge, sy - 7 + shift, 2, 5).fillRect(edge, sy + 3 + shift, 2, 5);
+      }
+    }
   }
 
   /** Low on the right, under a resting thumb. */

@@ -64,6 +64,7 @@ import {
   type Course,
 } from './course.ts';
 import { isSuccess, MOMENT_KINDS, type MomentKind, type Outcome } from './kinds.ts';
+import { guidePass, type GuidedPass } from './guide.ts';
 import { createLayout, FOOT_SIDE } from './layout.ts';
 import {
   isBadContact,
@@ -249,7 +250,19 @@ const FIRST_TIME_SECONDS = 2.2;
 /** Share of the tackles won against the played person that are fouls. */
 const FOULS = 0.1;
 const REACH = 1;
+/** The played person gets a longer leg: a thumb cannot put him exactly on a moving ball. */
+const MY_REACH = 1.4;
+/** Less against a pass of the opponents, which has to be read in time. */
+const DEFENDING_REACH = 1.25;
+/** So does the teammate for whom a pass of the played person is meant. */
+const MATE_REACH = 1.3;
 const SLIDE_REACH = 1.6;
+/** A loose ball that comes this near draws the played person to it, metres and seconds. */
+const DRAW_DISTANCE = 3.2;
+const DRAW_SECONDS = 0.9;
+/** How much of the last steps he makes by himself, 0-1. */
+const DRAW = 0.8;
+const DRAW_DEFENDING = 0.25;
 
 /** Where a player can meet a moving ball. */
 export interface Meeting {
@@ -287,6 +300,8 @@ export class Moment {
   #replay: { state: string; input: StrikeInput } | null = null;
   #ignored: Cause | null = null;
   #onEvent: (event: MomentEvent) => void = () => {};
+  /** The last looked up pass, because the screen asks for the same one several times. */
+  #guided: { key: string; pass: GuidedPass | null } | null = null;
 
   constructor(setup: MomentSetup, state: MomentState = createState(setup)) {
     this.setup = setup;
@@ -388,14 +403,17 @@ export class Moment {
 
   /** Path of the ball if it were struck now without error, as [x, y, z] points. */
   preview(cx = 0, cy = 0): [number, number, number][] {
-    const { heading, power } = this.state.aim;
+    const input = { ...this.state.aim, cx, cy };
     const ball = this.ballToStrike();
+    const style = strikeStyle(ball);
+    const pass = this.#guide(ball, input, style);
     const { velocity, spin } = strike(
       ball,
-      { heading, power, cx, cy },
+      pass?.input ?? input,
       this.setup.attributes,
-      { pressure: 0, energy: 1, weakFoot: false, style: strikeStyle(ball) },
+      { pressure: 0, energy: 1, weakFoot: false, style },
       [0, 0, 0],
+      pass ? 'pass' : undefined,
     );
     kick(ball, velocity, spin);
     const steps = Math.round(aimPreviewSeconds(this.setup.attributes.technique) * STEPS_PER_SECOND);
@@ -405,6 +423,37 @@ export class Moment {
       if (i % 4 === 3) points.push([ball.x, ball.y, ball.z]);
     }
     return points;
+  }
+
+  /** The teammate who would get the ball if it were struck now, or null. */
+  passTarget(cx = 0, cy = 0): Player | null {
+    const ball = this.ballToStrike();
+    const pass = this.#guide(ball, { ...this.state.aim, cx, cy }, strikeStyle(ball));
+    return pass ? this.#player(pass.to) : null;
+  }
+
+  /** Helps a kick that is meant for a teammate. Shots and clearances stay as they are. */
+  #guide(ball: Ball, input: StrikeInput, style: StrikeStyle): GuidedPass | null {
+    const { course, me } = this.state;
+    if (this.defending || course || this.#isShot(ball, input.heading)) return null;
+    const { heading, power, cx, cy } = input;
+    const key = [this.state.worldSteps, ball.x, ball.y, ball.z, heading, power, cx, cy].join(' ');
+    if (this.#guided?.key !== key) {
+      const mates = this.#side(me.side).filter(({ id }) => id !== 0);
+      const { attributes } = this.setup;
+      this.#guided = {
+        key,
+        pass: guidePass(ball, input, style, attributes, mates, this.#world),
+      };
+    }
+    return this.#guided.pass;
+  }
+
+  /** Whether a kick in this direction is an attempt to score. */
+  #isShot(ball: Ball, heading: number): boolean {
+    // Everything after a rebound is about the goal, also when the task was a pass.
+    const forGoal = this.info.objective !== 'feed' || this.state.rebounds > 0;
+    return forGoal && strikeKind(ball.x, ball.y, heading) === 'shot';
   }
 
   /** Seconds left before the chance is gone, or null for set pieces. */
@@ -728,21 +777,23 @@ export class Moment {
       this.#ignored === 'badContact' ? 0.8 / Math.max(0.8, length(input.cx, input.cy)) : 1;
     const luck = this.#random(`strike ${s.strikes}`);
     s.aim = { heading: input.heading, power: input.power };
+    const pass = this.#guide(s.ball, input, style);
+    const meant = pass?.input ?? input;
     const result = strike(
       s.ball,
-      { ...input, cx: input.cx * softened, cy: input.cy * softened },
+      { ...meant, cx: input.cx * softened, cy: input.cy * softened },
       this.setup.attributes,
       this.conditions(style),
       [luck.normal(), luck.normal(), luck.normal()],
+      pass ? 'pass' : undefined,
     );
     s.pending = null;
-    s.me.facing = input.heading;
+    s.me.facing = meant.heading;
     s.strikes++;
     s.until = Math.max(s.until, s.liveSteps + SECOND_CHANCE * STEPS_PER_SECOND);
-    // Everything after a rebound is about the goal, also when the task was a pass.
-    const forGoal = this.info.objective !== 'feed' || s.rebounds > 0;
-    const shot = !this.defending && result.kind === 'shot' && forGoal && s.course === null;
-    const receiver = shot || this.defending ? null : this.#likelyReceiver(result.velocity);
+    const shot = !this.defending && s.course === null && this.#isShot(s.ball, input.heading);
+    const receiver =
+      shot || this.defending ? null : this.#likelyReceiver(result.velocity, pass?.to ?? null);
     this.#kick(s.me, result.velocity, result.spin, shot, receiver);
     const wall = this.#random('wall');
     for (const player of s.others) {
@@ -753,8 +804,11 @@ export class Moment {
     this.#enter(runsOn ? 'live' : 'flight');
   }
 
-  /** The teammate who gets to the ball first. */
-  #likelyReceiver(velocity: readonly [number, number, number]): number | null {
+  /** The teammate for whom the pass was meant if he gets to it, otherwise the first who does. */
+  #likelyReceiver(
+    velocity: readonly [number, number, number],
+    meant: number | null,
+  ): number | null {
     const ghost = copyBall(this.state.ball);
     kick(ghost, velocity);
     let best: number | null = null;
@@ -762,6 +816,7 @@ export class Moment {
     for (const mate of this.state.others) {
       if (mate.side !== this.state.me.side) continue;
       const meeting = meetBall(ghost, mate, topSpeed(mate.skill) * 0.95, 2.3, 4, this.#world);
+      if (meeting && mate.id === meant) return meant;
       if (meeting && meeting.seconds < soonest) {
         soonest = meeting.seconds;
         best = mate.id;
@@ -1053,6 +1108,9 @@ export class Moment {
       const speed = push >= SPRINT_FROM ? best : best * (0.35 + 0.45 * push);
       wantX = (s.moveX / push) * speed;
       wantY = (s.moveY / push) * speed;
+      const drawn = this.#drawn(wantX, wantY, best);
+      wantX = drawn.x;
+      wantY = drawn.y;
     }
     let limit = acceleration(attributes.pace) * TURN_GRIP * (this.#tapped ? 3 : 1);
     if (s.phase === 'flight') limit = 6;
@@ -1094,6 +1152,28 @@ export class Moment {
     // Arrives with the ball, not long before it.
     const speed = Math.min(best, Math.max(2, (away / Math.max(0.15, meeting.seconds)) * 1.15));
     return { x: (dx / away) * speed, y: (dy / away) * speed };
+  }
+
+  /**
+   * The last steps to a loose ball: the thumb brings him near it, and he sees to it that he
+   * does not run past. Whoever steers away from the ball is left alone.
+   */
+  #drawn(wantX: number, wantY: number, best: number): { x: number; y: number } {
+    const { me, owner, meeting, shot } = this.state;
+    const want = { x: wantX, y: wantY };
+    if (owner !== null || !meeting || shot || this.waitsForBall) return want;
+    const dx = meeting.x - me.x;
+    const dy = meeting.y - me.y;
+    const away = length(dx, dy);
+    if (away > DRAW_DISTANCE || meeting.seconds > DRAW_SECONDS) return want;
+    const leaves = wantX * dx + wantY * dy < -0.3 * away * length(wantX, wantY);
+    if (leaves && away > 0.8) return want;
+    const speed = Math.min(best, away / Math.max(0.12, meeting.seconds));
+    const draw = this.defending ? DRAW_DEFENDING : DRAW;
+    const share = draw * (1 - 0.5 * (away / DRAW_DISTANCE));
+    const toX = away > 0.1 ? (dx / away) * speed : 0;
+    const toY = away > 0.1 ? (dy / away) * speed : 0;
+    return { x: wantX + (toX - wantX) * share, y: wantY + (toY - wantY) * share };
   }
 
   // Minds -----------------------------------------------------------------------------
@@ -1664,8 +1744,7 @@ export class Moment {
           p.offBalance === 0 &&
           !p.inWall &&
           !(p.id === 0 && this.waitsForBall) &&
-          // A stretched leg gets to balls that a runner would miss.
-          distance(p, ball) < (p.sliding > 0 ? SLIDE_REACH : REACH),
+          distance(p, ball) < this.#reach(p),
       )
       .sort((a, b) => distance(a, ball) - distance(b, ball));
     if (near.length === 0) return false;
@@ -1680,18 +1759,32 @@ export class Moment {
       // Reading an opponent's pass is harder than taking one's own.
       // A clean pass sits up nicely for the man who gets it.
       const clean = meant && s.lastKicker === 0 ? cleanPass(this.setup.attributes.passing) : 0;
-      const chance = (meant ? 1.12 : 0.9) + clean - speed * 0.026 * (1.4 - skill / 100);
-      player.touchIn = 30;
+      // The game is played by thumb, so whoever got there is seldom punished once more.
+      const mine = player.id === 0 && !this.defending;
+      const eased = mine ? 0.1 : meant && s.lastKicker === 0 ? 0.06 : 0;
+      const hard = speed * (mine ? 0.02 : 0.026) * (1.4 - skill / 100);
+      const chance = (meant ? 1.12 : 0.9) + clean + eased - hard;
+      player.touchIn = mine ? 14 : 30;
       if (!this.#roll('touch').chance(clamp(chance, 0.08, 0.98))) {
-        // It bounces off him.
-        ball.vx *= 0.55;
-        ball.vy = ball.vy * 0.55 + this.#roll('bounce').range(-2, 2);
+        // It bounces off him, but dies near the played person, who can go after it.
+        const left = mine ? 0.25 : 0.55;
+        ball.vx *= left;
+        ball.vy = ball.vy * left + this.#roll('bounce').range(-2, 2);
         continue;
       }
       this.#control(player);
       return true;
     }
     return false;
+  }
+
+  /** How far from him a player still gets a loose ball, metres. */
+  #reach(player: Player): number {
+    // A stretched leg gets to balls that a runner would miss.
+    if (player.sliding > 0) return SLIDE_REACH;
+    if (player.id === 0) return this.defending ? DEFENDING_REACH : MY_REACH;
+    const { intended, lastKicker } = this.state;
+    return lastKicker === 0 && player.id === intended ? MATE_REACH : REACH;
   }
 
   /** Computer players in front of the goal do not wait for a bouncing ball. */
@@ -1719,7 +1812,9 @@ export class Moment {
     const weights = jumpers.map((p) => {
       const { strength, defending } = this.#ability(p);
       const force = p.side === 'defence' ? (defending + strength) / 2 : strength;
-      return (30 + force) * (1.6 - distance(p, s.ball)) * (p.id === s.intended ? 1.35 : 1);
+      // He knows where the ball comes, all the more when the played person looked for him.
+      const ready = p.id !== s.intended ? 1 : s.lastKicker === 0 ? 1.7 : 1.35;
+      return (30 + force) * Math.max(0.1, 1.6 - distance(p, s.ball)) * ready;
     });
     const winner = jumpers[luck.weighted(weights)];
     if (!winner) return false;

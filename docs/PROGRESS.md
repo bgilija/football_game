@@ -33,4 +33,6 @@ None.
 - The owner played M3 on the same day. The remarks led to decisions 44-61, which wait for a second opinion:
   pace, kick button, small game for balls from the air, and play after rebounds.
 - M4 waits for the owner's opinion: length of a match, difficulty over a whole match, and the rating.
+- The owner played the phone version on 2026-12-31: passing, receiving and cutting out passes were too hard. Changed with
+  decisions 122 and 123, which wait for a second opinion.
 - M6 and M7 wait for the owner's opinion: exercises, speed of progress, how often events come, and whether money feels right.
