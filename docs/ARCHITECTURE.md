@@ -175,6 +175,13 @@ for the tests. [CONTENT_GUIDE.md](CONTENT_GUIDE.md) shows how to write an event 
 `brush.ts` is the pen for pictures of 24 x 24 pixels: `icons.ts` has those of the menus (`<Picture name>` in the UI), `things.ts`
 those of everything that can be bought. A new picture is a few lines of shapes there.
 
+### The city and its games
+
+`core/src/life/city.ts` lists the places and what can be done there. `Life.visit` uses an action, takes the money and applies the
+effects, and `Life.finishGame` writes down results and pays medals. `core/src/fun` has one class for every small game: `step` moves it
+by 1/120 s, `state` is plain data, and `result` ends it. `game/src/fun/FunStage.ts` connects rules, picture (`*-view.ts`), fingers and
+sound, and `ui/src/city` holds the pages. `game/src/city` draws the map: `buildings.ts` the places, `themes.ts` the 12 looks.
+
 ## On the screen
 
 `packages/game/src/moment`: `gestures.ts` turns fingers into commands and is unit tested,

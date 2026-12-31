@@ -2,6 +2,7 @@ export * from './ai/index.ts';
 export * from './career/index.ts';
 export * from './clock.ts';
 export * as dmath from './dmath.ts';
+export * from './fun/index.ts';
 export * from './hash.ts';
 export * from './life/index.ts';
 export * from './match/index.ts';

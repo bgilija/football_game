@@ -132,3 +132,16 @@ something nice from time to time. Shares are in percent of everything earned aft
 - An event comes in about 56% of the weeks. The shortest time before the same one came again was 40 weeks.
 - Fame reaches about 20 at the age of 20 and 40 to 55 at the best age of an average player.
 - At the end of a season he starts a match with 5 to 12 points of energy less, depending on his home and his rest.
+
+## Small games
+
+Medals that bots earn, bronze or better / silver or better / gold, in percent of 200 games. The hands differ in how late they answer, how exactly they
+touch, and whether they know the tricks. The unit test asks for bronze for half of the beginners, silver for half of the
+average hands and gold for a fifth of the best.
+
+| Game     | Medals         | weak        | avg           | top            |
+| -------- | -------------- | ----------- | ------------- | -------------- |
+| karting  | 46 / 40 / 38 s | 58 / 0 / 0  | 100 / 79 / 18 | 100 / 100 / 62 |
+| bowling  | 45 / 75 / 105  | 98 / 36 / 2 | 100 / 80 / 16 | 100 / 95 / 54  |
+| fishing  | 5 / 13 / 25 kg | 94 / 43 / 6 | 100 / 82 / 24 | 100 / 89 / 31  |
+| juggling | 30 / 75 / 115  | 97 / 1 / 0  | 100 / 80 / 6  | 100 / 100 / 49 |

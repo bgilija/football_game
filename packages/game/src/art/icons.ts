@@ -63,6 +63,14 @@ function star(b: Brush, color: number, x: number, y: number, size: number): void
   );
 }
 
+function medal(b: Brush, metal: number, ribbon: number): void {
+  b.shape(ribbon, 4, 0, 10, 0, 14, 11, 9, 11);
+  b.shape(darker(ribbon), 20, 0, 14, 0, 10, 11, 15, 11);
+  b.oval(metal, 12, 16, 7.6);
+  b.ring(darker(metal), 12, 16, 6.2, 5);
+  star(b, 0xfff3c4, 12, 16.2, 4.2);
+}
+
 export function trophy(b: Brush, color: number = INK.gold): void {
   b.ring(color, 5.5, 7, 4.5, 2.6);
   b.ring(color, 18.5, 7, 4.5, 2.6);
@@ -373,6 +381,57 @@ const ICONS = {
     ] as const) {
       b.oval(INK.black, x, y, 1.4, 1.8);
     }
+  },
+  /** Tall houses and a tree. */
+  city(b) {
+    b.box(INK.steel, 2, 8, 7, 16);
+    b.box(INK.sea, 8, 1, 8, 23);
+    b.box(INK.orange, 15, 11, 8, 13);
+    b.box(INK.red, 14, 9, 10, 3);
+    for (const y of [10, 14, 18]) for (const x of [3, 6]) b.box(INK.blue, x, y, 2, 2);
+    for (const y of [3, 7, 11, 15]) for (const x of [10, 13]) b.box(INK.yellow, x, y, 2, 2);
+    for (const y of [14, 18]) for (const x of [17, 20]) b.box(INK.sky, x, y, 2, 2);
+    b.box(INK.brown, 10, 20, 3, 4);
+  },
+  /** A machine for games. */
+  arcade(b) {
+    b.shape(INK.purple, 6, 0, 18, 0, 19, 13, 22, 16, 21, 24, 3, 24, 2, 16, 5, 13);
+    b.box(INK.gold, 7, 1, 10, 3);
+    b.box(INK.black, 7, 5, 10, 8);
+    b.dots(INK.leaf, 8, 6, ' #    # ', '  ####  ', ' # ## # ', '########');
+    b.box(0x5a4296, 4, 15, 16, 1);
+    b.line(INK.steel, 8, 19, 8, 16, 1.4);
+    b.oval(INK.red, 8, 15, 2);
+    b.oval(INK.gold, 14, 18, 1.5);
+    b.oval(INK.cyan, 18, 18, 1.5);
+  },
+  gamepad(b) {
+    b.oval(INK.steel, 6.5, 13, 6.4, 7);
+    b.oval(INK.steel, 17.5, 13, 6.4, 7);
+    b.box(INK.steel, 6, 7, 12, 9);
+    b.box(INK.black, 6, 9, 2, 6);
+    b.box(INK.black, 4, 11, 6, 2);
+    b.oval(INK.red, 19, 10.5, 1.6);
+    b.oval(INK.green, 16, 13, 1.6);
+  },
+  lock(b) {
+    b.ring(INK.steel, 12, 8, 6.6, 3.8);
+    b.box(INK.steel, 5.4, 8, 2.8, 5);
+    b.box(INK.steel, 15.8, 8, 2.8, 5);
+    b.box(null, 8.2, 8, 7.6, 4);
+    b.box(INK.gold, 3, 11, 18, 12);
+    b.box(INK.amber, 3, 20, 18, 3);
+    b.oval(INK.black, 12, 15.5, 2);
+    b.box(INK.black, 11, 16, 2, 4);
+  },
+  bronze(b) {
+    medal(b, 0xc07a48, INK.blue);
+  },
+  silver(b) {
+    medal(b, INK.steel, INK.red);
+  },
+  gold(b) {
+    medal(b, INK.gold, INK.green);
   },
   rain(b) {
     b.oval(INK.steel, 8, 9, 6);

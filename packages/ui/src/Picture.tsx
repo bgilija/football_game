@@ -5,8 +5,8 @@ export type { PictureName } from '@pk/game/icons';
 
 interface Props {
   readonly name: PictureName;
-  /** small beside a line of text, row in a list, tile on a button of its own. */
-  readonly size?: 'small' | 'row' | 'tile';
+  /** small beside a line of text, row in a list, tile on a button of its own, huge for a prize. */
+  readonly size?: 'small' | 'row' | 'tile' | 'huge';
 }
 
 /** A coloured picture that says what a line or a button is about. */

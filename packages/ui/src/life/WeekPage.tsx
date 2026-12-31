@@ -11,11 +11,12 @@ interface Props {
   readonly onAct: (action: LifeAction) => void;
   readonly onTraining: () => void;
   readonly onSuggest: () => void;
+  readonly onCity: () => void;
   readonly onBack: () => void;
 }
 
 /** What to do with the free hours of the week, plan section 10.1. */
-export function WeekPage({ career, names, onAct, onTraining, onSuggest, onBack }: Props) {
+export function WeekPage({ career, names, onAct, onTraining, onSuggest, onCity, onBack }: Props) {
   const [asking, setAsking] = useState(false);
   const text = (key: MessageKey): string => translate(names.language, key);
   const { life } = career;
@@ -57,6 +58,9 @@ export function WeekPage({ career, names, onAct, onTraining, onSuggest, onBack }
         <br />
         {text('life.about')}
       </p>
+      <button type="button" class="wide go-out" data-go="city" onClick={onCity}>
+        <Picture name="city" size="row" /> {text('city.go')}
+      </button>
       {asking && (
         <section class="next-match" data-asking>
           <h3>{text('likes.question')}</h3>

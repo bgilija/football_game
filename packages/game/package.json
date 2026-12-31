@@ -10,7 +10,10 @@
     "./people": "./src/art/people.ts",
     "./room": "./src/art/room.ts",
     "./icons": "./src/art/icons.ts",
-    "./things": "./src/art/things.ts"
+    "./things": "./src/art/things.ts",
+    "./city": "./src/city/city.ts",
+    "./fun": "./src/fun/FunStage.ts",
+    "./throw": "./src/fun/throw.ts"
   },
   "dependencies": {
     "phaser": "4.3.0"

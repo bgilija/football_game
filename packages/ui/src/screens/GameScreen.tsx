@@ -6,17 +6,25 @@ import {
   COMPUTER_HAND,
   createCareer,
   createWorld,
+  mixSeed,
   performanceIn,
   World,
   type Category,
   type Confederation,
   type Drill,
   type Engagement,
+  type FunName,
   type MatchState,
+  type PlaceName,
   type SaveGame,
 } from '@pk/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { giveFile } from '../app/files.ts';
+import { ArcadePage } from '../city/ArcadePage.tsx';
+import { CityPage } from '../city/CityPage.tsx';
+import { FunScreen } from '../city/FunScreen.tsx';
+import { PlacePage } from '../city/PlacePage.tsx';
+import { themeOf } from '../city/words.ts';
 import { DrillScreen } from '../career/DrillScreen.tsx';
 import { OffersPage, TalksPage } from '../career/OffersPage.tsx';
 import { PlayerPage } from '../career/PlayerPage.tsx';
@@ -168,6 +176,13 @@ type View =
   | { readonly page: 'event' }
   | { readonly page: 'life' }
   | { readonly page: LifePlace }
+  | { readonly page: 'place'; readonly place: PlaceName }
+  | {
+      readonly page: 'fun';
+      readonly game: FunName;
+      readonly entered: boolean;
+      readonly seed: number;
+    }
   | { readonly page: 'category'; readonly category: Category; readonly mine: boolean }
   | { readonly page: 'offers' }
   | { readonly page: 'talks'; readonly id: number };
@@ -400,6 +415,7 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
             career.life.suggest();
             save();
           }}
+          onCity={() => open({ page: 'city' })}
           onBack={close}
         />
       );
@@ -414,6 +430,65 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
           onBack={close}
         />
       );
+    case 'city':
+      return (
+        <CityPage
+          career={career}
+          names={names}
+          onPlace={(place) => open({ page: 'place', place })}
+          onBack={close}
+        />
+      );
+    case 'place':
+      return (
+        <PlacePage
+          key={view.place}
+          career={career}
+          names={names}
+          place={view.place}
+          onVisit={({ id }) => {
+            career.life.visit(id);
+            save();
+          }}
+          onGame={({ id, game }) => {
+            if (!game || !career.life.visit(id)) return;
+            // Saved before it begins, so that a bad start cannot be undone by closing the app.
+            save();
+            const seed = mixSeed(world.state.seed, 91, career.now);
+            setPath([...path.slice(0, -1), { page: 'fun', game, entered: true, seed }]);
+          }}
+          onBack={close}
+        />
+      );
+    case 'arcade':
+      return (
+        <ArcadePage
+          career={career}
+          names={names}
+          onGame={(game) => open({ page: 'fun', game, entered: false, seed: Date.now() >>> 0 })}
+          onBack={close}
+        />
+      );
+    case 'fun': {
+      const record = career.life.state.city.games[view.game];
+      return (
+        <FunScreen
+          key={view.game}
+          language={names.language}
+          game={view.game}
+          theme={themeOf(career)}
+          seed={view.seed}
+          entered={view.entered}
+          best={record && record.played > 0 ? record.best : null}
+          onOver={(result) => {
+            const end = career.life.finishGame(view.game, result, view.entered);
+            save();
+            return end;
+          }}
+          onDone={close}
+        />
+      );
+    }
     case 'people':
       return <PeoplePage career={career} names={names} onBack={close} />;
     case 'paper':

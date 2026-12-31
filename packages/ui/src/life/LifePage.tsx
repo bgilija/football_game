@@ -7,6 +7,8 @@ import { Page } from '../world/parts.tsx';
 import { MyPicture } from './pictures.tsx';
 
 export const LIFE_PAGES = [
+  'city',
+  'arcade',
   'people',
   'money',
   'shop',

@@ -340,7 +340,7 @@ describe('old saves', () => {
     const text = JSON.stringify({ saveVersion: 1, savedAt: 5, hash: hashState(game), game });
     const loaded = readSave(text);
     if (!loaded.ok) throw new Error(loaded.problem);
-    expect(SAVE_VERSION).toBe(3);
+    expect(SAVE_VERSION).toBe(4);
     const career = new Career(new World(WORLD, loaded.game.world), loaded.game.career);
     expect(career.club).toBe(home);
     expect(career.age).toBe(22);

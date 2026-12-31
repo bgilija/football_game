@@ -43,3 +43,5 @@
 - Passing, receiving and cutting out passes are easier with a thumb: a rough pass finds the teammate, white corners show who gets
   the ball, and the played person no longer steps over a ball that comes close by.
 - New coloured pictures in all menus, in the shop, in the news and in the match log, easy to recognise without the text.
+- A city to walk through: a map with 18 places in 12 styles, 29 things to do there, and doors that open with fame, savings or a move.
+- The first four small games with medals: karting, bowling, fishing and keepy-uppy. Whatever was played once waits in the Arcade.

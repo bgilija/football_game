@@ -245,6 +245,33 @@ async function saveLife(page: Page, suffix: string, game: string): Promise<void>
     await save(place);
     await back();
   }
+  await tap('[data-go="city"]');
+  await save('city');
+  for (const [place, visit] of [
+    ['karting', 'karting.race'],
+    ['beach', 'beach.fishing'],
+  ] as const) {
+    await tap(`[data-place="${place}"]`);
+    await save(`place-${place}`);
+    await tap(`[data-visit="${visit}"]`);
+    await page.locator('.fun[data-state="ready"]').waitFor();
+    await save(`rules-${place}`);
+    await tap('[data-start]');
+    await page.waitForTimeout(3600);
+    await save(`play-${place}`);
+    await tap('.hud [data-back]');
+    await tap('[data-answer="yes"]');
+  }
+  await tap('[data-place="auction"]');
+  await save('place-auction');
+  await back();
+  await back();
+  await tap('[data-go="arcade"]');
+  await save('arcade');
+  await tap('[data-game="karting"]');
+  await page.locator('.fun[data-state="ready"]').waitFor();
+  await tap('.hud [data-back]');
+  await back();
   await tap('[data-go="shop"]');
   await save('shop');
   for (const category of ['boots', 'vehicles', 'style'] as const) {

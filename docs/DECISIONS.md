@@ -251,3 +251,13 @@ Newest last. Each entry: what, why, alternative.
      be recognised without the text. `brush.ts` draws shapes, adds light, shade and a dark edge; `icons.ts` holds the pictures of
      the menus and `things.ts` those of the shop. Plain signs in the colour of the text remain only for buttons such as back, plus
      and edit. Injuries are a plaster and not a red cross, because that emblem is protected by law.
+125. **M8 is built in four parts**, agreed with the owner: the map with the first four small games, then the other games with hobbies
+     and journeys, then ways to earn, then the casino and the gate. Every part goes to the phone.
+126. **The city has 18 places without the casino**, so that it stays complete when the casino is switched off. The park was added to the
+     list of the plan. Each country has one of 12 looks (`packages/content/src/cities.ts`), and the town of the club gives its name.
+     Some places need fame, savings or a larger town, whose size follows from the strength of the club.
+127. **The first four games use four different hands**: steering with a brake, a swing of the finger, hold and let go, and tapping.
+     Their rules are pure simulation in `packages/core/src/fun`, and they are drawn on a plain canvas without Phaser.
+128. **The first game of every kind is free**, because nobody has money in his first week. After it the game is open in the Arcade,
+     where it costs nothing and brings no prizes. A medal is paid once, and only for games in the city.
+129. **A game that was paid is saved before it begins.** Leaving it asks first and does not give the action back.

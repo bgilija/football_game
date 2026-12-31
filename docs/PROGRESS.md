@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M8 (city and fun). M7 is finished.
+**Current milestone:** M8 (city and fun). Part 1 of 4 is finished.
 
 | Milestone | State       |
 | --------- | ----------- |
@@ -12,13 +12,21 @@
 | M5        | finished    |
 | M6        | finished    |
 | M7        | finished    |
-| M8–M14    | not started |
+| M8        | in progress |
+| M9–M14    | not started |
 
 ## Next step
 
-M8, plan sections 10.8 to 10.10: map of the city with at least 18 places, 16 mini games, hobbies, journeys, the casino with its
-switch, and at least 14 ways to earn money. The six weeks between seasons get five actions each. `Life.suggest` is the beginning
-of "Suggest a week". Businesses exist already without levels, managers and events of their own.
+M8, plan sections 10.8 to 10.10, in four parts:
+
+1. Done: map with 18 places and 12 styles, 29 visits, four small games (karting, bowling, fishing, juggling), medals and the Arcade.
+2. The other 12 games, at least 10 hobbies, at least 25 journeys, visits up to 90 activities, and five actions in each of the six
+   weeks between seasons. Proposals from what he likes (`life.state.city.visits` already counts it).
+3. At least 14 ways to earn, with levels and managers.
+4. The casino with its switch, the bot `gambler`, `gates/m8.ts` and the review.
+
+A new game needs rules in `core/src/fun`, a view in `game/src/fun`, a line in `FunStage.ts`, `medals.ts` and `life/city.ts`, a bot in
+`bots/src/fun.ts`, a hand in `tests/support/fun.ts`, and words. The bots of whole careers do not visit the city yet.
 
 ## Known bugs
 
@@ -35,4 +43,5 @@ None.
 - M4 waits for the owner's opinion: length of a match, difficulty over a whole match, and the rating.
 - The owner played the phone version on 2026-12-31: passing, receiving and cutting out passes were too hard. Changed with
   decisions 122 and 123, which wait for a second opinion.
+- The first part of M8 waits for the owner's opinion: whether the four games are fun, how hard the medals are, and the controls.
 - M6 and M7 wait for the owner's opinion: exercises, speed of progress, how often events come, and whether money feels right.

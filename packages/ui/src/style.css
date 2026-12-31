@@ -2555,3 +2555,207 @@ button:disabled {
     display: none;
   }
 }
+
+/* The city and its games ------------------------------------------------------ */
+
+.picture.huge {
+  width: 104px;
+  height: 104px;
+}
+
+.city {
+  position: relative;
+  flex: none;
+  margin: 0 -12px;
+  overflow: hidden;
+}
+
+.city > canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.page .city button {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.page .city button::before {
+  display: none;
+}
+
+.city button span {
+  padding: 1px 6px 2px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--chalk);
+  white-space: nowrap;
+  background: rgb(20 37 28 / 88%);
+}
+
+.city button .picture {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+}
+
+.city .closed span {
+  color: #c9d3c4;
+}
+
+.city button:active span {
+  color: var(--night);
+  background: var(--gold);
+}
+
+.place-picture {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 14px 0 0;
+  background: linear-gradient(#8fc7e8 0 62%, #4f8a4c 62%);
+  border: 4px solid var(--night);
+}
+
+.place-picture canvas {
+  width: 192px;
+  height: 168px;
+  image-rendering: pixelated;
+}
+
+.empty .picture {
+  margin: -4px 4px -2px 0;
+}
+
+.choices.visits button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 66px;
+  padding: 6px 12px;
+  line-height: 1.05;
+}
+
+.choices.visits button > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.choices.visits b {
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.choices.visits .done {
+  opacity: 1;
+  color: var(--night);
+  background: #8fd694;
+}
+
+.page .choices.visits .done :is(small, b) {
+  color: var(--night);
+}
+
+.go-out {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.fun {
+  --panel: rgb(20 37 28 / 95%);
+
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.fun-stage,
+.fun-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  image-rendering: pixelated;
+}
+
+.fun .hint {
+  pointer-events: none;
+}
+
+.fun-card {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 16px;
+  text-align: center;
+  background: var(--panel);
+  border: 4px solid var(--gold);
+  transform: translateY(-50%);
+}
+
+.fun-card h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.fun-card p {
+  margin: 0;
+  line-height: 1.15;
+}
+
+.fun-card b {
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.fun-card .good {
+  color: #8fd694;
+}
+
+.fun-card button {
+  width: 100%;
+}
+
+.medals {
+  display: flex;
+  gap: 8px;
+  justify-content: space-around;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medals li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  font-size: 18px;
+}

@@ -3,12 +3,24 @@ import type { Performance } from '../career/performance.ts';
 import { squadAt } from '../career/squads.ts';
 import type { News } from '../career/types.ts';
 import { clamp } from '../dmath.ts';
+import { isBetter, medalOf } from '../fun/medals.ts';
+import type { FunName } from '../fun/types.ts';
 import type { Attributes } from '../match/attributes.ts';
 import { isMastered } from '../match/drills.ts';
 import { mixSeed, Rng } from '../rng.ts';
 import type { Tie } from '../world/types.ts';
 import { WEEKS } from '../world/calendar.ts';
 import type { World } from '../world/world.ts';
+import {
+  newCity,
+  placeData,
+  PRIZES,
+  VISITS,
+  type Lock,
+  type PlaceName,
+  type VisitData,
+  type VisitProblem,
+} from './city.ts';
 import { holds, type Facts } from './effects.ts';
 import { closeStatement, enter, isRegular, taxOn, usualIncome } from './money.ts';
 import { befriend, coachId, fadeOf, feel, meet, moodOf, remember } from './people.ts';
@@ -41,6 +53,7 @@ import type {
   LifeData,
   LifeState,
   ChoiceOutcome,
+  Effects,
   Relation,
 } from './types.ts';
 
@@ -137,6 +150,7 @@ export function createLife(world: World, nation: number, club: number): LifeStat
     topics: [],
     drought: 0,
     joined: now,
+    city: newCity(),
   };
 }
 
@@ -631,17 +645,7 @@ export class Life {
     const good = chosen.chance === undefined || this.#rng(LUCK.answer).chance(chosen.chance);
     const outcome: ChoiceOutcome = good ? chosen : (chosen.bad ?? chosen);
     state.event = null;
-    for (const [name, value] of Object.entries(outcome.effects)) {
-      if (name === 'money') {
-        enter(state, value > 0 ? 'gifts' : 'spent', value * Math.max(100, this.wage));
-      } else if (name === 'energy') {
-        const { state: career } = this.#career;
-        career.energy = clamp(career.energy + value, 0, 100);
-      } else if (name === 'calm') this.#calm(value);
-      else if (name === 'fame') this.#fame(value);
-      else if (value > 0) this.#care(name as Relation, value);
-      else this.relate(name as Relation, value);
-    }
+    this.#feel(outcome.effects);
     const { flag, next } = outcome;
     if (flag && !state.flags.includes(flag)) state.flags.push(flag);
     if (next) {
@@ -653,6 +657,101 @@ export class Life {
       remember(person, `${event.id}:${choice}`, mood, this.#now);
     }
     return good;
+  }
+
+  #feel(effects: Effects): void {
+    const { state } = this;
+    for (const [name, value] of Object.entries(effects)) {
+      if (name === 'money') {
+        enter(state, value > 0 ? 'gifts' : 'spent', value * Math.max(100, this.wage));
+      } else if (name === 'energy') {
+        const { state: career } = this.#career;
+        career.energy = clamp(career.energy + value, 0, 100);
+      } else if (name === 'calm') this.#calm(value);
+      else if (name === 'fame') this.#fame(value);
+      else if (value > 0) this.#care(name as Relation, value);
+      else this.relate(name as Relation, value);
+    }
+  }
+
+  // The city ----------------------------------------------------------------------------
+
+  /** 1 for a small town to 3 for a big city, and how dear life there is. */
+  get town(): { readonly size: 1 | 2 | 3; readonly prices: number } {
+    const { world, club, country } = this.#career;
+    const strength = world.state.strengths[club] ?? 50;
+    const size = strength >= 72 ? 3 : strength >= 58 ? 2 : 1;
+    return { size, prices: 0.6 + world.country(country).strength / 125 };
+  }
+
+  /** What keeps a place closed for him, or null. */
+  lockOf(place: PlaceName): Lock | null {
+    const { fame = 0, town = 1, savings = 0 } = placeData(place);
+    if (this.town.size < town) return { kind: 'town', value: town };
+    if (this.state.fame < fame) return { kind: 'fame', value: fame };
+    const needed = Math.round(savings * Math.max(100, this.wage));
+    return this.state.money < needed ? { kind: 'savings', value: needed } : null;
+  }
+
+  /** The first game of every kind is free, because nobody has money in his first week. */
+  costOf({ share, least, game }: VisitData): number {
+    if (game && !this.state.city.games[game]) return 0;
+    return Math.round(Math.max(least, this.income * share) * this.town.prices);
+  }
+
+  /** Why he cannot do this now, or null. */
+  problemOf(visit: VisitData): VisitProblem | null {
+    const { state } = this;
+    if (this.lockOf(visit.place)) return 'locked';
+    if (visit.couple && !state.partner) return 'single';
+    if (state.fame < visit.fame) return 'fame';
+    if (state.city.done.includes(visit.id)) return 'done';
+    if (state.actions.left <= 0) return 'time';
+    const cost = this.costOf(visit);
+    return cost > 0 && state.money < cost ? 'money' : null;
+  }
+
+  /** Uses an action for something in the city. A game is played after it. */
+  visit(id: string): boolean {
+    const visit = VISITS.find((each) => each.id === id);
+    if (!visit || this.problemOf(visit) !== null) return false;
+    const { state } = this;
+    const { city, actions } = state;
+    actions.left--;
+    city.done.push(id);
+    city.visits[visit.place] = (city.visits[visit.place] ?? 0) + 1;
+    enter(state, 'spent', -this.costOf(visit));
+    this.#feel(visit.effects);
+    // From now on it can also be played at home.
+    if (visit.game) city.games[visit.game] ??= { best: 0, prize: 0, played: 0 };
+    return true;
+  }
+
+  /**
+   * Writes down what he reached in a small game. Prizes are only for games in the city, and for
+   * every medal only once.
+   */
+  finishGame(
+    game: FunName,
+    result: number,
+    entered: boolean,
+  ): { readonly record: boolean; readonly prize: number } {
+    const { state } = this;
+    const record = state.city.games[game];
+    if (!record) return { record: false, prize: 0 };
+    const better = isBetter(game, result, record.played === 0 ? undefined : record.best);
+    if (better) record.best = result;
+    record.played++;
+    const medal = medalOf(game, result);
+    if (!entered || medal <= record.prize) return { record: better, prize: 0 };
+    let prize = 0;
+    for (const [share, least] of PRIZES.slice(record.prize, medal)) {
+      prize += Math.round(Math.max(least, this.income * share));
+    }
+    record.prize = medal;
+    enter(state, 'gifts', prize);
+    this.#calm(1);
+    return { record: better, prize };
   }
 
   // Shopping ----------------------------------------------------------------------------
@@ -1043,6 +1142,7 @@ export class Life {
     const { world, club } = career;
     const matches = career.engagements().length;
     state.actions = { left: matches >= 2 ? BUSY_ACTIONS : WEEK_ACTIONS, done: [] };
+    state.city.done = [];
     const coach = coachId(world.state.seed, club, world.season(career.country));
     if (coach !== state.coach.id) {
       state.coach = meet(world.state.seed, coach, career.country, false);

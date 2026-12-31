@@ -7,12 +7,13 @@ import {
   type Engagement,
 } from '../career/index.ts';
 import { hashState } from '../hash.ts';
+import { newCity } from '../life/city.ts';
 import { evenAttributes } from '../match/attributes.ts';
 import type { MatchState, PlayablePosition } from '../matchday/index.ts';
 import type { WorldState } from '../world/index.ts';
 
 /** Raised whenever the content of a save changes. Every older version needs a migration. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** A match that was interrupted. It goes on after the last finished moment. */
 export interface MatchInProgress {
@@ -38,7 +39,7 @@ export interface SaveFile {
 type Migration = (game: unknown) => unknown;
 
 /** `MIGRATIONS[n]` turns a save of version n into one of version n + 1. */
-const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addCareer, 2: addLife };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: addCareer, 2: addLife, 3: addCity };
 
 /** Before careers existed, somebody without a name followed a club and played its matches. */
 function addCareer(old: unknown): unknown {
@@ -98,6 +99,14 @@ function addLife(old: unknown): unknown {
   // A day of rest used to be a kind of training. The career makes the rest when it is opened.
   const training = { ...career.training, done: done?.drill === 'rest' ? null : done };
   return { ...game, career: { ...career, training, life: null } };
+}
+
+/** Before the city existed, he spent his free time only with the actions of the week. */
+function addCity(old: unknown): unknown {
+  const game = old as { readonly career: { readonly life: object | null } };
+  const { career } = game;
+  const life = career.life && { ...career.life, city: newCity() };
+  return { ...game, career: { ...career, life } };
 }
 
 export function writeSave(game: SaveGame, savedAt: number): string {

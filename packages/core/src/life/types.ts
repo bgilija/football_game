@@ -1,4 +1,5 @@
 import type { Attributes } from '../match/attributes.ts';
+import type { CityState } from './city.ts';
 
 /** Everybody whose opinion of him counts, plan section 10.2. All values are 0-100. */
 export const RELATIONS = [
@@ -368,4 +369,5 @@ export interface LifeState {
   drought: number;
   /** Week in which he came to the club. */
   joined: number;
+  city: CityState;
 }

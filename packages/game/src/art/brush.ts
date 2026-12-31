@@ -16,11 +16,11 @@ export const INK = {
   sea: 0x3f8fc4,
 } as const;
 
+/** What a picture is drawn with. */
+export type Pen = Pick<CanvasRenderingContext2D, 'fillRect'> & { fillStyle: unknown };
+
 /** Pixels to each side, without the dark edge. */
 const GRID = 24;
-/** Pixels to each side of the finished picture. */
-export const PICTURE_SIZE = GRID + 2;
-
 const lighter = (color: number): number =>
   [16, 8, 0].reduce((all, shift) => {
     const part = (color >> shift) & 255;
@@ -32,27 +32,36 @@ const lighter = (color: number): number =>
  * A pixel belongs to a shape when its middle lies inside, so that halves make sense.
  */
 export class Brush {
-  readonly #pixels: (number | null)[] = Array.from({ length: GRID * GRID }, () => null);
+  readonly #width: number;
+  readonly #height: number;
+  readonly #pixels: (number | null)[];
+
+  constructor(width = GRID, height = width) {
+    this.#width = width;
+    this.#height = height;
+    this.#pixels = Array.from({ length: width * height }, () => null);
+  }
 
   #fill(color: number | null, inside: (x: number, y: number) => boolean): void {
-    for (let y = 0; y < GRID; y++) {
-      for (let x = 0; x < GRID; x++) {
-        if (inside(x + 0.5, y + 0.5)) this.#pixels[y * GRID + x] = color;
+    for (let y = 0; y < this.#height; y++) {
+      for (let x = 0; x < this.#width; x++) {
+        if (inside(x + 0.5, y + 0.5)) this.#pixels[y * this.#width + x] = color;
       }
     }
   }
 
   #at(x: number, y: number): number | null {
-    return x < 0 || y < 0 || x >= GRID || y >= GRID ? null : (this.#pixels[y * GRID + x] ?? null);
+    const outside = x < 0 || y < 0 || x >= this.#width || y >= this.#height;
+    return outside ? null : (this.#pixels[y * this.#width + x] ?? null);
   }
 
   /** A box. Without a colour it is cut out, like all the other shapes. */
   box(color: number | null, x: number, y: number, w: number, h: number): void {
-    this.#fill(color, (px, py) => px > x && py > y && px < x + w && py < y + h);
+    this.#fill(color, (px, py) => px >= x && py >= y && px < x + w && py < y + h);
   }
 
   /** An ellipse, or a part of it above the line `until`. */
-  oval(color: number | null, x: number, y: number, rx: number, ry = rx, until = GRID): void {
+  oval(color: number | null, x: number, y: number, rx: number, ry = rx, until = Infinity): void {
     this.#fill(color, (px, py) => ((px - x) / rx) ** 2 + ((py - y) / ry) ** 2 <= 1 && py < until);
   }
 
@@ -96,14 +105,18 @@ export class Brush {
     });
   }
 
-  /** Light from the upper left on the rim, and a dark edge around everything. */
+  /** The picture alone on a canvas, which gets its size. */
   paint(canvas: HTMLCanvasElement): void {
-    canvas.width = PICTURE_SIZE;
-    canvas.height = PICTURE_SIZE;
+    canvas.width = this.#width + 2;
+    canvas.height = this.#height + 2;
     const g = canvas.getContext('2d');
-    if (!g) return;
-    for (let y = -1; y <= GRID; y++) {
-      for (let x = -1; x <= GRID; x++) {
+    if (g) this.stamp(g, 0, 0);
+  }
+
+  /** Light from the upper left on the rim, and a dark edge around everything. */
+  stamp(g: Pen, atX: number, atY: number): void {
+    for (let y = -1; y <= this.#height; y++) {
+      for (let x = -1; x <= this.#width; x++) {
         const color = this.#at(x, y);
         const [left, right] = [this.#at(x - 1, y), this.#at(x + 1, y)];
         const [above, below] = [this.#at(x, y - 1), this.#at(x, y + 1)];
@@ -113,7 +126,7 @@ export class Brush {
         } else if (below === null || right === null) g.fillStyle = css(darker(color, 0.8));
         else if (above === null || left === null) g.fillStyle = css(lighter(color));
         else g.fillStyle = css(color);
-        g.fillRect(x + 1, y + 1, 1, 1);
+        g.fillRect(atX + x + 1, atY + y + 1, 1, 1);
       }
     }
   }
