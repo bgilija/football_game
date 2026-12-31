@@ -124,6 +124,8 @@ export interface ChoiceData extends ChoiceOutcome {
   readonly memory?: number;
   /** Chance that it goes well. Otherwise `bad` happens. */
   readonly chance?: number;
+  /** What the chance depends on: a relation, fame or calm. In the middle it stays as written. */
+  readonly on?: Relation | 'fame' | 'calm';
   readonly bad?: ChoiceOutcome;
 }
 

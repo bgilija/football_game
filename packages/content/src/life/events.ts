@@ -38,6 +38,7 @@ export interface EventSource {
     more?: {
       readonly mem?: number;
       readonly chance?: number;
+      readonly on?: string;
       readonly bad?: string;
       readonly badText?: readonly [string, string];
       readonly next?: string;

@@ -193,6 +193,7 @@ function readChoice([, , effects, , , more = {}]: EventSource['c'][number]): Cho
       ? {}
       : {
           chance: more.chance,
+          ...(more.on === undefined ? {} : { on: more.on as NonNullable<ChoiceData['on']> }),
           bad: {
             effects: parseEffects(more.bad ?? ''),
             ...(more.badFlag === undefined ? {} : { flag: more.badFlag }),

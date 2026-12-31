@@ -1,49 +1,90 @@
 [
- {"id":"firstWage","who":null,"needs":"age<19","pause":9999,"t":["The first money of your own", "Prvi sopstveni novac"],"x":["Your first wage is on the account. You look at the number, close the page and open it again.", "Prva plata je na računu. Gledaš broj, zatvaraš stranicu i ponovo je otvaraš."],"c":[
-  ["Invite the family to dinner", "Povedi porodicu na večeru", "family+10 calm+3 money-0.4", "Your father wants to pay. You are quicker. He turns away for a moment.", "Otac hoće da plati. Ti si brži. On se na trenutak okreće."],
-  ["Buy something completely useless", "Kupi nešto potpuno beskorisno", "calm+5 money-0.3", "A hat with a propeller. You will never regret it.", "Kapa sa propelerom. Nikad nećeš zažaliti."],
-  ["Save every cent", "Uštedi svaki cent", "calm+1 money+0.1 family+2", "You look at the number once more before you sleep.", "Pred spavanje još jednom gledaš broj."]
- ]},
- {"id":"bootCleaning","who":"mate","needs":"youth","pause":100,"t":["Sixteen pairs of boots", "Šesnaest pari kopačaka"],"x":["The youngest clean the boots of the first team. {name} brings his and one pair that is not his.", "Najmlađi čiste kopačke prvog tima. {name} donosi svoje i još jedne koje nisu njegove."],"c":[
-  ["Clean them until they shine", "Očisti ih da se sijaju", "coach+3 mates+4 energy-3", "On Saturday somebody scores with \"your\" boots. He points at you.", "U subotu neko daje gol u „tvojim“ kopačkama. Pokazuje na tebe.", {"mem": 1}],
-  ["Organise a production line", "Organizuj proizvodnu traku", "mates+3 calm+2 coach+2", "One brushes, one waxes, one sings. You are finished in twenty minutes.", "Jedan četka, jedan maže, jedan peva. Gotovi ste za dvadeset minuta."],
-  ["Swap all the laces", "Zameni sve pertle", "mates+4 coach-3", "Left becomes right. The warm-up starts a quarter of an hour late.", "Leva postaje desna. Zagrevanje kasni četvrt sata.", {"mem": 1}]
- ]},
- {"id":"schoolExam","who":null,"needs":"age<19","pause":60,"t":["Biology or football", "Biologija ili fudbal"],"x":["Tomorrow there is a test about the frog. Tonight there is a match that decides everything.", "Sutra je kontrolni o žabi. Večeras je utakmica koja odlučuje o svemu."],"c":[
-  ["Study during the bus ride", "Uči u autobusu", "family+3 energy-3 calm+1", "The whole youth side now knows how a frog breathes.", "Cela omladinska ekipa sada zna kako žaba diše."],
-  ["Tell the teacher honestly", "Reci nastavnici iskreno", "calm+2 family+1", "You may write it on Monday. She comes to the match with a scarf.", "Smeš da ga radiš u ponedeljak. Na utakmicu dolazi sa šalom."],
-  ["Trust in luck", "Uzdaj se u sreću", "calm-2 family-3 energy+2", "Question one: \"Draw the frog.\" You are good at drawing.", "Prvo pitanje: „Nacrtaj žabu.“ Dobro crtaš.", {"chance": 0.4, "bad": "family-5 calm-2", "badText": ["You draw a goalkeeper. It is not accepted.", "Crtaš golmana. Ne priznaju ti."]}]
- ]},
- {"id":"firstTeamDoor1","who":"coach","needs":"youth","pause":70,"t":["Come along today", "Danas dođi sa nama"],"x":["{name} is missing one man for the training of the first team. He points at you: \"You. Don't break anything.\"", "Treneru fali čovek za trening prvog tima. {name} pokazuje na tebe: „Ti. Nemoj ništa da slomiš.“"],"c":[
-  ["Play simply and run a lot", "Igraj jednostavno i trči mnogo", "coach+5 energy-6", "He writes down your name. He spells it correctly at the second try.", "Zapisuje tvoje ime. Iz drugog pokušaja tačno.", {"next": "firstTeamDoor2", "in": 3, "mem": 2}],
-  ["Nutmeg the captain", "Provuci kapitenu loptu kroz noge", "coach+2 mates-1 fans+3 calm+2", "\"Ooh!\" says the team. The captain smiles, with his teeth only.", "„Uuu!“, kaže tim. Kapiten se smeši, samo zubima.", {"next": "firstTeamDoor2", "in": 3, "mem": 1}],
-  ["Hide behind the others", "Drži se iza drugih", "coach-2 energy-1", "He asks at the end whether you were there.", "Na kraju pita da li si bio tu.", {"mem": -1}]
- ]},
- {"id":"firstTeamDoor2","who":"coach","step":true,"t":["The captain wants to speak to you", "Kapiten hoće da priča sa tobom"],"x":["After training the captain calls you over. {name} watches from the window. \"You remind me of somebody,\" says the captain. \"Of me. Unfortunately.\"", "Posle treninga zove te kapiten. {name} gleda sa prozora. „Podsećaš me na nekoga“, kaže kapiten. „Na mene. Nažalost.“"],"c":[
-  ["Ask him for advice", "Pitaj ga za savet", "mates+6 calm+3 coach+2", "\"Eat. Sleep. And look up before the ball comes.\" You write it on your boots.", "„Jedi. Spavaj. I podigni glavu pre nego što dobiješ loptu.“ Pišeš to na kopačke.", {"mem": 1}],
-  ["\"Then I will have a good career\"", "„Onda ću imati dobru karijeru“", "mates+4 calm+2", "He laughs so that the birds fly up. He lends you his shin pads.", "Smeje se tako da ptice poleću. Pozajmljuje ti štitnike."]
- ]},
- {"id":"bigBrother","who":"mate","needs":"age<20","pause":220,"t":["Somebody takes you under his wing", "Neko te uzima pod svoje"],"x":["{name} thinks that you eat too little, sleep too little and wear the wrong jacket. He wants to change all that.", "{name} misli da premalo jedeš, premalo spavaš i nosiš pogrešnu jaknu. Hoće sve to da promeni."],"c":[
-  ["Let him", "Pusti ga", "mates+7 energy+4 calm+2", "From now on he rings at ten: \"Lights out!\" He is right.", "Od sada zove u deset: „Gasi svetlo!“ U pravu je.", {"mem": 2}],
-  ["Only the food, not the jacket", "Hrana može, jakna ne", "mates+4 energy+2", "He cooks for four. You eat for four. The jacket stays.", "Kuva za četvoricu. Jedeš za četvoricu. Jakna ostaje.", {"mem": 1}],
-  ["\"I already have a mother\"", "„Majku već imam“", "mates-3 calm+1", "\"She has called me,\" he says.", "„Ona me je i zvala“, kaže.", {"mem": -1}]
- ]},
- {"id":"growing","who":null,"needs":"age<18","pause":120,"t":["The trousers are getting shorter", "Pantalone postaju kraće"],"x":["You have grown by four centimetres. Your legs do not know it yet: you trip over lines.", "Porastao si četiri centimetra. Noge to još ne znaju: sapličeš se o linije."],"c":[
-  ["Learn to run anew, slowly", "Polako ponovo uči da trčiš", "calm+2 energy-2 coach+2", "After two weeks everything belongs to you again, only further away.", "Posle dve nedelje sve je opet tvoje, samo dalje."],
-  ["Practise headers", "Vežbaj udarce glavom", "coach+3 energy-3", "The world looks different from up here. Goalkeepers too.", "Odozgo svet izgleda drugačije. I golmani."],
-  ["Eat everything in the house", "Pojedi sve u kući", "energy+6 family+2", "Your mother is happy, your brother is hungry.", "Majka je srećna, brat je gladan."]
- ]},
- {"id":"hostelCook","who":null,"needs":"age<20 !house","pause":140,"t":["Kitchen duty", "Dežurstvo u kuhinji"],"x":["In the club lodgings it is your turn to cook for eleven boys. You can cook exactly one thing: water.", "U klupskom smeštaju je red na tebe da kuvaš za jedanaest momaka. Umeš da skuvaš tačno jednu stvar: vodu."],"c":[
-  ["Call your mother and follow orders", "Zovi majku i slušaj naređenja", "family+5 mates+4 energy-1", "She directs on speakerphone. Eleven boys say \"Thank you, madam\".", "Ona diriguje preko zvučnika. Jedanaest momaka kaže: „Hvala, gospođo“."],
-  ["Pasta, whatever it takes", "Testenina, po svaku cenu", "mates+2 energy+1", "It holds together. Very well, in fact. You can cut it.", "Slepila se. I to odlično. Može da se seče."],
-  ["Sandwiches with artistic decoration", "Sendviči sa umetničkim ukrasom", "mates+4 calm+2", "One looks like the coach. Nobody dares to eat it.", "Jedan liči na trenera. Niko ne sme da ga pojede."]
- ]},
- {"id":"scoutStand1","who":null,"needs":"youth","pause":150,"t":["A man in a grey coat", "Čovek u sivom kaputu"],"x":["At the youth match somebody in a grey coat is writing in a small book. The whole team suddenly plays with the backheel.", "Na utakmici mladih neko u sivom kaputu piše u sveščicu. Ceo tim odjednom igra petom."],"c":[
-  ["Play as always", "Igraj kao i uvek", "coach+4 calm+2", "At the end he comes to you. \"You were the only one who passed,\" he says.", "Na kraju ti prilazi. „Jedini si dodavao“, kaže.", {"next": "scoutStand2", "in": 2}],
-  ["Show everything you have", "Pokaži sve što znaš", "fans+3 energy-4 calm-1", "A bicycle kick! You hit the ball, the flag and the man's hat.", "Makazice! Pogađaš loptu, zastavicu i čovekov šešir.", {"next": "scoutStand2", "in": 2}]
- ]},
- {"id":"scoutStand2","who":null,"step":true,"t":["The small book", "Mala sveska"],"x":["The man in the grey coat has left his book on the bench. Your name is on page seven, with two lines below it.", "Čovek u sivom kaputu zaboravio je sveščicu na klupi. Tvoje ime je na sedmoj strani, a ispod njega dva reda."],"c":[
-  ["Read them", "Pročitaj", "calm+4", "\"Good left foot. Greets the groundsman.\" You do not know which of them pleases you more.", "„Dobra leva. Pozdravlja domara.“ Ne znaš šta ti je draže.", {"chance": 0.6, "bad": "calm-2", "badText": ["\"Order: 2 kg potatoes, soap.\" It was the wrong page.", "„Kupiti: 2 kg krompira, sapun.“ To je pogrešna strana."]}],
-  ["Run after him with it", "Potrči za njim", "fans+2 calm+3 coach+2", "He looks at you, then into the book, and adds a third line.", "Gleda tebe, pa svesku, i dopisuje treći red."]
- ]}
+{
+"id": "firstWage",
+"who": null,
+"needs": "age<19",
+"pause": 9999,
+"t": ["The first money of your own", "Prvi sopstveni novac"],
+"x": ["Your first wage is on the account. You look at the number, close the page and open it again.", "Prva plata je na računu. Gledaš broj, zatvaraš stranicu i ponovo je otvaraš."],
+"c": [["Invite the family to dinner", "Povedi porodicu na večeru", "family+9 money-0.9", "Your father wants to pay. You are quicker. He turns away for a moment.", "Otac hoće da plati. Ti si brži. On se na trenutak okreće."], ["Buy something completely useless", "Kupi nešto potpuno beskorisno", "calm+5 money-0.6", "A hat with a propeller. You will never regret it.", "Kapa sa propelerom. Nikad nećeš zažaliti."], ["Save every cent", "Uštedi svaki cent", "money+0.3 calm+1 family-1", "You look at the number once more before you sleep.", "Pred spavanje još jednom gledaš broj."]]
+},
+{
+"id": "bootCleaning",
+"who": "mate",
+"needs": "youth",
+"pause": 100,
+"t": ["Sixteen pairs of boots", "Šesnaest pari kopačaka"],
+"x": ["The youngest clean the boots of the first team. {name} brings his and one pair that is not his.", "Najmlađi čiste kopačke prvog tima. {name} donosi svoje i još jedne koje nisu njegove."],
+"c": [["Clean them until they shine", "Očisti ih da se sijaju", "coach+5 mates+1 energy-8", "On Saturday somebody scores with \"your\" boots. He points at you.", "U subotu neko daje gol u „tvojim“ kopačkama. Pokazuje na tebe.", {"mem": 1}], ["Organise a production line", "Organizuj proizvodnu traku", "mates+4 coach-1", "One brushes, one waxes, one sings. You are finished in twenty minutes.", "Jedan četka, jedan maže, jedan peva. Gotovi ste za dvadeset minuta."], ["Swap all the laces", "Zameni sve pertle", "mates+7 calm+1", "Left becomes right. The warm-up starts a quarter of an hour late.", "Leva postaje desna. Zagrevanje kasni četvrt sata.", {"mem": 1, "chance": 0.6, "on": "mates", "bad": "mates-4 coach-4", "badText": ["It was the captain's boots. He laces very slowly.", "Bile su to kapitenove kopačke. On veoma polako vezuje pertle."]}]]
+},
+{
+"id": "schoolExam",
+"who": null,
+"needs": "age<19",
+"pause": 60,
+"t": ["Biology or football", "Biologija ili fudbal"],
+"x": ["Tomorrow there is a test about the frog. Tonight there is a match that decides everything.", "Sutra je kontrolni o žabi. Večeras je utakmica koja odlučuje o svemu."],
+"c": [["Study during the bus ride", "Uči u autobusu", "family+5 energy-6", "The whole youth side now knows how a frog breathes.", "Cela omladinska ekipa sada zna kako žaba diše."], ["Tell the teacher honestly", "Reci nastavnici iskreno", "calm+3 family-1", "You may write it on Monday. She comes to the match with a scarf.", "Smeš da ga radiš u ponedeljak. Na utakmicu dolazi sa šalom."], ["Trust in luck", "Uzdaj se u sreću", "energy+9 calm+3 family+1", "Question one: \"Draw the frog.\" You are good at drawing.", "Prvo pitanje: „Nacrtaj žabu.“ Dobro crtaš.", {"chance": 0.6, "bad": "family-6 calm-3", "badText": ["You draw a goalkeeper. It is not accepted.", "Crtaš golmana. Ne priznaju ti."]}]]
+},
+{
+"id": "firstTeamDoor1",
+"who": "coach",
+"needs": "youth",
+"pause": 70,
+"t": ["Come along today", "Danas dođi sa nama"],
+"x": ["{name} is missing one man for the training of the first team. He points at you: \"You. Don't break anything.\"", "Treneru fali čovek za trening prvog tima. {name} pokazuje na tebe: „Ti. Nemoj ništa da slomiš.“"],
+"c": [["Play simply and run a lot", "Igraj jednostavno i trči mnogo", "coach+6 energy-10", "He writes down your name. He spells it correctly at the second try.", "Zapisuje tvoje ime. Iz drugog pokušaja tačno.", {"mem": 2, "next": "firstTeamDoor2", "in": 3}], ["Nutmeg the captain", "Provuci kapitenu loptu kroz noge", "fans+5 coach+3", "\"Ooh!\" says the team. The captain smiles, with his teeth only.", "„Uuu!“, kaže tim. Kapiten se smeši, samo zubima.", {"mem": 1, "chance": 0.55, "on": "calm", "bad": "mates-4 coach-1", "badText": ["The captain closes his legs. For a moment his eyes too.", "Kapiten skuplja noge. Na trenutak i oči."], "next": "firstTeamDoor2", "badNext": "firstTeamDoor2", "in": 3}], ["Hide behind the others", "Drži se iza drugih", "energy+4 calm+3 coach-3", "He asks at the end whether you were there.", "Na kraju pita da li si bio tu.", {"mem": -1}]]
+},
+{
+"id": "firstTeamDoor2",
+"who": "coach",
+"step": true,
+"t": ["The captain wants to speak to you", "Kapiten hoće da priča sa tobom"],
+"x": ["After training the captain calls you over. {name} watches from the window. \"You remind me of somebody,\" says the captain. \"Of me. Unfortunately.\"", "Posle treninga zove te kapiten. {name} gleda sa prozora. „Podsećaš me na nekoga“, kaže kapiten. „Na mene. Nažalost.“"],
+"c": [["Ask him for advice", "Pitaj ga za savet", "coach+3 mates+2 calm-1", "\"Eat. Sleep. And look up before the ball comes.\" You write it on your boots.", "„Jedi. Spavaj. I podigni glavu pre nego što dobiješ loptu.“ Pišeš to na kopačke.", {"mem": 1}], ["\"Then I will have a good career\"", "„Onda ću imati dobru karijeru“", "mates+8", "He laughs so that the birds fly up. He lends you his shin pads.", "Smeje se tako da ptice poleću. Pozajmljuje ti štitnike.", {"chance": 0.6, "on": "mates", "bad": "mates-4 calm-1", "badText": ["He does not laugh. \"Then begin with the cones,\" he says.", "Ne smeje se. „Onda počni od čunjeva“, kaže."]}]]
+},
+{
+"id": "bigBrother",
+"who": "mate",
+"needs": "age<20",
+"pause": 220,
+"t": ["Somebody takes you under his wing", "Neko te uzima pod svoje"],
+"x": ["{name} thinks that you eat too little, sleep too little and wear the wrong jacket. He wants to change all that.", "{name} misli da premalo jedeš, premalo spavaš i nosiš pogrešnu jaknu. Hoće sve to da promeni."],
+"c": [["Let him", "Pusti ga", "energy+10 mates+3 calm-2", "From now on he rings at ten: \"Lights out!\" He is right.", "Od sada zove u deset: „Gasi svetlo!“ U pravu je.", {"mem": 2}], ["Only the food, not the jacket", "Hrana može, jakna ne", "energy+5 mates+2 family-1", "He cooks for four. You eat for four. The jacket stays.", "Kuva za četvoricu. Jedeš za četvoricu. Jakna ostaje.", {"mem": 1}], ["\"I already have a mother\"", "„Majku već imam“", "family+5 calm+1 mates-3", "\"She has called me,\" he says.", "„Ona me je i zvala“, kaže.", {"mem": -1}]]
+},
+{
+"id": "growing",
+"who": null,
+"needs": "age<18",
+"pause": 120,
+"t": ["The trousers are getting shorter", "Pantalone postaju kraće"],
+"x": ["You have grown by four centimetres. Your legs do not know it yet: you trip over lines.", "Porastao si četiri centimetra. Noge to još ne znaju: sapličeš se o linije."],
+"c": [["Learn to run anew, slowly", "Polako ponovo uči da trčiš", "calm+2 coach+2 energy-5", "After two weeks everything belongs to you again, only further away.", "Posle dve nedelje sve je opet tvoje, samo dalje."], ["Practise headers", "Vežbaj udarce glavom", "coach+6 energy-6", "The world looks different from up here. Goalkeepers too.", "Odozgo svet izgleda drugačije. I golmani.", {"chance": 0.7, "bad": "energy-12 calm-1", "badText": ["From above the post looks different too.", "Odozgo i stativa izgleda drugačije."]}], ["Eat everything in the house", "Pojedi sve u kući", "energy+12 coach-1", "Your mother is happy, your brother is hungry.", "Majka je srećna, brat je gladan."]]
+},
+{
+"id": "hostelCook",
+"who": null,
+"needs": "age<20 !house",
+"pause": 140,
+"t": ["Kitchen duty", "Dežurstvo u kuhinji"],
+"x": ["In the club lodgings it is your turn to cook for eleven boys. You can cook exactly one thing: water.", "U klupskom smeštaju je red na tebe da kuvaš za jedanaest momaka. Umeš da skuvaš tačno jednu stvar: vodu."],
+"c": [["Call your mother and follow orders", "Zovi majku i slušaj naređenja", "family+5 mates+2 energy-5 calm-1", "She directs on speakerphone. Eleven boys say \"Thank you, madam\".", "Ona diriguje preko zvučnika. Jedanaest momaka kaže: „Hvala, gospođo“."], ["Pasta, whatever it takes", "Testenina, po svaku cenu", "energy+5 calm+2 mates-1", "It holds together. Very well, in fact. You can cut it.", "Slepila se. I to odlično. Može da se seče."], ["Sandwiches with artistic decoration", "Sendviči sa umetničkim ukrasom", "mates+6 coach-3", "One looks like the coach. Nobody dares to eat it.", "Jedan liči na trenera. Niko ne sme da ga pojede."]]
+},
+{
+"id": "scoutStand1",
+"who": null,
+"needs": "youth",
+"pause": 150,
+"t": ["A man in a grey coat", "Čovek u sivom kaputu"],
+"x": ["At the youth match somebody in a grey coat is writing in a small book. The whole team suddenly plays with the backheel.", "Na utakmici mladih neko u sivom kaputu piše u sveščicu. Ceo tim odjednom igra petom."],
+"c": [["Play as always", "Igraj kao i uvek", "coach+5 fans-2", "At the end he comes to you. \"You were the only one who passed,\" he says.", "Na kraju ti prilazi. „Jedini si dodavao“, kaže.", {"next": "scoutStand2", "in": 2}], ["Show everything you have", "Pokaži sve što znaš", "fans+6 fame+0.8 energy-6", "Step-over, heel, shot. The man turns the page.", "Makazice, peta, šut. Čovek okreće stranu.", {"chance": 0.5, "on": "fame", "bad": "fans-1 calm-2 energy-6", "badText": ["Step-over! You hit the ball, the flag and the man's hat.", "Makazice! Pogađaš loptu, zastavicu i čovekov šešir."], "next": "scoutStand2", "badNext": "scoutStand2", "in": 2}]]
+},
+{
+"id": "scoutStand2",
+"who": null,
+"step": true,
+"t": ["The small book", "Mala sveska"],
+"x": ["The man in the grey coat has left his book on the bench. Your name is on page seven, with two lines below it.", "Čovek u sivom kaputu zaboravio je sveščicu na klupi. Tvoje ime je na sedmoj strani, a ispod njega dva reda."],
+"c": [["Read them", "Pročitaj", "calm+4", "\"Good left foot. Greets the groundsman.\" You do not know which of them pleases you more.", "„Dobra leva. Pozdravlja domara.“ Ne znaš šta ti je draže.", {"chance": 0.6, "bad": "calm-3", "badText": ["\"Order: 2 kg potatoes, soap.\" It was the wrong page.", "„Kupiti: 2 kg krompira, sapun.“ To je pogrešna strana."]}], ["Run after him with it", "Potrči za njim", "coach+3 calm+1 energy-4", "He looks at you, then into the book, and adds a third line.", "Gleda tebe, pa svesku, i dopisuje treći red."]]
+}
 ]

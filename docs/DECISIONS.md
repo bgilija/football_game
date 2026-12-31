@@ -267,3 +267,7 @@ Newest last. Each entry: what, why, alternative.
      arrive, for which he plays it ahead in his mind (`Moment.clone`). A double tap gets it at once, and after two seconds or just
      before the offside line he plays it anyway. After one second he can be robbed. The marker watches the ball for a moment.
 132. **Bicycles have no age limit.** Everything with a motor still needs an age of 18.
+133. **Decisions have no obvious answer any more**, by the owner's wish (2026-12-31). Before, one answer was clearly the best in 91 of 245
+     events, 297 of 693 answers had no disadvantage and only 37 a risk. Now every answer has a price, 23% may go wrong, and the
+     chance depends on fame, calm or a relation. The hint says whom an answer is about and that it is risky, but not who will like
+     it. A test refuses events that break these rules. Reactions by character and more late consequences may follow.

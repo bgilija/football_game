@@ -1,60 +1,107 @@
 [
- {"id":"airport","who":null,"needs":"!abroad starter","pause":200,"t":["You were at the airport", "Viđen si na aerodromu"],"x":["A photo of you at the airport is going round. All the papers write about a transfer. You were picking up your aunt.", "Kruži tvoja slika sa aerodroma. Sve novine pišu o transferu. Čekao si tetku."],"c":[
-  ["Introduce your aunt to the press", "Predstavi tetku novinarima", "media+5 fans+4 family+3", "She gives a press conference and does not rule out a move.", "Ona drži konferenciju za štampu i ne isključuje transfer."],
-  ["Keep the secret", "Ne otkrivaj ništa", "fame+1 fans-3 agent+3", "Three clubs call your agent. One of them wants the aunt.", "Agentu se javljaju tri kluba. Jedan traži tetku."],
-  ["Say publicly that you are staying", "Javno reci da ostaješ", "fans+6 coach+3 agent-2", "A banner hangs in the stand: \"He stays. The aunt too.\"", "Na tribini visi transparent: „Ostaje. I tetka.“", {"flag": "loyal"}]
- ]},
- {"id":"scarf","who":null,"needs":"season starter","pause":230,"t":["The wrong scarf", "Pogrešan šal"],"x":["At a street party a child put a scarf around your neck. It was the scarf of the biggest rival. There are photos.", "Na uličnoj zabavi dete ti je stavilo šal oko vrata. Bio je to šal najvećeg rivala. Postoje slike."],"c":[
-  ["Explain it with the child", "Objasni, zajedno sa detetom", "fans+4 media+3", "The child says: \"He was cold.\" The case is closed.", "Dete kaže: „Bilo mu je hladno.“ Slučaj je zatvoren."],
-  ["Knit a new scarf in both colours", "Ispleti šal u obe boje", "fans-1 calm+3 media+4", "Both fan groups hate it, and both are secretly buying it.", "Obe grupe navijača ga mrze i obe ga potajno kupuju."],
-  ["Say it was a tablecloth", "Reci da je bio stolnjak", "fans-2 mates+3", "On Saturday forty tablecloths hang in the stand.", "U subotu na tribini visi četrdeset stolnjaka."]
- ]},
- {"id":"whisper1","who":"agent","needs":"age>=18 fame>=15","pause":250,"t":["A club that has no name yet", "Klub koji još nema ime"],"x":["{name} calls from a car park, whispering: \"A big club. I must not say which. It begins with a letter.\"", "{name} zove sa parkinga, šapatom: „Veliki klub. Ne smem da kažem koji. Počinje na jedno slovo.“"],"c":[
-  ["\"Tell me more\"", "„Pričaj“", "agent+4 calm-2", "You hear a lorry, a pigeon and the number of a hotel room.", "Čuješ kamion, goluba i broj hotelske sobe.", {"next": "whisper2", "in": 2}],
-  ["\"I am happy here\"", "„Srećan sam ovde“", "fans+2 coach+3 agent-2 calm+2", "{name} is silent. The pigeon is not.", "{name} ćuti. Golub ne."],
-  ["\"Which letter?\"", "„Na koje slovo?“", "agent+3 calm+1", "{name} hangs up in horror. Even that was too much.", "{name} užasnuto prekida vezu. I ovo je bilo previše.", {"next": "whisper2", "in": 2, "mem": 1}]
- ]},
- {"id":"whisper2","who":"agent","step":true,"t":["The hotel room", "Hotelska soba"],"x":["In the room there is a man with sunglasses, who orders tea and says nothing. {name} translates the silence as interest.", "U sobi je čovek sa naočarima za sunce, naručuje čaj i ćuti. {name} tu tišinu prevodi kao zainteresovanost."],"c":[
-  ["Be silent too", "Ćuti i ti", "agent+4 calm+2 fame+0.5", "After forty minutes he stands up and shakes your hand. {name} is enthusiastic.", "Posle četrdeset minuta ustaje i rukuje se. {name} je van sebe od sreće."],
-  ["Ask him directly what he wants", "Pitaj direktno šta hoće", "agent-2 calm+2", "He sells windows. It was the wrong room.", "Prodaje prozore. To je pogrešna soba.", {"chance": 0.5, "bad": "agent+6 fame+1", "badText": ["He takes off the glasses. \"Honest people are rare,\" he says and writes down your name.", "Skida naočare. „Iskreni ljudi su retki“, kaže i zapisuje tvoje ime."]}]
- ]},
- {"id":"doubled","who":null,"needs":"bench weeks>=15","pause":170,"t":["A new man for your position", "Novi čovek na tvom mestu"],"x":["The papers write that the club is buying a player for your position. Your own neighbour asks when you are moving out.", "Novine pišu da klub dovodi igrača na tvoju poziciju. I komšija pita kad se iseljavaš."],"c":[
-  ["Train an hour longer", "Treniraj sat vremena duže", "coach+5 energy-7 calm+1", "The coach sees it. He switches off the floodlights himself, very late.", "Trener to vidi. Sam gasi reflektore, veoma kasno."],
-  ["Ask the coach what is true", "Pitaj trenera šta je istina", "coach+2 calm+2", "\"Competition is good for you,\" he says. That is not a no.", "„Konkurencija ti prija“, kaže. To nije ne."],
-  ["Welcome the new one at the station", "Dočekaj novog na stanici", "mates+4 calm+1", "He plays in a completely different position. The two of you have a very good soup.", "Igra na sasvim drugoj poziciji. Jedete odličnu supu."]
- ]},
- {"id":"horoscope","who":null,"pause":180,"t":["The stars have spoken", "Zvezde su rekle svoje"],"x":["The paper's horoscope: \"A journey is approaching for a sporty Aries.\" You are no Aries, but the president of the club believes in it.", "Horoskop u novinama: „Sportskom Ovnu predstoji put.“ Ti nisi Ovan, ali predsednik kluba veruje u to."],"c":[
-  ["Show him your birth certificate", "Pokaži mu izvod iz matične knjige", "calm+2", "He is relieved and gives you a crystal.", "Laknulo mu je i poklanja ti kristal."],
-  ["Take a trip to the zoo", "Otputuj do zoološkog vrta", "calm+4 fans+1", "The journey is done, the ram is well.", "Putovanje je obavljeno, ovan je dobro."],
-  ["Write next week's horoscope yourself", "Napiši sam sledeći horoskop", "media+3 fans+3", "\"Defenders should avoid ladders on Saturday.\" They do.", "„Odbrana u subotu treba da izbegava merdevine.“ Izbegava."]
- ]},
- {"id":"houseSale","who":null,"needs":"starter fame>=10","pause":240,"t":["A sign in your garden", "Tabla u tvom dvorištu"],"x":["A prankster has put up a \"For sale\" sign in front of your house. The town draws its conclusions.", "Šaljivdžija je ispred tvoje kuće stavio tablu „Na prodaju“. Grad izvodi zaključke."],"c":[
-  ["Change it to \"Tomatoes for sale\"", "Dopiši: „Paradajz na prodaju“", "fans+5 calm+2 money+0.1", "You sell eleven kilos. You have to buy them first.", "Prodaješ jedanaest kilograma. Prvo moraš da ih kupiš."],
-  ["Take it down quickly", "Brzo je skloni", "calm+1 fans-1", "A neighbour has already made an offer. It was a good one.", "Komšija je već dao ponudu. Bila je dobra."],
-  ["Leave it and see who calls", "Ostavi je i vidi ko zove", "agent+2 fans-4 fame+0.8", "Two clubs, one estate agent and a family with a parrot.", "Dva kluba, jedan agent za nekretnine i porodica sa papagajem."]
- ]},
- {"id":"contractPen","who":"agent","needs":"ending","pause":280,"t":["The last months of the contract", "Poslednji meseci ugovora"],"x":["Your contract is running out. {name} paces up and down: \"We wait. Or we sign. Or we wait.\"", "Ugovor ti ističe. {name} hoda gore-dole: „Čekamo. Ili potpisujemo. Ili čekamo.“"],"c":[
-  ["Wait and play well", "Čekaj i igraj dobro", "agent+4 calm-2", "{name} buys comfortable shoes for the pacing.", "{name} kupuje udobne cipele za hodanje.", {"mem": 1}],
-  ["Tell the club you would like to stay", "Reci klubu da bi voleo da ostaneš", "fans+5 coach+4 agent-2", "The president's coffee is better this time. That is a good sign.", "Predsednikova kafa je ovog puta bolja. To je dobar znak."],
-  ["Make a list with two columns", "Napravi spisak sa dve kolone", "calm+3", "\"For staying: 9. For leaving: weather.\"", "„Za ostanak: 9. Za odlazak: vreme.“"]
- ]},
- {"id":"translatorSpy","who":null,"needs":"season fame>=20","pause":260,"t":["Somebody is watching the training", "Neko posmatra trening"],"x":["On the hill behind the training pitch a man with binoculars has been standing for days. The coach suspects a spy, the papers a scout.", "Na brdu iza terena danima stoji čovek sa dvogledom. Trener sumnja na špijuna, novine na skauta."],"c":[
-  ["Go up and ask", "Popni se i pitaj", "calm+3 fans+2 energy-1", "He is watching a woodpecker. You are allowed to look too. It is a wonderful bird.", "Posmatra detlića. Daje i tebi da pogledaš. Divna ptica."],
-  ["Play especially beautifully", "Igraj naročito lepo", "coach+2 energy-3 fame+0.3", "Backheels, volleys, a somersault. The man on the hill writes: \"Woodpecker disturbed.\"", "Petice, voleji, salto. Čovek na brdu zapisuje: „Detlić uznemiren.“"],
-  ["Play especially badly, as a trick", "Igraj naročito loše, iz taktike", "mates+4 coach-3", "The coach does not think much of the trick.", "Trener nema visoko mišljenje o taktici."]
- ]},
- {"id":"phoneIn","who":null,"needs":"fame>=12 summer","pause":300,"t":["The summer of the rumours", "Leto glasina"],"x":["No football, but every day a new club. Today you are \"practically already\" in a country that has no league.", "Nema fudbala, ali zato svaki dan iskrsne novi klub. Danas si „praktično već“ u zemlji koja nema ligu."],"c":[
-  ["Collect the rumours in an album", "Skupljaj glasine u album", "calm+4", "By August you have twenty-six clubs and a circus.", "Do avgusta imaš dvadeset šest klubova i jedan cirkus."],
-  ["Start one yourself", "Pusti jednu sam", "media+2 fans+3 calm+2", "\"He is learning to be a pastry cook.\" You get flour from everywhere.", "„Uči za poslastičara.“ Odasvud ti šalju brašno."],
-  ["Switch off everything and go fishing", "Ugasi sve i idi na pecanje", "calm+5 energy+4 fame-0.3", "You catch a boot. It is even your size.", "Upecaš kopačku. Čak je i tvoj broj."]
- ]},
- {"id":"presidentLunch1","who":null,"needs":"starter weeks>=30","pause":320,"t":["Lunch with the president", "Ručak sa predsednikom kluba"],"x":["The club president invites you to lunch, just the two of you. In the dressing room bets are already being placed: praise or farewell?", "Predsednik kluba te zove na ručak, samo vas dvojica. U svlačionici već nagađaju: pohvala ili oproštaj?"],"c":[
-  ["Go and let him talk", "Idi i pusti ga da priča", "calm-1 coach+1", "He talks about his vegetable patch for an hour. At the door he asks you whether you can keep a secret.", "Sat vremena priča o svojoj bašti. Na vratima te pita umeš li da čuvaš tajnu.", {"next": "presidentLunch2", "in": 2}],
-  ["Ask at once what it is about", "Odmah pitaj o čemu se radi", "calm+2", "\"About the soup,\" he says. \"And about a stadium.\"", "„O supi“, kaže. „I o stadionu.“", {"next": "presidentLunch2", "in": 2}]
- ]},
- {"id":"presidentLunch2","who":null,"step":true,"t":["Plans on a napkin", "Planovi na salveti"],"x":["The president wants to build a new stand. On the napkin there is also an island, a slide and a place for goats. He asks for your honest opinion.", "Predsednik hoće da gradi novu tribinu. Na salveti su još i ostrvo, tobogan i mesto za koze. Traži tvoje iskreno mišljenje."],"c":[
-  ["\"Cheap places for young people first\"", "„Prvo jeftina mesta za mlade“", "fans+8 calm+2", "He crosses out the island. The corner for young people is named after nobody, but everybody knows.", "Precrtava ostrvo. Deo za mlade ne nosi ničije ime, ali svi znaju."],
-  ["\"The slide has to stay\"", "„Tobogan mora da ostane“", "fans+5 mates+4", "On the opening day the coach goes down it first.", "Na otvaranju se prvi spušta trener."],
-  ["\"Isn't it too expensive?\"", "„Zar nije preskupo?“", "coach+3 calm+1 fans-1", "The napkin is folded. The money goes into the youth side.", "Salveta se savija. Novac ide mladom timu."]
- ]}
+{
+"id": "airport",
+"who": null,
+"needs": "!abroad starter",
+"pause": 200,
+"t": ["You were at the airport", "Viđen si na aerodromu"],
+"x": ["A photo of you at the airport is going round. All the papers write about a transfer. You were picking up your aunt.", "Kruži tvoja slika sa aerodroma. Sve novine pišu o transferu. Čekao si tetku."],
+"c": [["Introduce your aunt to the press", "Predstavi tetku novinarima", "family+5 media+4", "She gives a press conference and does not rule out a move.", "Ona drži konferenciju za štampu i ne isključuje transfer.", {"chance": 0.7, "on": "media", "bad": "agent-6 media+1", "badText": ["She confirms the transfer. She likes the colours of the shirt.", "Potvrđuje transfer. Sviđaju joj se boje dresa."]}], ["Keep the secret", "Ne otkrivaj ništa", "agent+5 fame+0.6 fans-5", "Three clubs call your agent. One of them wants the aunt.", "Agentu se javljaju tri kluba. Jedan traži tetku."], ["Say publicly that you are staying", "Javno reci da ostaješ", "fans+7 coach+2 agent-6", "A banner hangs in the stand: \"He stays. The aunt too.\"", "Na tribini visi transparent: „Ostaje. I tetka.“", {"flag": "loyal"}]]
+},
+{
+"id": "scarf",
+"who": null,
+"needs": "season starter",
+"pause": 230,
+"t": ["The wrong scarf", "Pogrešan šal"],
+"x": ["At a street party a child put a scarf around your neck. It was the scarf of the biggest rival. There are photos.", "Na uličnoj zabavi dete ti je stavilo šal oko vrata. Bio je to šal najvećeg rivala. Postoje slike."],
+"c": [["Explain it with the child", "Objasni, zajedno sa detetom", "media+4 fans+3 energy-3", "The child says: \"He was cold.\" The case is closed.", "Dete kaže: „Bilo mu je hladno.“ Slučaj je zatvoren.", {"chance": 0.7, "on": "media", "bad": "fans-3 calm-1", "badText": ["The child says: \"He asked for it himself.\"", "Dete kaže: „Sam je tražio.“"]}], ["Knit a new scarf in both colours", "Ispleti šal u obe boje", "media+5 calm+2 fans-4", "Both fan groups hate it, and both are secretly buying it.", "Obe grupe navijača ga mrze i obe ga potajno kupuju."], ["Say it was a tablecloth", "Reci da je bio stolnjak", "mates+5 fans-2", "On Saturday forty tablecloths hang in the stand.", "U subotu na tribini visi četrdeset stolnjaka."]]
+},
+{
+"id": "whisper1",
+"who": "agent",
+"needs": "age>=18 fame>=15",
+"pause": 250,
+"t": ["A club that has no name yet", "Klub koji još nema ime"],
+"x": ["{name} calls from a car park, whispering: \"A big club. I must not say which. It begins with a letter.\"", "{name} zove sa parkinga, šapatom: „Veliki klub. Ne smem da kažem koji. Počinje na jedno slovo.“"],
+"c": [["\"Tell me more\"", "„Pričaj“", "agent+5 calm-2", "You hear a lorry, a pigeon and the number of a hotel room.", "Čuješ kamion, goluba i broj hotelske sobe.", {"next": "whisper2", "in": 2}], ["\"I am happy here\"", "„Srećan sam ovde“", "fans+4 coach+3 agent-5", "{name} is silent. The pigeon is not.", "{name} ćuti. Golub ne."], ["\"Which letter?\"", "„Na koje slovo?“", "calm+2 agent-1", "{name} hangs up in horror. Even that was too much.", "{name} užasnuto prekida vezu. I ovo je bilo previše.", {"mem": 1, "next": "whisper2", "in": 2}]]
+},
+{
+"id": "whisper2",
+"who": "agent",
+"step": true,
+"t": ["The hotel room", "Hotelska soba"],
+"x": ["In the room there is a man with sunglasses, who orders tea and says nothing. {name} translates the silence as interest.", "U sobi je čovek sa naočarima za sunce, naručuje čaj i ćuti. {name} tu tišinu prevodi kao zainteresovanost."],
+"c": [["Be silent too", "Ćuti i ti", "agent+5 fame+0.4 coach-4", "After forty minutes he stands up and shakes your hand. {name} is enthusiastic.", "Posle četrdeset minuta ustaje i rukuje se. {name} je van sebe od sreće."], ["Ask him directly what he wants", "Pitaj direktno šta hoće", "calm+1 agent-4", "He sells windows. It was the wrong room.", "Prodaje prozore. To je pogrešna soba.", {"chance": 0.5, "on": "agent", "bad": "agent+7 fame+1 coach-3", "badText": ["He takes off the glasses. \"Honest people are rare,\" he says and writes down your name.", "Skida naočare. „Iskreni ljudi su retki“, kaže i zapisuje tvoje ime."]}]]
+},
+{
+"id": "doubled",
+"who": null,
+"needs": "bench weeks>=15",
+"pause": 170,
+"t": ["A new man for your position", "Novi čovek na tvom mestu"],
+"x": ["The papers write that the club is buying a player for your position. Your own neighbour asks when you are moving out.", "Novine pišu da klub dovodi igrača na tvoju poziciju. I komšija pita kad se iseljavaš."],
+"c": [["Train an hour longer", "Treniraj sat vremena duže", "coach+7 energy-12", "The coach sees it. He switches off the floodlights himself, very late.", "Trener to vidi. Sam gasi reflektore, veoma kasno."], ["Ask the coach what is true", "Pitaj trenera šta je istina", "coach+4 calm+3", "\"You are still my first idea,\" he says. That is not a promise.", "„I dalje si mi prva ideja“, kaže. To nije obećanje.", {"chance": 0.6, "on": "coach", "bad": "coach-1 calm-4", "badText": ["\"Competition is good for you,\" he says, and looks past you.", "„Konkurencija ti prija“, kaže i gleda pored tebe."]}], ["Welcome the new one at the station", "Dočekaj novog na stanici", "mates+5 calm-1", "He plays in a completely different position. The two of you have a very good soup.", "Igra na sasvim drugoj poziciji. Jedete odličnu supu."]]
+},
+{
+"id": "horoscope",
+"who": null,
+"pause": 180,
+"t": ["The stars have spoken", "Zvezde su rekle svoje"],
+"x": ["The paper's horoscope: \"A journey is approaching for a sporty Aries.\" You are no Aries, but the president of the club believes in it.", "Horoskop u novinama: „Sportskom Ovnu predstoji put.“ Ti nisi Ovan, ali predsednik kluba veruje u to."],
+"c": [["Show him your birth certificate", "Pokaži mu izvod iz matične knjige", "calm+3 fans-1", "He is relieved and gives you a crystal.", "Laknulo mu je i poklanja ti kristal."], ["Take a trip to the zoo", "Otputuj do zoološkog vrta", "calm+4 energy-6", "The journey is done, the ram is well.", "Putovanje je obavljeno, ovan je dobro."], ["Write next week's horoscope yourself", "Napiši sam sledeći horoskop", "media+5 fans+4", "\"Defenders should avoid ladders on Saturday.\" They do.", "„Odbrana u subotu treba da izbegava merdevine.“ Izbegava.", {"chance": 0.6, "on": "media", "bad": "coach-6 media+1", "badText": ["\"Defenders should stay in bed on Saturday.\" Two of them do.", "„Odbrana u subotu treba da ostane u krevetu.“ Dvojica ostaju."]}]]
+},
+{
+"id": "houseSale",
+"who": null,
+"needs": "starter fame>=10",
+"pause": 240,
+"t": ["A sign in your garden", "Tabla u tvom dvorištu"],
+"x": ["A prankster has put up a \"For sale\" sign in front of your house. The town draws its conclusions.", "Šaljivdžija je ispred tvoje kuće stavio tablu „Na prodaju“. Grad izvodi zaključke."],
+"c": [["Change it to \"Tomatoes for sale\"", "Dopiši: „Paradajz na prodaju“", "fans+5 money-0.2", "You sell eleven kilos. You have to buy them first.", "Prodaješ jedanaest kilograma. Prvo moraš da ih kupiš."], ["Take it down quickly", "Brzo je skloni", "calm+3 fans-1", "A neighbour has already made an offer. It was a good one.", "Komšija je već dao ponudu. Bila je dobra."], ["Leave it and see who calls", "Ostavi je i vidi ko zove", "agent+5 fame+0.5 fans-4", "Two clubs, one estate agent and a family with a parrot.", "Dva kluba, jedan agent za nekretnine i porodica sa papagajem."]]
+},
+{
+"id": "contractPen",
+"who": "agent",
+"needs": "ending",
+"pause": 280,
+"t": ["The last months of the contract", "Poslednji meseci ugovora"],
+"x": ["Your contract is running out. {name} paces up and down: \"We wait. Or we sign. Or we wait.\"", "Ugovor ti ističe. {name} hoda gore-dole: „Čekamo. Ili potpisujemo. Ili čekamo.“"],
+"c": [["Wait and play well", "Čekaj i igraj dobro", "agent+6 calm-3", "{name} buys comfortable shoes for the pacing.", "{name} kupuje udobne cipele za hodanje.", {"mem": 1}], ["Tell the club you would like to stay", "Reci klubu da bi voleo da ostaneš", "fans+6 coach+3 agent-6", "The president's coffee is better this time. That is a good sign.", "Predsednikova kafa je ovog puta bolja. To je dobar znak."], ["Make a list with two columns", "Napravi spisak sa dve kolone", "calm+3 agent-2", "\"For staying: 9. For leaving: weather.\"", "„Za ostanak: 9. Za odlazak: vreme.“"]]
+},
+{
+"id": "translatorSpy",
+"who": null,
+"needs": "season fame>=20",
+"pause": 260,
+"t": ["Somebody is watching the training", "Neko posmatra trening"],
+"x": ["On the hill behind the training pitch a man with binoculars has been standing for days. The coach suspects a spy, the papers a scout.", "Na brdu iza terena danima stoji čovek sa dvogledom. Trener sumnja na špijuna, novine na skauta."],
+"c": [["Go up and ask", "Popni se i pitaj", "calm+3 energy-4", "He is watching a woodpecker. You are allowed to look too. It is a wonderful bird.", "Posmatra detlića. Daje i tebi da pogledaš. Divna ptica."], ["Play especially beautifully", "Igraj naročito lepo", "fame+0.6 fans+2 energy-6", "Backheels, volleys, a somersault. The man on the hill writes: \"Woodpecker disturbed.\"", "Petice, voleji, salto. Čovek na brdu zapisuje: „Detlić uznemiren.“"], ["Play especially badly, as a trick", "Igraj naročito loše, iz taktike", "mates+5 coach+2", "The coach thinks it is brilliant and joins in. He is even worse.", "Trener misli da je genijalno i priključuje se. Još je gori.", {"chance": 0.5, "on": "coach", "bad": "coach-7 mates+3", "badText": ["The coach does not think much of tactics.", "Trener nema visoko mišljenje o taktici."]}]]
+},
+{
+"id": "phoneIn",
+"who": null,
+"needs": "fame>=12 summer",
+"pause": 300,
+"t": ["The summer of the rumours", "Leto glasina"],
+"x": ["No football, but every day a new club. Today you are \"practically already\" in a country that has no league.", "Nema fudbala, ali zato svaki dan iskrsne novi klub. Danas si „praktično već“ u zemlji koja nema ligu."],
+"c": [["Collect the rumours in an album", "Skupljaj glasine u album", "calm+3 agent-1", "By August you have twenty-six clubs and a circus.", "Do avgusta imaš dvadeset šest klubova i jedan cirkus."], ["Start one yourself", "Pusti jednu sam", "fans+5 media+1 agent-3", "\"He is learning to be a pastry cook.\" You get flour from everywhere.", "„Uči za poslastičara.“ Odasvud ti šalju brašno."], ["Switch off everything and go fishing", "Ugasi sve i idi na pecanje", "energy+9 calm+2 fame-0.5 agent-1", "You catch a boot. It is even your size.", "Upecaš kopačku. Čak je i tvoj broj."]]
+},
+{
+"id": "presidentLunch1",
+"who": null,
+"needs": "starter weeks>=30",
+"pause": 320,
+"t": ["Lunch with the president", "Ručak sa predsednikom kluba"],
+"x": ["The club president invites you to lunch, just the two of you. In the dressing room bets are already being placed: praise or farewell?", "Predsednik kluba te zove na ručak, samo vas dvojica. U svlačionici već nagađaju: pohvala ili oproštaj?"],
+"c": [["Go and let him talk", "Idi i pusti ga da priča", "coach+4 calm-1 energy-1", "He talks about his vegetable patch for an hour. At the door he asks you whether you can keep a secret.", "Sat vremena priča o svojoj bašti. Na vratima te pita umeš li da čuvaš tajnu.", {"next": "presidentLunch2", "in": 2}], ["Ask at once what it is about", "Odmah pitaj o čemu se radi", "calm+3", "\"About the soup,\" he says. \"And about a stadium.\"", "„O supi“, kaže. „I o stadionu.“", {"chance": 0.7, "bad": "calm-2 coach-1", "badText": ["\"About the soup,\" he says. For a long time he says nothing else.", "„O supi“, kaže. Dugo ne govori ništa drugo."], "next": "presidentLunch2", "badNext": "presidentLunch2", "in": 2}]]
+},
+{
+"id": "presidentLunch2",
+"who": null,
+"step": true,
+"t": ["Plans on a napkin", "Planovi na salveti"],
+"x": ["The president wants to build a new stand. On the napkin there is also an island, a slide and a place for goats. He asks for your honest opinion.", "Predsednik hoće da gradi novu tribinu. Na salveti su još i ostrvo, tobogan i mesto za koze. Traži tvoje iskreno mišljenje."],
+"c": [["\"Cheap places for young people first\"", "„Prvo jeftina mesta za mlade“", "fans+8 coach-4", "He crosses out the island. The corner for young people is named after nobody, but everybody knows.", "Precrtava ostrvo. Deo za mlade ne nosi ničije ime, ali svi znaju."], ["\"The slide has to stay\"", "„Tobogan mora da ostane“", "fans+4 mates+4 coach-4", "On the opening day the coach goes down it first.", "Na otvaranju se prvi spušta trener."], ["\"Isn't it too expensive?\"", "„Zar nije preskupo?“", "coach+5 fans-2", "The napkin is folded. The money goes into the youth side.", "Salveta se savija. Novac ide mladom timu."]]
+}
 ]

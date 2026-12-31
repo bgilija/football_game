@@ -1,4 +1,11 @@
-import { CATEGORIES, FIELDS, parseCondition, parseEffects, type Category } from '@pk/core';
+import {
+  CATEGORIES,
+  FIELDS,
+  parseCondition,
+  parseEffects,
+  RELATIONS,
+  type Category,
+} from '@pk/core';
 import * as z from 'zod/mini';
 
 /** Schemas of the files in `life/`. They are used by tests, not by the game. */
@@ -76,6 +83,7 @@ const weeks = z.number().check(z.int(), z.positive());
 const more = z.strictObject({
   mem: z.optional(z.number().check(z.gte(-3), z.lte(3))),
   chance: z.optional(share),
+  on: z.optional(z.enum([...RELATIONS, 'fame', 'calm'])),
   bad: z.optional(effects),
   badText: z.optional(pair),
   next: z.optional(words),

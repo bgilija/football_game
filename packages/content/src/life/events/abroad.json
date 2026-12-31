@@ -1,65 +1,117 @@
 [
- {"id":"firstDay1","who":null,"needs":"abroad weeks<30","pause":170,"t":["A new country", "Nova zemlja"],"x":["You have got off the train and understand nothing. A sign shows either the station or a very nice dog.", "Izašao si iz voza i ništa ne razumeš. Na tabli je ili stanica ili jedan veoma lep pas."],"c":[
-  ["Ask with your hands and feet", "Pitaj rukama i nogama", "calm+3 fans+1", "Three people go with you. One of them carries your bag and sings.", "Prati te troje ljudi. Jedan ti nosi torbu i peva.", {"next": "firstDay2", "in": 3}],
-  ["Enrol in a language course", "Upiši kurs jezika", "energy-3 money-0.1 calm+1", "First sentence: \"The table is under the cat.\" You can use it more often than expected.", "Prva rečenica: „Sto je ispod mačke.“ Treba ti češće nego što misliš.", {"next": "firstDay2", "in": 3}],
-  ["Stay in the hotel", "Ostani u hotelu", "calm-2 energy+3", "You know all the programmes. The dog is in one of them.", "Znaš sve programe. Na jednom je onaj pas.", {"next": "firstDay2", "in": 3}]
- ]},
- {"id":"firstDay2","who":null,"step":true,"t":["The first joke", "Prvi vic"],"x":["For the first time you have understood a joke in the new language. You laugh, two seconds after everybody else.", "Prvi put si razumeo vic na novom jeziku. Smeješ se, dve sekunde posle svih."],"c":[
-  ["Tell one yourself", "Ispričaj i ti jedan", "mates+5 calm+2", "Silence. Then somebody explains it, and the whole table lies on the floor.", "Tišina. Onda ga neko objašnjava i ceo sto se valja od smeha."],
-  ["Write it down", "Zapiši ga", "calm+3", "The notebook is called \"Things that are funny here\". It is already half full.", "Sveska se zove „Stvari koje su ovde smešne“. Već je dopola puna."]
- ]},
- {"id":"marketDay","who":null,"needs":"abroad","pause":130,"t":["Haggling at the market", "Cenjkanje na pijaci"],"x":["The lady at the market names a price for tomatoes. You are meant to be shocked. Everybody is watching.", "Gospođa na pijaci kaže cenu paradajza. Trebalo bi da se zgroziš. Svi gledaju."],"c":[
-  ["Be shocked, with a hand on your heart", "Zgrozi se, sa rukom na srcu", "calm+3 fans+2", "Applause. You get the tomatoes, and an onion for the performance.", "Aplauz. Dobijaš paradajz i jedan luk za nastup."],
-  ["Pay double", "Plati duplo", "fans+1 money-0.02", "She is offended. You have to take a melon home.", "Uvređena je. Moraš da poneseš i dinju."],
-  ["Point to the tomatoes and whistle", "Pokaži na paradajz i zazviždi", "calm+1", "She whistles back. You have agreed on something, but on what?", "Uzvraća zviždukom. Nešto ste dogovorili, ali šta?"]
- ]},
- {"id":"homesick","who":null,"needs":"abroad","pause":140,"t":["Sunday evening, far from home", "Nedelja uveče, daleko od kuće"],"x":["It is raining, the shops are closed and in your head somebody is frying peppers at home.", "Pada kiša, prodavnice su zatvorene, a u tvojoj glavi neko kod kuće peče paprike."],"c":[
-  ["Call everybody, one after the other", "Zovi sve, redom", "family+7 calm+3", "Two hours and eleven minutes. Grandmother holds the phone to the pan.", "Dva sata i jedanaest minuta. Baka prislanja telefon uz tiganj."],
-  ["Fry peppers yourself", "Sam ispeci paprike", "calm+5 fans+2", "The whole staircase smells of it. By nine o'clock seven neighbours are sitting in your kitchen.", "Miriše celo stepenište. Do devet u kuhinji ti sedi sedmoro komšija.", {"chance": 0.7, "bad": "calm-1 fans+2", "badText": ["The fire brigade is very friendly in this country as well.", "Vatrogasci su i u ovoj zemlji veoma ljubazni."]}],
-  ["Go for a walk in the rain", "Prošetaj po kiši", "calm+2 energy-2", "You find a square with a small pitch. It suddenly smells of home.", "Nalaziš trg sa malim terenom. Odjednom miriše na kuću."]
- ]},
- {"id":"customs","who":null,"needs":"abroad","pause":190,"t":["Which cheek first?", "Koji obraz prvi?"],"x":["Here people greet each other with a kiss on the cheek: one, two or three, depending on the village. The club president comes towards you.", "Ovde se ljudi ljube u obraz: jednom, dvaput ili triput, zavisi od sela. Prilazi ti predsednik kluba."],"c":[
-  ["Three, and with verve", "Triput, i to sa elanom", "coach+1 calm+1 fans+1", "He is from the village with one. He bears it with dignity.", "On je iz sela gde se ljubi jednom. Podnosi to dostojanstveno."],
-  ["Stretch out your hand", "Pruži ruku", "calm+1", "It ends in his ribs. You both apologise in two languages.", "Završava mu u rebrima. Izvinjavate se na dva jezika."],
-  ["Bow", "Pokloni se", "mates+3", "He bows too. So does everybody behind him. Nobody knows when to stop.", "I on se klanja. I svi iza njega. Niko ne zna kad treba prestati."]
- ]},
- {"id":"localDish","who":"mate","needs":"abroad","pause":200,"t":["The speciality of the region", "Specijalitet ovog kraja"],"x":["{name} takes you to a restaurant without a menu. Something with eyes is served, and everybody waits to see your face.", "{name} te vodi u restoran bez jelovnika. Služi se nešto sa očima i svi čekaju da vide tvoj izraz lica."],"c":[
-  ["Eat it all", "Pojedi sve", "mates+7 calm-1 energy-2", "It tastes of chicken that has seen the sea. You get the family's own spoon.", "Ima ukus piletine koja je videla more. Dobijaš porodičnu kašiku.", {"mem": 2}],
-  ["\"I am saving it for later\"", "„Čuvam za kasnije“", "mates-1", "They wrap it up for you, with ribbon. It looks at you on the way home.", "Pakuju ti ga, sa mašnom. Gleda te celim putem."],
-  ["Ask what it is called", "Pitaj kako se zove", "mates+3 calm+1", "The name lasts longer than the meal. By then it is cold and quite good.", "Ime traje duže od jela. Dotle se ohladilo i sasvim je dobro."]
- ]},
- {"id":"licence","who":null,"needs":"abroad age>=18","pause":260,"t":["Driving on the other side", "Vožnja drugom stranom"],"x":["In this country the lanes, the signs and the horn mean something else. Your driving test is today.", "U ovoj zemlji trake, znakovi i sirena znače nešto drugo. Danas polažeš vožnju."],"c":[
-  ["Drive slowly and smile", "Vozi polako i smeši se", "calm+3", "Passed! The examiner gets out and kisses the ground.", "Položio! Ispitivač izlazi i ljubi zemlju.", {"chance": 0.6, "bad": "calm-2", "badText": ["You have entered the roundabout. You are still in it.", "Ušao si u kružni tok. Još si u njemu."]}],
-  ["Learn the rules by heart first", "Prvo nauči propise napamet", "calm+2 energy-3", "You know what a camel on the road means. It has never been needed, but still.", "Znaš šta znači kamila na putu. Nikad nije zatrebalo, ali ipak."],
-  ["Take the tram", "Idi tramvajem", "fans+3", "The tram driver lets you ring the bell.", "Vozač te pušta da zvoniš."]
- ]},
- {"id":"festival","who":null,"needs":"abroad","pause":230,"t":["The festival of the big spoon", "Festival velike kašike"],"x":["The town celebrates its oldest custom: whoever is newest has to carry a three-metre spoon through the streets. You are the newest.", "Grad slavi svoj najstariji običaj: ko je najnoviji, nosi kašiku od tri metra kroz ulice. Najnoviji si ti."],"c":[
-  ["Carry it", "Nosi je", "fans+8 energy-4 calm+2", "At the end you are officially one of them. Your arm hurts until Thursday.", "Na kraju si zvanično njihov. Ruka te boli do četvrtka."],
-  ["Ask the team for help", "Pozovi tim u pomoć", "mates+5 fans+5 energy-1", "Eleven men, one spoon. It is the best teamwork of the season.", "Jedanaest ljudi, jedna kašika. Najbolja saradnja ove sezone."],
-  ["Watch from the balcony", "Gledaj sa terase", "fans-3 calm+1", "They carry it past you. Slowly.", "Prolaze sa njom pored tebe. Polako."]
- ]},
- {"id":"translation","who":null,"needs":"abroad season","pause":160,"t":["A small mistake in translation", "Mala greška u prevodu"],"x":["In the first interview in the new language you wanted to say \"I am hungry for goals\". You said that you eat goats.", "U prvom intervjuu na novom jeziku hteo si da kažeš da si gladan golova. Rekao si da jedeš koze."],"c":[
-  ["Explain it", "Objasni", "calm+1 media+2", "The explanation contains a second mistake. It is about grandmothers.", "U objašnjenju je još jedna greška. Tiče se baka."],
-  ["Celebrate the next goal as a goat", "Proslavi sledeći gol kao koza", "fans+7 fame+0.8", "The fan shop sells horns. They are sold out.", "Navijačka prodavnica prodaje rogove. Rasprodati su."],
-  ["Send the club a real goat as a present", "Pokloni klubu pravu kozu", "fans+5 money-0.1 calm+2", "She is called Penalty and mows the training pitch.", "Zove se Penal i kosi pomoćni teren."]
- ]},
- {"id":"embassy","who":null,"needs":"abroad summer","pause":300,"t":["A piece of paper is missing", "Fali jedan papir"],"x":["Your residence permit needs a stamp that only one man has. He is on holiday until somebody finds him.", "Dozvoli boravka treba pečat koji ima samo jedan čovek. On je na odmoru dok ga neko ne pronađe."],"c":[
-  ["Look for him at the lake", "Traži ga na jezeru", "calm+2 energy-3", "He stamps it in the boat. There is now a small fish on your permit.", "Udara pečat u čamcu. Na dozvoli ti je sada i jedna mala riba."],
-  ["Wait in the corridor, number 847", "Čekaj u hodniku, broj 847", "calm-3", "On the second day you organise a tournament with the people waiting. Number 212 wins.", "Drugog dana sa ostalima organizuješ turnir. Pobeđuje broj 212."],
-  ["Let the agent do it", "Neka to reši agent", "agent-2 calm+2", "It takes four phone calls and one mysterious favour. It was about a pie recipe.", "Četiri poziva i jedna tajanstvena usluga. Radilo se o receptu za pitu."]
- ]},
- {"id":"schoolAbroad","who":null,"needs":"abroad weeks>=12","pause":280,"t":["Class 3b wants to know everything", "Odeljenje 3b hoće sve da zna"],"x":["A school invites you to show on the map where you come from. The map ends shortly before it.", "Škola te poziva da na karti pokažeš odakle si. Karta se završava malo pre toga."],"c":[
-  ["Draw your country on the board", "Nacrtaj svoju zemlju na tabli", "fans+5 calm+3", "It has turned out a bit big. The class now believes that you come from the largest country in the world.", "Ispala je malo velika. Odeljenje sada misli da si iz najveće zemlje na svetu."],
-  ["Teach them a song from home", "Nauči ih pesmu iz svog kraja", "fans+5 calm+4", "On Saturday thirty children sing it in the stadium. You need a moment.", "U subotu je trideset dece peva na stadionu. Treba ti trenutak da se sabereš."],
-  ["Bring everybody sweets from home", "Donesi svima slatkiše iz svoje zemlje", "fans+4 money-0.05", "Silence in class 3b. The teacher asks for the address of the shop.", "Tišina u 3b. Učiteljica traži adresu prodavnice."]
- ]},
- {"id":"visitHome1","who":null,"needs":"abroad weeks>=20 season","pause":210,"t":["A lift home", "Prevoz do kuće"],"x":["A lorry driver from your home town is passing through. He could take you along for two days, right after the match.", "Kroz grad prolazi kamiondžija iz tvog mesta. Mogao bi da te poveze kući na dva dana, odmah posle utakmice."],"c":[
-  ["Get in", "Uskoči", "family+8 calm+5 energy-6", "Eleven hours of stories about radishes. Then your mother opens the door.", "Jedanaest sati priča o rotkvicama. Onda majka otvara vrata.", {"next": "visitHome2", "in": 1}],
-  ["Give him a letter and presents", "Pošalji po njemu pismo i poklone", "family+5 money-0.1", "He delivers everything and sings your letter aloud, because he has forgotten his glasses.", "Isporučuje sve i pismo čita napamet, jer je zaboravio naočare."],
-  ["Stay and rest before Wednesday", "Ostani i odmori se pred sredu", "energy+3 family-2 coach+1", "The lorry hoots twice as it drives off.", "Kamion trubi dvaput na odlasku."]
- ]},
- {"id":"visitHome2","who":null,"step":true,"t":["The coach looks at the clock", "Trener gleda na sat"],"x":["You are back, but the lorry had a flat tyre. Training started an hour ago, and you smell of radishes.", "Vratio si se, ali je kamionu pukla guma. Trening je počeo pre sat vremena, a ti mirišeš na rotkvice."],"c":[
-  ["Tell the truth and bring radishes", "Reci istinu i donesi rotkvice", "coach+2 mates+3", "The coach bites into one. \"Next time ask first,\" he says, chewing.", "Trener zagriza jednu. „Sledeći put prvo pitaj“, kaže žvaćući."],
-  ["Climb over the fence and join in", "Preskoči ogradu i uklopi se", "coach-3 mates+4 energy-2", "You stretch as if you had been there all morning. You are wearing jeans.", "Istežeš se kao da si tu celo jutro. Na tebi su farmerke.", {"chance": 0.7, "bad": "coach+1 mates+4", "badText": ["He really does not notice. The whole team coughs.", "Zaista ne primećuje. Ceo tim kašlje."]}]
- ]}
+{
+"id": "firstDay1",
+"who": null,
+"needs": "abroad weeks<30",
+"pause": 170,
+"t": ["A new country", "Nova zemlja"],
+"x": ["You have got off the train and understand nothing. A sign shows either the station or a very nice dog.", "Izašao si iz voza i ništa ne razumeš. Na tabli je ili stanica ili jedan veoma lep pas."],
+"c": [["Ask with your hands and feet", "Pitaj rukama i nogama", "calm+3 fans+3 energy-4", "Three people go with you. One of them carries your bag and sings.", "Prati te troje ljudi. Jedan ti nosi torbu i peva.", {"chance": 0.7, "bad": "calm-3 energy-6", "badText": ["You are on the right train. It goes in the wrong direction.", "Ušao si u pravi voz. Ide u pogrešnom smeru."], "next": "firstDay2", "badNext": "firstDay2", "in": 3}], ["Enrol in a language course", "Upiši kurs jezika", "mates+5 energy-4 money-0.15", "First sentence: \"The table is under the cat.\" You can use it more often than expected.", "Prva rečenica: „Sto je ispod mačke.“ Treba ti češće nego što misliš.", {"next": "firstDay2", "in": 3}], ["Stay in the hotel", "Ostani u hotelu", "energy+8 calm+1 fans-2", "You know all the programmes. The dog is in one of them.", "Znaš sve programe. Na jednom je onaj pas.", {"next": "firstDay2", "in": 3}]]
+},
+{
+"id": "firstDay2",
+"who": null,
+"step": true,
+"t": ["The first joke", "Prvi vic"],
+"x": ["For the first time you have understood a joke in the new language. You laugh, two seconds after everybody else.", "Prvi put si razumeo vic na novom jeziku. Smeješ se, dve sekunde posle svih."],
+"c": [["Tell one yourself", "Ispričaj i ti jedan", "mates+8 calm-1", "Silence. Then somebody explains it, and the whole table lies on the floor.", "Tišina. Onda ga neko objašnjava i ceo sto se valja od smeha.", {"chance": 0.6, "on": "calm", "bad": "mates+1 calm-3", "badText": ["Silence. It stays silent. Somebody coughs for you.", "Tišina. I ostaje tišina. Neko se nakašlje umesto tebe."]}], ["Write it down", "Zapiši ga", "calm+3 mates-2", "The notebook is called \"Things that are funny here\". It is already half full.", "Sveska se zove „Stvari koje su ovde smešne“. Već je dopola puna."]]
+},
+{
+"id": "marketDay",
+"who": null,
+"needs": "abroad",
+"pause": 130,
+"t": ["Haggling at the market", "Cenjkanje na pijaci"],
+"x": ["The lady at the market names a price for tomatoes. You are meant to be shocked. Everybody is watching.", "Gospođa na pijaci kaže cenu paradajza. Trebalo bi da se zgroziš. Svi gledaju."],
+"c": [["Be shocked, with a hand on your heart", "Zgrozi se, sa rukom na srcu", "fans+6 calm-1", "Applause. You get the tomatoes, and an onion for the performance.", "Aplauz. Dobijaš paradajz i jedan luk za nastup.", {"chance": 0.65, "on": "fame", "bad": "calm-2 fans-1", "badText": ["She is appalled too. At you. The tomatoes now cost more.", "Zgrozila se i ona. Na tebe. Paradajz sada košta više."]}], ["Pay double", "Plati duplo", "fans+4 money-0.1 calm-1", "She is offended. You have to take a melon home.", "Uvređena je. Moraš da poneseš i dinju."], ["Point to the tomatoes and whistle", "Pokaži na paradajz i zazviždi", "calm+3 fans-2", "She whistles back. You have agreed on something, but on what?", "Uzvraća zviždukom. Nešto ste dogovorili, ali šta?"]]
+},
+{
+"id": "homesick",
+"who": null,
+"needs": "abroad",
+"pause": 140,
+"t": ["Sunday evening, far from home", "Nedelja uveče, daleko od kuće"],
+"x": ["It is raining, the shops are closed and in your head somebody is frying peppers at home.", "Pada kiša, prodavnice su zatvorene, a u tvojoj glavi neko kod kuće peče paprike."],
+"c": [["Call everybody, one after the other", "Zovi sve, redom", "family+7 energy-6 calm-1", "Two hours and eleven minutes. Grandmother holds the phone to the pan.", "Dva sata i jedanaest minuta. Baka prislanja telefon uz tiganj."], ["Fry peppers yourself", "Sam ispeci paprike", "calm+4 fans+3 energy-2", "The whole staircase smells of it. By nine o'clock seven neighbours are sitting in your kitchen.", "Miriše celo stepenište. Do devet u kuhinji ti sedi sedmoro komšija.", {"chance": 0.7, "bad": "calm-3 money-0.2", "badText": ["The fire brigade is very friendly in this country as well.", "Vatrogasci su i u ovoj zemlji veoma ljubazni."]}], ["Go for a walk in the rain", "Prošetaj po kiši", "calm+3 energy-3 family-1", "You find a square with a small pitch. It suddenly smells of home.", "Nalaziš trg sa malim terenom. Odjednom miriše na kuću."]]
+},
+{
+"id": "customs",
+"who": null,
+"needs": "abroad",
+"pause": 190,
+"t": ["Which cheek first?", "Koji obraz prvi?"],
+"x": ["Here people greet each other with a kiss on the cheek: one, two or three, depending on the village. The club president comes towards you.", "Ovde se ljudi ljube u obraz: jednom, dvaput ili triput, zavisi od sela. Prilazi ti predsednik kluba."],
+"c": [["Three, and with verve", "Triput, i to sa elanom", "coach+6 calm-1", "He is from exactly that village. He hugs you like a son.", "Baš je iz tog sela. Grli te kao sina.", {"chance": 0.5, "on": "fame", "bad": "coach-2 mates+2", "badText": ["He is from the village with one kiss. The team has a new story.", "On je iz sela gde se ljubi jednom. Tim ima novu priču."]}], ["Stretch out your hand", "Pruži ruku", "coach+2 calm+1 mates-1", "It ends in his ribs. You both apologise in two languages.", "Završava mu u rebrima. Izvinjavate se na dva jezika."], ["Bow", "Pokloni se", "mates+5 coach-3", "He bows too. So does everybody behind him. Nobody knows when to stop.", "I on se klanja. I svi iza njega. Niko ne zna kad treba prestati."]]
+},
+{
+"id": "localDish",
+"who": "mate",
+"needs": "abroad",
+"pause": 200,
+"t": ["The speciality of the region", "Specijalitet ovog kraja"],
+"x": ["{name} takes you to a restaurant without a menu. Something with eyes is served, and everybody waits to see your face.", "{name} te vodi u restoran bez jelovnika. Služi se nešto sa očima i svi čekaju da vide tvoj izraz lica."],
+"c": [["Eat it all", "Pojedi sve", "mates+8 energy-6 calm-1", "It tastes of chicken that has seen the sea. You get the family's own spoon.", "Ima ukus piletine koja je videla more. Dobijaš porodičnu kašiku.", {"mem": 2}], ["\"I am saving it for later\"", "„Čuvam za kasnije“", "calm+2 energy+3 mates-2", "They wrap it up for you, with ribbon. It looks at you on the way home.", "Pakuju ti ga, sa mašnom. Gleda te celim putem."], ["Ask what it is called", "Pitaj kako se zove", "mates+4 energy-3", "The name lasts longer than the meal. By then it is cold and quite good.", "Ime traje duže od jela. Dotle se ohladilo i sasvim je dobro."]]
+},
+{
+"id": "licence",
+"who": null,
+"needs": "abroad age>=18",
+"pause": 260,
+"t": ["Driving on the other side", "Vožnja drugom stranom"],
+"x": ["In this country the lanes, the signs and the horn mean something else. Your driving test is today.", "U ovoj zemlji trake, znakovi i sirena znače nešto drugo. Danas polažeš vožnju."],
+"c": [["Drive slowly and smile", "Vozi polako i smeši se", "calm+5 money-0.1", "Passed! The examiner gets out and kisses the ground.", "Položio! Ispitivač izlazi i ljubi zemlju.", {"chance": 0.6, "on": "calm", "bad": "calm-2 money-0.2", "badText": ["You have entered the roundabout. You are still in it.", "Ušao si u kružni tok. Još si u njemu."]}], ["Learn the rules by heart first", "Prvo nauči propise napamet", "calm+3 energy-5", "You know what a camel on the road means. It has never been needed, but still.", "Znaš šta znači kamila na putu. Nikad nije zatrebalo, ali ipak."], ["Take the tram", "Idi tramvajem", "fans+4 calm-1", "The tram driver lets you ring the bell.", "Vozač te pušta da zvoniš."]]
+},
+{
+"id": "festival",
+"who": null,
+"needs": "abroad",
+"pause": 230,
+"t": ["The festival of the big spoon", "Festival velike kašike"],
+"x": ["The town celebrates its oldest custom: whoever is newest has to carry a three-metre spoon through the streets. You are the newest.", "Grad slavi svoj najstariji običaj: ko je najnoviji, nosi kašiku od tri metra kroz ulice. Najnoviji si ti."],
+"c": [["Carry it", "Nosi je", "fans+8 energy-10", "At the end you are officially one of them. Your arm hurts until Thursday.", "Na kraju si zvanično njihov. Ruka te boli do četvrtka.", {"chance": 0.8, "bad": "fans+4 energy-14 calm-1", "badText": ["On the last corner the spoon turns. You turn with it.", "Na poslednjem ćošku kašika skreće. Ti sa njom."]}], ["Ask the team for help", "Pozovi tim u pomoć", "mates+6 coach-3", "Eleven men, one spoon. It is the best teamwork of the season.", "Jedanaest ljudi, jedna kašika. Najbolja saradnja ove sezone."], ["Watch from the balcony", "Gledaj sa terase", "energy+6 calm+1 fans-2", "They carry it past you. Slowly.", "Prolaze sa njom pored tebe. Polako."]]
+},
+{
+"id": "translation",
+"who": null,
+"needs": "abroad season",
+"pause": 160,
+"t": ["A small mistake in translation", "Mala greška u prevodu"],
+"x": ["In the first interview in the new language you wanted to say \"I am hungry for goals\". You said that you eat goats.", "U prvom intervjuu na novom jeziku hteo si da kažeš da si gladan golova. Rekao si da jedeš koze."],
+"c": [["Explain it", "Objasni", "media+4 calm-1", "The explanation contains a second mistake. It is about grandmothers.", "U objašnjenju je još jedna greška. Tiče se baka."], ["Celebrate the next goal as a goat", "Proslavi sledeći gol kao koza", "fans+8 fame+0.6 media-3", "The fan shop sells horns. They are sold out.", "Navijačka prodavnica prodaje rogove. Rasprodati su.", {"chance": 0.6, "on": "fame", "bad": "fans-2 calm-2", "badText": ["No goal on Saturday. The goat costume waits in the boot of the car.", "U subotu nema gola. Kostim koze čeka u gepeku."]}], ["Send the club a real goat as a present", "Pokloni klubu pravu kozu", "fans+6 money-0.4", "She is called Penalty and mows the training pitch.", "Zove se Penal i kosi pomoćni teren."]]
+},
+{
+"id": "embassy",
+"who": null,
+"needs": "abroad summer",
+"pause": 300,
+"t": ["A piece of paper is missing", "Fali jedan papir"],
+"x": ["Your residence permit needs a stamp that only one man has. He is on holiday until somebody finds him.", "Dozvoli boravka treba pečat koji ima samo jedan čovek. On je na odmoru dok ga neko ne pronađe."],
+"c": [["Look for him at the lake", "Traži ga na jezeru", "calm+4 energy-5", "He stamps it in the boat. There is now a small fish on your permit.", "Udara pečat u čamcu. Na dozvoli ti je sada i jedna mala riba.", {"chance": 0.65, "bad": "calm-2 energy-8", "badText": ["He is on the lake. Which lake, nobody knows.", "Na jezeru je. Na kom, niko ne zna."]}], ["Wait in the corridor, number 847", "Čekaj u hodniku, broj 847", "fans+5 calm-2", "On the second day you organise a tournament with the people waiting. Number 212 wins.", "Drugog dana sa ostalima organizuješ turnir. Pobeđuje broj 212."], ["Let the agent do it", "Neka to reši agent", "calm+3 agent-3", "It takes four phone calls and one mysterious favour. It was about a pie recipe.", "Četiri poziva i jedna tajanstvena usluga. Radilo se o receptu za pitu."]]
+},
+{
+"id": "schoolAbroad",
+"who": null,
+"needs": "abroad weeks>=12",
+"pause": 280,
+"t": ["Class 3b wants to know everything", "Odeljenje 3b hoće sve da zna"],
+"x": ["A school invites you to show on the map where you come from. The map ends shortly before it.", "Škola te poziva da na karti pokažeš odakle si. Karta se završava malo pre toga."],
+"c": [["Draw your country on the board", "Nacrtaj svoju zemlju na tabli", "fans+6 energy-3 calm-1", "It has turned out a bit big. The class now believes that you come from the largest country in the world.", "Ispala je malo velika. Odeljenje sada misli da si iz najveće zemlje na svetu."], ["Teach them a song from home", "Nauči ih pesmu iz svog kraja", "fans+3 calm+2 energy-6", "On Saturday thirty children sing it in the stadium. You need a moment.", "U subotu je trideset dece peva na stadionu. Treba ti trenutak da se sabereš."], ["Bring everybody sweets from home", "Donesi svima slatkiše iz svoje zemlje", "fans+5 money-0.3", "Silence in class 3b. The teacher asks for the address of the shop.", "Tišina u 3b. Učiteljica traži adresu prodavnice."]]
+},
+{
+"id": "visitHome1",
+"who": null,
+"needs": "abroad weeks>=20 season",
+"pause": 210,
+"t": ["A lift home", "Prevoz do kuće"],
+"x": ["A lorry driver from your home town is passing through. He could take you along for two days, right after the match.", "Kroz grad prolazi kamiondžija iz tvog mesta. Mogao bi da te poveze kući na dva dana, odmah posle utakmice."],
+"c": [["Get in", "Uskoči", "family+8 calm+2 energy-10 coach-3", "Eleven hours of stories about radishes. Then your mother opens the door.", "Jedanaest sati priča o rotkvicama. Onda majka otvara vrata.", {"next": "visitHome2", "in": 1}], ["Give him a letter and presents", "Pošalji po njemu pismo i poklone", "family+5 money-0.3", "He delivers everything and sings your letter aloud, because he has forgotten his glasses.", "Isporučuje sve i pismo čita napamet, jer je zaboravio naočare."], ["Stay and rest before Wednesday", "Ostani i odmori se pred sredu", "energy+7 coach+2 family-2", "The lorry hoots twice as it drives off.", "Kamion trubi dvaput na odlasku."]]
+},
+{
+"id": "visitHome2",
+"who": null,
+"step": true,
+"t": ["The coach looks at the clock", "Trener gleda na sat"],
+"x": ["You are back, but the lorry had a flat tyre. Training started an hour ago, and you smell of radishes.", "Vratio si se, ali je kamionu pukla guma. Trening je počeo pre sat vremena, a ti mirišeš na rotkvice."],
+"c": [["Tell the truth and bring radishes", "Reci istinu i donesi rotkvice", "coach-2 mates+5 calm+1", "The coach bites into one. \"Next time ask first,\" he says, chewing.", "Trener zagriza jednu. „Sledeći put prvo pitaj“, kaže žvaćući.", {"chance": 0.65, "on": "coach", "bad": "coach-6 mates+2", "badText": ["\"One does not ask with a full mouth,\" he says. Five laps.", "„Ne pita se punih usta“, kaže. Pet krugova."]}], ["Climb over the fence and join in", "Preskoči ogradu i uklopi se", "mates+5 energy-3 coach-3", "You stretch as if you had been there all morning. You are wearing jeans.", "Istežeš se kao da si tu celo jutro. Na tebi su farmerke.", {"chance": 0.7, "bad": "coach+2 mates+3", "badText": ["He really does not notice. The whole team coughs.", "Zaista ne primećuje. Ceo tim kašlje."]}]]
+}
 ]

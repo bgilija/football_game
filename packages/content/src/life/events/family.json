@@ -1,98 +1,171 @@
 [
- {"id":"grandmaCall","who":null,"t":["Grandmother on the line", "Baka na vezi"],"x":["Your grandmother has watched the match and has remarks. The first one is that you are too thin.", "Baka je gledala utakmicu i ima primedbe. Prva je da si previše mršav."],"c":[
-  ["Listen to all of them", "Saslušaj ih sve", "family+6 calm+2", "There are fourteen. Number nine, about your weak foot, is actually right.", "Ima ih četrnaest. Deveta, o tvojoj slabijoj nozi, zapravo je tačna."],
-  ["Promise to come for lunch on Sunday", "Obećaj da ćeš doći na ručak u nedelju", "family+8 energy-3", "You return with four boxes of food and a jumper with a football on it.", "Vraćaš se sa četiri kutije hrane i džemperom na kom je lopta."],
-  ["Put her through to the coach", "Prebaci je na trenera", "family+2 coach-1 mates+2", "They speak for forty minutes. Since then there is soup on the team menu.", "Pričaju četrdeset minuta. Od tada je na klupskom jelovniku supa."]
- ]},
- {"id":"cousinTickets","who":null,"needs":"season !youth","t":["Sixteen tickets", "Šesnaest karata"],"x":["A cousin you have met twice needs tickets for Saturday. \"Only sixteen. And a parking space for the bus.\"", "Rođaku kog si video dvaput trebaju karte za subotu. „Samo šesnaest. I parking za autobus.“"],"c":[
-  ["Buy them all", "Kupi sve", "family+6 money-0.4", "They come with drums. You hear your name shouted in sixteen different keys.", "Dolaze sa bubnjevima. Čuješ svoje ime u šesnaest različitih tonaliteta."],
-  ["Two tickets, no bus", "Dve karte, bez autobusa", "family+1 money-0.05", "He comes with the uncle who falls asleep before half-time and is happy.", "Dolazi sa stricem koji zaspi pre poluvremena i srećan je."],
-  ["Say that the stadium is full", "Reci da je stadion pun", "family-4 calm+1", "On Saturday the camera shows eight thousand empty seats for quite a long time.", "U subotu kamera prilično dugo prikazuje osam hiljada praznih mesta."]
- ]},
- {"id":"fatherAdvice","who":null,"needs":"rating<6.3 season","t":["Father has drawn something", "Otac je nešto nacrtao"],"x":["After the poor match your father spreads a napkin on the table: arrows, circles, and you as a small cross.", "Posle loše utakmice otac širi salvetu na stolu: strelice, krugovi, a ti si mali krstić."],"c":[
-  ["Go through it with him", "Prouči to sa njim", "family+6 coach-1 calm+1", "Half of it makes no sense, the other half you try on Monday.", "Pola nema smisla, a drugu polovinu isprobavaš u ponedeljak."],
-  ["\"Dad, not tonight\"", "„Tata, ne večeras“", "family-3 calm+2", "He folds the napkin. In the morning it lies in your bag anyway.", "On presavija salvetu. Ujutru je ipak u tvojoj torbi."],
-  ["Show the napkin to the coach", "Pokaži salvetu treneru", "coach+3 family+4", "The coach looks at it for a while. \"Who is this man, and is he free on Tuesdays?\"", "Trener je neko vreme gleda. „Ko je taj čovek i da li je slobodan utorkom?“", {"chance": 0.5, "bad": "coach-4 family+2", "badText": ["\"Is this a map of the bakery?\" asks the coach. At home you say he loved it.", "„Je l' ovo mapa pekare?“, pita trener. Kod kuće kažeš da mu se svidelo."]}]
- ]},
- {"id":"sister1","who":null,"pause":150,"t":["Your sister wants to play", "Sestra hoće da igra"],"x":["Your little sister has been told that the school team has no room for her. She stands in the doorway in your old boots, two sizes too big.", "Mlađoj sestri su rekli da u školskom timu nema mesta. Stoji na vratima u tvojim starim kopačkama, dva broja većim."],"c":[
-  ["Train with her every morning", "Treniraj sa njom svako jutro", "family+6 energy-6", "On the third morning she plays the ball through your legs and does not talk about anything else.", "Trećeg jutra ti provlači loptu kroz noge i ne priča ni o čemu drugom.", {"next": "sister2", "in": 4}],
-  ["Buy her boots that fit", "Kupi joj kopačke po meri", "family+4 money-0.2", "She sleeps in them. The dog guards the laces.", "Spava u njima. Pas čuva pertle.", {"next": "sister2", "in": 4}],
-  ["Talk to the teacher", "Razgovaraj sa nastavnikom", "family+2 calm-1", "The teacher asks for an autograph and says that there is still no room.", "Nastavnik traži autogram i kaže da mesta i dalje nema."]
- ]},
- {"id":"sister2","who":null,"step":true,"t":["Try-outs at the school", "Izbor za školski tim"],"x":["Your sister is on the list for the try-outs. She asks whether you will come, but \"so that nobody sees you\".", "Sestra je na spisku za probu. Pita da li ćeš doći, ali „tako da te niko ne vidi“."],"c":[
-  ["Hide behind the hedge", "Sakrij se iza žive ograde", "family+8 calm+2", "She scores twice. The hedge cheers so loudly that everybody looks at it.", "Daje dva gola. Živa ograda se raduje tako glasno da je svi gledaju.", {"chance": 0.75, "bad": "family+5 fans+2", "badText": ["A dog finds you after two minutes. You sign autographs, she rolls her eyes and scores anyway.", "Pas te nalazi posle dva minuta. Ti deliš autograme, ona koluta očima i ipak daje gol."]}],
-  ["Stay at home and wait for the call", "Ostani kod kuće i čekaj poziv", "family+4 calm-1", "The phone rings at four. She shouts so much that you need a minute to understand that she is in.", "Telefon zvoni u četiri. Toliko viče da ti treba minut da shvatiš da je primljena."]
- ]},
- {"id":"motherLaundry","who":null,"pause":110,"t":["Mother has found the laundry", "Majka je pronašla veš"],"x":["Your mother has come for ten minutes. That was yesterday. She is now ironing your socks.", "Majka je svratila na deset minuta. To je bilo juče. Sada pegla tvoje čarape."],"c":[
-  ["Let her, and make her tea", "Pusti je i skuvaj joj čaj", "family+7 calm+2", "You talk until midnight. The socks have creases like trousers.", "Pričate do ponoći. Čarape imaju crtu kao pantalone."],
-  ["Show her how your washing machine works", "Pokaži joj kako radi tvoja mašina", "family+3 energy-1", "She nods, waits until you have finished and washes everything again.", "Klima glavom, čeka da završiš i pere sve ponovo."],
-  ["\"Mum, I am a professional\"", "„Mama, ja sam profesionalac“", "family-3", "\"A professional with pink towels,\" she says, and she is right.", "„Profesionalac sa roze peškirima“, kaže, i u pravu je."]
- ]},
- {"id":"wedding1","who":null,"needs":"!injured","pause":260,"t":["An invitation on thick paper", "Pozivnica na debelom papiru"],"x":["Your cousin is getting married on the evening before a match. She writes: \"Just an hour, we have kept you a chair.\"", "Sestra od strica se udaje veče pred utakmicu. Piše: „Samo sat vremena, čuvamo ti stolicu.“"],"c":[
-  ["Go for exactly one hour", "Idi na tačno sat vremena", "family+6 energy-4", "You leave after one hour. Officially. The photos are dated differently.", "Odlaziš posle sat vremena. Zvanično. Na slikama piše drugo vreme.", {"next": "wedding2", "in": 2}],
-  ["Send flowers and a video", "Pošalji cveće i snimak", "family+2 money-0.1", "They show it on a big wall. You wave for eleven seconds to three hundred people.", "Puštaju ga na velikom zidu. Jedanaest sekundi mašeš pred trista ljudi."],
-  ["Ask the coach for permission", "Pitaj trenera za dozvolu", "coach+3 family+3", "He asks whether there will be cake and gives you until ten.", "Pita da li će biti torte i pušta te do deset."]
- ]},
- {"id":"wedding2","who":null,"step":true,"t":["A dance has got around", "Pročuo se jedan ples"],"x":["Somebody has filmed you at the wedding: you danced with your aunt, and you led with the elbows. The whole town has seen it.", "Neko te je snimio na svadbi: plesao si sa tetkom i vodio laktovima. Video ga je ceo grad."],"c":[
-  ["Repeat the dance after your next goal", "Ponovi ples posle sledećeg gola", "fans+7 fame+1 family+4", "Children do it in the playground. Your aunt gives interviews.", "Deca ga igraju u dvorištu. Tetka daje izjave."],
-  ["Ask them to delete it", "Zamoli da obrišu snimak", "calm+1 family-2 fans-1", "It is deleted, and there are now four copies with music.", "Obrisan je, i sada postoje četiri kopije sa muzikom."]
- ]},
- {"id":"uncleBusiness1","who":null,"needs":"savings>=4","pause":280,"t":["Uncle has an idea", "Stric ima ideju"],"x":["Your uncle wants to open a restaurant that serves only breakfast, but only in the evening. He is missing \"just a little\".", "Stric hoće da otvori restoran u kome se služi samo doručak, ali samo uveče. Fali mu „samo malo“."],"c":[
-  ["Lend him the money", "Pozajmi mu novac", "family+7 money-2", "He kisses your forehead and has already ordered the sign.", "Ljubi te u čelo, a natpis je već naručio.", {"next": "uncleBusiness2", "in": 12}],
-  ["Help with work instead of money", "Pomozi radom umesto novcem", "family+5 energy-6", "You paint a wall. It is a very yellow wall.", "Krečiš zid. To je veoma žut zid.", {"next": "uncleBusiness2", "in": 12}],
-  ["Explain why it will not work", "Objasni zašto neće uspeti", "family-5 calm+1", "He listens, thanks you and asks your sister.", "Sasluša te, zahvali ti i pita tvoju sestru."]
- ]},
- {"id":"uncleBusiness2","who":null,"step":true,"t":["Eggs at nine in the evening", "Jaja u devet uveče"],"x":["The restaurant has been open for a month. Your uncle calls and laughs so much that you do not know why.", "Restoran radi mesec dana. Stric zove i toliko se smeje da ne znaš zbog čega."],"c":[
-  ["Go there and see", "Idi i vidi", "family+6 money+2.6 fans+1", "It is full of night-shift workers. He pays you back, with interest in pancakes.", "Pun je ljudi iz noćne smene. Vraća ti sve, uz kamatu u palačinkama.", {"chance": 0.6, "bad": "family+4 calm-1", "badText": ["There are two guests, and both are cousins. But the eggs are excellent.", "Unutra su dva gosta, a oba su rođaci. Ali jaja su odlična."]}],
-  ["Ask him to tell you by phone", "Zamoli ga da ti ispriča telefonom", "family+1 money+0.8", "He sends half the money and a photo of a very large omelette.", "Šalje pola novca i sliku ogromnog omleta."]
- ]},
- {"id":"fatherCar","who":null,"needs":"age>=18 !car","pause":180,"t":["Father's old car", "Očev stari auto"],"x":["Father wants to give you his old car. It starts if you know where to hit it.", "Otac hoće da ti da svoj stari auto. Pali ako znaš gde da ga udariš."],"c":[
-  ["Take it and learn the spot", "Uzmi ga i nauči to mesto", "family+8 calm+1 money-0.1", "Left of the steering wheel, with feeling. The whole street knows when you go to training.", "Levo od volana, sa osećajem. Cela ulica zna kad ideš na trening."],
-  ["Repair it together", "Popravite ga zajedno", "family+10 energy-4 money-0.2", "Three screws remain. The car runs. Neither of you mentions the screws.", "Ostaju tri šrafa. Auto radi. Šrafove niko ne pominje."],
-  ["Say that you prefer to walk", "Reci da radije ideš peške", "family-2 energy+1", "He understands. He drives next to you, slowly, with the window down.", "On razume. Vozi pored tebe, polako, sa spuštenim prozorom."]
- ]},
- {"id":"grandpaRadio","who":null,"needs":"season !youth","pause":170,"t":["Grandfather and the radio", "Deda i radio"],"x":["Grandfather only follows matches on the radio. He says you play better there than on television.", "Deda prati utakmice samo preko radija. Kaže da tamo igraš bolje nego na televiziji."],"c":[
-  ["Send him a greeting on the air", "Pošalji mu pozdrav preko radija", "family+7 media+3", "He turns the volume up so far that the neighbours greet him too.", "Pojačava toliko da ga pozdravljaju i komšije."],
-  ["Take him to the stadium", "Povedi ga na stadion", "family+9 energy-2", "He brings the radio and listens to the match he is watching.", "Nosi radio i sluša utakmicu koju gleda."],
-  ["Buy him a new television", "Kupi mu novi televizor", "family+3 money-0.3", "He puts the radio on top of it. It stands very well there.", "Stavlja radio na njega. Tu baš lepo stoji."]
- ]},
- {"id":"homework","who":null,"pause":130,"t":["Mathematics in the evening", "Matematika uveče"],"x":["Your little brother has a test tomorrow. Exercise four: a footballer runs 11 kilometres. Of course they call you.", "Mlađi brat sutra ima kontrolni. Zadatak četiri: fudbaler pretrči 11 kilometara. Naravno, zovu tebe."],"c":[
-  ["Solve it together", "Rešite ga zajedno", "family+6 energy-1", "He gets top marks, except for number four.", "Dobija peticu, osim za četvrti zadatak.", {"chance": 0.6, "bad": "family+4 calm-1", "badText": ["The teacher writes: \"The footballer cannot arrive before he leaves.\"", "Nastavnica piše: „Fudbaler ne može da stigne pre nego što krene.“"]}],
-  ["Ask the team's analyst", "Pitaj analitičara iz kluba", "family+4 mates+2", "The answer comes with nine charts. The school hangs them up.", "Rešenje stiže sa devet grafikona. Škola ih kači na zid."],
-  ["Tell him a story about your school days", "Ispričaj mu nešto iz svog đačkog doba", "family+3 calm+2", "He laughs until he falls asleep. The exercise is still there in the morning.", "Smeje se dok ne zaspi. Zadatak je ujutru i dalje tu."]
- ]},
- {"id":"reunion1","who":null,"needs":"summer","pause":300,"t":["Everybody at one table", "Svi za jednim stolom"],"x":["Your mother is planning a family reunion: ninety-three people, one garden, and you in charge of the meat.", "Majka sprema okupljanje porodice: devedeset troje ljudi, jedno dvorište, a ti si zadužen za roštilj."],"c":[
-  ["Put on the apron", "Stavi kecelju", "family+8 energy-5", "Nobody goes hungry. Your left eyebrow will grow back.", "Niko ne ostaje gladan. Leva obrva će ti ponovo izrasti.", {"next": "reunion2", "in": 1}],
-  ["Hire a cook for the day", "Unajmi kuvara za taj dan", "family+4 money-0.5", "He is good. The aunts watch him like a transfer target.", "Dobar je. Tetke ga posmatraju kao pojačanje.", {"next": "reunion2", "in": 1}],
-  ["You are at a training camp that weekend", "Tog vikenda si na pripremama", "family-6 energy+4", "They set a plate for you anyway and send a photo of it.", "Ipak ti postavljaju tanjir i šalju njegovu sliku."]
- ]},
- {"id":"reunion2","who":null,"step":true,"t":["Uncles against nephews", "Stričevi protiv sinovaca"],"x":["After lunch somebody puts two chairs on the grass as goals. The uncles need one more man.", "Posle ručka neko stavlja dve stolice na travu kao golove. Stričevima fali jedan čovek."],"c":[
-  ["Play for the uncles, in sandals", "Igraj za stričeve, u sandalama", "family+7 energy-3 calm+3", "You win 14:11 and lose a sandal in the plum tree.", "Pobeđujete 14:11, a tvoja sandala ostaje u šljivi."],
-  ["Be the referee", "Budi sudija", "family+4 calm-1", "You send off your godfather. He leaves in style, with cake.", "Isključuješ kuma. Odlazi dostojanstveno, sa tortom."],
-  ["Go in goal and let the little ones score", "Stani na gol i pusti male da daju gol", "family+7 energy-2 calm+2", "One of them is four. He will tell it differently every year.", "Jedan ima četiri godine. Svake godine će to drugačije pričati."]
- ]},
- {"id":"oldRoom","who":null,"needs":"age>=19","pause":250,"t":["Your old room", "Tvoja stara soba"],"x":["Your parents need space for a sewing machine. In your old room there are still nine posters and one shin pad.", "Roditeljima treba mesto za šivaću mašinu. U tvojoj staroj sobi i dalje je devet postera i jedan štitnik."],"c":[
-  ["Clear it together with them", "Raspremite je zajedno", "family+6 calm+2 energy-2", "Behind the wardrobe you find a letter to yourself: \"Be good, and also at football.\"", "Iza ormana nalaziš pismo sebi: „Budi dobar, i u fudbalu.“"],
-  ["Ask them to leave one wall", "Zamoli da ostave jedan zid", "family+4 calm+3", "The sewing machine now stands under a poster of your childhood hero.", "Šivaća mašina sada stoji ispod postera tvog junaka iz detinjstva."],
-  ["They can throw it all away", "Neka sve bace", "family-3", "Your mother keeps the shin pad. She does not say so.", "Majka čuva štitnik. Ne govori ti."]
- ]},
- {"id":"familyDog","who":null,"needs":"!pet","pause":220,"t":["Somebody has to look after the dog", "Neko mora da čuva psa"],"x":["Your parents are going to the sea for a week. The dog looks at you with his whole face.", "Roditelji idu nedelju dana na more. Pas te gleda celim licem."],"c":[
-  ["Take him in", "Primi ga kod sebe", "family+5 calm+3 energy-3", "He eats a shoe, sleeps on your feet and does not want to go home.", "Pojeo je cipelu, spava ti na nogama i neće kući."],
-  ["Take him to training", "Povedi ga na trening", "family+4 mates+4 coach-2", "He wins every ball. The coach asks how old he is.", "Osvaja svaku loptu. Trener pita koliko ima godina.", {"chance": 0.75, "bad": "family+3 mates+3 coach-4", "badText": ["He digs up the penalty spot and buries something in it. Nobody dares to look.", "Raskopao je belu tačku i tu nešto zakopao. Niko ne sme da pogleda."]}],
-  ["Find a dog hotel", "Nađi hotel za pse", "family-1 money-0.2", "He gets a massage and a certificate.", "Dobija masažu i sertifikat."]
- ]},
- {"id":"motherInterview","who":null,"needs":"fame>=10","pause":190,"t":["Mother talks to the press", "Majka priča sa novinarima"],"x":["A reporter rang the bell at your parents' house. Your mother served cake and showed him photos. All of them.", "Novinar je pozvonio kod tvojih roditelja. Majka ga je poslužila tortom i pokazala slike. Sve."],"c":[
-  ["Laugh and frame the article", "Nasmej se i urami članak", "family+6 media+5 fans+3 calm-1", "The photo with the bucket on your head becomes a sticker.", "Slika sa kofom na glavi postaje sličica."],
-  ["Ask her to be more careful", "Zamoli je da bude opreznija", "family-3 calm+1", "From now on she only gives out the recipe.", "Od sada deli samo recept."],
-  ["Invite the reporter again, and be there", "Pozovi novinara ponovo, ali budi i ti tu", "media+7 family+3", "He comes with a camera and an empty stomach.", "Dolazi sa kamerom i praznim stomakom."]
- ]},
- {"id":"nephew","who":null,"needs":"age>=22","pause":300,"t":["A very small new fan", "Veoma mali novi navijač"],"x":["Your sister has had a baby. He weighs less than a football boot and already has a scarf.", "Sestra je dobila bebu. Lakša je od kopačke, a već ima šal."],"c":[
-  ["Drive there tonight", "Kreni tamo još večeras", "family+9 energy-5 calm+3", "He holds your finger. Nobody has ever marked you so closely.", "Drži te za prst. Niko te nikad nije čvršće čuvao."],
-  ["Send the smallest shirt in the shop", "Pošalji najmanji dres iz prodavnice", "family+4 money-0.05", "It fits him in two years. He wears it as a blanket until then.", "Biće mu taman za dve godine. Dotle mu je ćebe."]
- ]},
- {"id":"recipe","who":null,"needs":"abroad","pause":160,"t":["A parcel from home", "Paket od kuće"],"x":["A parcel has travelled for three weeks: a jar, a jumper and a cake that has become a stone.", "Paket je putovao tri nedelje: tegla, džemper i kolač koji se skamenio."],"c":[
-  ["Call home and praise the cake", "Pozovi kući i pohvali kolač", "family+7 calm+1", "They are so happy that another one is already on its way.", "Toliko su srećni da je sledeći već krenuo."],
-  ["Share the jar in the dressing room", "Podeli teglu u svlačionici", "mates+6 family+2", "It is gone in four minutes. They ask for your mother's address.", "Nestaje za četiri minuta. Traže adresu tvoje majke."],
-  ["Use the cake as a doorstop", "Upotrebi kolač kao graničnik za vrata", "calm+2", "It works perfectly. Some things are simply well made.", "Radi savršeno. Neke stvari su prosto dobro napravljene."]
- ]}
+{
+"id": "grandmaCall",
+"who": null,
+"t": ["Grandmother on the line", "Baka na vezi"],
+"x": ["Your grandmother has watched the match and has remarks. The first one is that you are too thin.", "Baka je gledala utakmicu i ima primedbe. Prva je da si previše mršav."],
+"c": [["Listen to all of them", "Saslušaj ih sve", "family+6 calm-1 energy-2", "There are fourteen. Number nine, about your weak foot, is actually right.", "Ima ih četrnaest. Deveta, o tvojoj slabijoj nozi, zapravo je tačna."], ["Promise to come for lunch on Sunday", "Obećaj da ćeš doći na ručak u nedelju", "family+8 energy-8 coach-2", "You return with four boxes of food and a jumper with a football on it.", "Vraćaš se sa četiri kutije hrane i džemperom na kom je lopta."], ["Put her through to the coach", "Prebaci je na trenera", "family+3 mates+4", "They speak for forty minutes. Since then there is soup on the team menu.", "Pričaju četrdeset minuta. Od tada je na klupskom jelovniku supa.", {"chance": 0.6, "on": "coach", "bad": "coach-5 family+2", "badText": ["He listens for forty minutes. Then he looks for you.", "Sluša je četrdeset minuta. Onda traži tebe."]}]]
+},
+{
+"id": "cousinTickets",
+"who": null,
+"needs": "season !youth",
+"t": ["Sixteen tickets", "Šesnaest karata"],
+"x": ["A cousin you have met twice needs tickets for Saturday. \"Only sixteen. And a parking space for the bus.\"", "Rođaku kog si video dvaput trebaju karte za subotu. „Samo šesnaest. I parking za autobus.“"],
+"c": [["Buy them all", "Kupi sve", "family+8 money-0.8", "They come with drums. You hear your name shouted in sixteen different keys.", "Dolaze sa bubnjevima. Čuješ svoje ime u šesnaest različitih tonaliteta."], ["Two tickets, no bus", "Dve karte, bez autobusa", "family+4 money-0.1 calm-1", "He comes with the uncle who falls asleep before half-time and is happy.", "Dolazi sa stricem koji zaspi pre poluvremena i srećan je."], ["Say that the stadium is full", "Reci da je stadion pun", "calm+4 family+1", "He believes you and sends the bus to the seaside.", "Veruje ti i šalje autobus na more.", {"chance": 0.5, "on": "media", "bad": "family-5 calm-1", "badText": ["On Saturday the camera shows eight thousand empty seats for quite a while.", "U subotu kamera prilično dugo prikazuje osam hiljada praznih mesta."]}]]
+},
+{
+"id": "fatherAdvice",
+"who": null,
+"needs": "rating<6.3 season",
+"t": ["Father has drawn something", "Otac je nešto nacrtao"],
+"x": ["After the poor match your father spreads a napkin on the table: arrows, circles, and you as a small cross.", "Posle loše utakmice otac širi salvetu na stolu: strelice, krugovi, a ti si mali krstić."],
+"c": [["Go through it with him", "Prouči to sa njim", "family+6 coach-2 energy-2", "Half of it makes no sense, the other half you try on Monday.", "Pola nema smisla, a drugu polovinu isprobavaš u ponedeljak."], ["\"Dad, not tonight\"", "„Tata, ne večeras“", "calm+2 energy+3 family-2", "He folds the napkin. In the morning it lies in your bag anyway.", "On presavija salvetu. Ujutru je ipak u tvojoj torbi."], ["Show the napkin to the coach", "Pokaži salvetu treneru", "coach+6 family+4", "The coach looks at it for a while. \"Who is this man, and is he free on Tuesdays?\"", "Trener je neko vreme gleda. „Ko je taj čovek i da li je slobodan utorkom?“", {"chance": 0.5, "on": "coach", "bad": "coach-5 family+1", "badText": ["\"Is this a map of the bakery?\" asks the coach. At home you say he loved it.", "„Je l' ovo mapa pekare?“, pita trener. Kod kuće kažeš da mu se svidelo."]}]]
+},
+{
+"id": "sister1",
+"who": null,
+"pause": 150,
+"t": ["Your sister wants to play", "Sestra hoće da igra"],
+"x": ["Your little sister has been told that the school team has no room for her. She stands in the doorway in your old boots, two sizes too big.", "Mlađoj sestri su rekli da u školskom timu nema mesta. Stoji na vratima u tvojim starim kopačkama, dva broja većim."],
+"c": [["Train with her every morning", "Treniraj sa njom svako jutro", "family+7 energy-10", "On the third morning she plays the ball through your legs and does not talk about anything else.", "Trećeg jutra ti provlači loptu kroz noge i ne priča ni o čemu drugom.", {"next": "sister2", "in": 4}], ["Buy her boots that fit", "Kupi joj kopačke po meri", "family+5 money-0.3", "She sleeps in them. The dog guards the laces.", "Spava u njima. Pas čuva pertle.", {"next": "sister2", "in": 4}], ["Talk to the teacher", "Razgovaraj sa nastavnikom", "family+7", "The teacher finds one more shirt in the cupboard. It is hers now.", "Nastavnik u ormanu nalazi još jedan dres. Sada je njen.", {"chance": 0.5, "on": "fame", "bad": "calm-2", "badText": ["The teacher asks for an autograph and says there is still no place.", "Nastavnik traži autogram i kaže da mesta i dalje nema."]}]]
+},
+{
+"id": "sister2",
+"who": null,
+"step": true,
+"t": ["Try-outs at the school", "Izbor za školski tim"],
+"x": ["Your sister is on the list for the try-outs. She asks whether you will come, but \"so that nobody sees you\".", "Sestra je na spisku za probu. Pita da li ćeš doći, ali „tako da te niko ne vidi“."],
+"c": [["Hide behind the hedge", "Sakrij se iza žive ograde", "family+9 coach-3", "She scores twice. The hedge cheers so loudly that everybody looks at it.", "Daje dva gola. Živa ograda se raduje tako glasno da je svi gledaju.", {"chance": 0.7, "bad": "family+2 calm-1 coach-3", "badText": ["A dog finds you after two minutes. You sign autographs, she rolls her eyes and scores anyway.", "Pas te nalazi posle dva minuta. Ti deliš autograme, ona koluta očima i ipak daje gol."]}], ["Stay at home and wait for the call", "Ostani kod kuće i čekaj poziv", "family+3 energy+4 calm-1", "The phone rings at four. She shouts so much that you need a minute to understand that she is in.", "Telefon zvoni u četiri. Toliko viče da ti treba minut da shvatiš da je primljena."]]
+},
+{
+"id": "motherLaundry",
+"who": null,
+"pause": 110,
+"t": ["Mother has found the laundry", "Majka je pronašla veš"],
+"x": ["Your mother has come for ten minutes. That was yesterday. She is now ironing your socks.", "Majka je svratila na deset minuta. To je bilo juče. Sada pegla tvoje čarape."],
+"c": [["Let her, and make her tea", "Pusti je i skuvaj joj čaj", "family+7 energy-5 calm-1", "You talk until midnight. The socks have creases like trousers.", "Pričate do ponoći. Čarape imaju crtu kao pantalone."], ["Show her how your washing machine works", "Pokaži joj kako radi tvoja mašina", "family+3 energy-1", "She nods, waits until you have finished and washes everything again.", "Klima glavom, čeka da završiš i pere sve ponovo."], ["\"Mum, I am a professional\"", "„Mama, ja sam profesionalac“", "calm+3 energy+2 family-3", "\"A professional with pink towels,\" she says, and she is right.", "„Profesionalac sa roze peškirima“, kaže, i u pravu je."]]
+},
+{
+"id": "wedding1",
+"who": null,
+"needs": "!injured",
+"pause": 260,
+"t": ["An invitation on thick paper", "Pozivnica na debelom papiru"],
+"x": ["Your cousin is getting married on the evening before a match. She writes: \"Just an hour, we have kept you a chair.\"", "Sestra od strica se udaje veče pred utakmicu. Piše: „Samo sat vremena, čuvamo ti stolicu.“"],
+"c": [["Go for exactly one hour", "Idi na tačno sat vremena", "family+8 energy-8 coach-1", "You leave after one hour. Officially. The photos are dated differently.", "Odlaziš posle sat vremena. Zvanično. Na slikama piše drugo vreme.", {"chance": 0.7, "bad": "family+5 energy-14 coach-3", "badText": ["After one hour somebody hides your shoes. It is an old custom.", "Posle sat vremena neko ti krije cipele. To je stari običaj."], "next": "wedding2", "badNext": "wedding2", "in": 2}], ["Send flowers and a video", "Pošalji cveće i snimak", "family+2 coach+2 money-0.2", "They show it on a big wall. You wave for eleven seconds to three hundred people.", "Puštaju ga na velikom zidu. Jedanaest sekundi mašeš pred trista ljudi."], ["Ask the coach for permission", "Pitaj trenera za dozvolu", "coach+3 family+6", "He asks whether there will be cake and gives you until ten.", "Pita da li će biti torte i pušta te do deset.", {"chance": 0.6, "on": "coach", "bad": "coach-3 family-2 calm-1", "badText": ["\"On Saturday there is cake too,\" he says. \"After the match.\"", "„Torte ima i u subotu“, kaže. „Posle utakmice.“"]}]]
+},
+{
+"id": "wedding2",
+"who": null,
+"step": true,
+"t": ["A dance has got around", "Pročuo se jedan ples"],
+"x": ["Somebody has filmed you at the wedding: you danced with your aunt, and you led with the elbows. The whole town has seen it.", "Neko te je snimio na svadbi: plesao si sa tetkom i vodio laktovima. Video ga je ceo grad."],
+"c": [["Repeat the dance after your next goal", "Ponovi ples posle sledećeg gola", "fans+7 fame+0.6 calm-1", "Children do it in the playground. Your aunt gives interviews.", "Deca ga igraju u dvorištu. Tetka daje izjave.", {"chance": 0.65, "on": "fame", "bad": "fans-2 calm-3", "badText": ["You slip at the first elbow. The aunt gives no statement.", "Okliznuo si se već kod prvog lakta. Tetka ne daje izjave."]}], ["Ask them to delete it", "Zamoli da obrišu snimak", "calm+2 family+2 fans-2", "It is deleted, and there are now four copies with music.", "Obrisan je, i sada postoje četiri kopije sa muzikom."]]
+},
+{
+"id": "uncleBusiness1",
+"who": null,
+"needs": "savings>=4",
+"pause": 280,
+"t": ["Uncle has an idea", "Stric ima ideju"],
+"x": ["Your uncle wants to open a restaurant that serves only breakfast, but only in the evening. He is missing \"just a little\".", "Stric hoće da otvori restoran u kome se služi samo doručak, ali samo uveče. Fali mu „samo malo“."],
+"c": [["Lend him the money", "Pozajmi mu novac", "family+8 money-1", "He kisses your forehead and has already ordered the sign.", "Ljubi te u čelo, a natpis je već naručio.", {"next": "uncleBusiness2", "in": 12}], ["Help with work instead of money", "Pomozi radom umesto novcem", "family+6 energy-9", "You paint a wall. It is a very yellow wall.", "Krečiš zid. To je veoma žut zid.", {"next": "uncleBusiness2", "in": 12}], ["Explain why it will not work", "Objasni zašto neće uspeti", "agent+3 calm+2 family-3", "He listens, thanks you and asks your sister.", "Sasluša te, zahvali ti i pita tvoju sestru."]]
+},
+{
+"id": "uncleBusiness2",
+"who": null,
+"step": true,
+"t": ["Eggs at nine in the evening", "Jaja u devet uveče"],
+"x": ["The restaurant has been open for a month. Your uncle calls and laughs so much that you do not know why.", "Restoran radi mesec dana. Stric zove i toliko se smeje da ne znaš zbog čega."],
+"c": [["Go there and see", "Idi i vidi", "money+1.2 family+3 energy-3", "It is full of night-shift workers. He pays you back, with interest in pancakes.", "Pun je ljudi iz noćne smene. Vraća ti sve, uz kamatu u palačinkama.", {"chance": 0.55, "bad": "family-1 calm-2 energy-3", "badText": ["There are two guests, and both are cousins. But the eggs are excellent.", "Unutra su dva gosta, a oba su rođaci. Ali jaja su odlična."]}], ["Ask him to tell you by phone", "Zamoli ga da ti ispriča telefonom", "money+0.6 family-1", "He sends half the money and a photo of a very large omelette.", "Šalje pola novca i sliku ogromnog omleta."]]
+},
+{
+"id": "fatherCar",
+"who": null,
+"needs": "age>=18 !car",
+"pause": 180,
+"t": ["Father's old car", "Očev stari auto"],
+"x": ["Father wants to give you his old car. It starts if you know where to hit it.", "Otac hoće da ti da svoj stari auto. Pali ako znaš gde da ga udariš."],
+"c": [["Take it and learn the spot", "Uzmi ga i nauči to mesto", "family+7 money-0.2 calm-1", "Left of the steering wheel, with feeling. The whole street knows when you go to training.", "Levo od volana, sa osećajem. Cela ulica zna kad ideš na trening."], ["Repair it together", "Popravite ga zajedno", "family+9 energy-10 money-0.2", "Three screws remain. The car runs. Neither of you mentions the screws.", "Ostaju tri šrafa. Auto radi. Šrafove niko ne pominje."], ["Say that you prefer to walk", "Reci da radije ideš peške", "energy+4 calm+2 family-2", "He understands. He drives next to you, slowly, with the window down.", "On razume. Vozi pored tebe, polako, sa spuštenim prozorom."]]
+},
+{
+"id": "grandpaRadio",
+"who": null,
+"needs": "season !youth",
+"pause": 170,
+"t": ["Grandfather and the radio", "Deda i radio"],
+"x": ["Grandfather only follows matches on the radio. He says you play better there than on television.", "Deda prati utakmice samo preko radija. Kaže da tamo igraš bolje nego na televiziji."],
+"c": [["Send him a greeting on the air", "Pošalji mu pozdrav preko radija", "family+5 media+1 coach-2", "He turns the volume up so far that the neighbours greet him too.", "Pojačava toliko da ga pozdravljaju i komšije."], ["Take him to the stadium", "Povedi ga na stadion", "family+9 energy-6 calm-1", "He brings the radio and listens to the match he is watching.", "Nosi radio i sluša utakmicu koju gleda.", {"chance": 0.7, "bad": "family+3 energy-8 calm-3", "badText": ["The radio is ten seconds behind. He cheers alone.", "Radio kasni deset sekundi. Raduje se sam."]}], ["Buy him a new television", "Kupi mu novi televizor", "family+6 money-0.4", "He puts the radio on top of it. It stands very well there.", "Stavlja radio na njega. Tu baš lepo stoji."]]
+},
+{
+"id": "homework",
+"who": null,
+"pause": 130,
+"t": ["Mathematics in the evening", "Matematika uveče"],
+"x": ["Your little brother has a test tomorrow. Exercise four: a footballer runs 11 kilometres. Of course they call you.", "Mlađi brat sutra ima kontrolni. Zadatak četiri: fudbaler pretrči 11 kilometara. Naravno, zovu tebe."],
+"c": [["Solve it together", "Rešite ga zajedno", "family+7 energy-3", "He gets top marks, except for number four.", "Dobija peticu, osim za četvrti zadatak.", {"chance": 0.7, "on": "calm", "bad": "family-1 calm-2 energy-3", "badText": ["The teacher writes: \"The footballer cannot arrive before he leaves.\"", "Nastavnica piše: „Fudbaler ne može da stigne pre nego što krene.“"]}], ["Ask the team's analyst", "Pitaj analitičara iz kluba", "family+4 mates-1", "The answer comes with nine charts. The school hangs them up.", "Rešenje stiže sa devet grafikona. Škola ih kači na zid."], ["Tell him a story about your school days", "Ispričaj mu nešto iz svog đačkog doba", "calm+3 family-1", "He laughs until he falls asleep. The exercise is still there in the morning.", "Smeje se dok ne zaspi. Zadatak je ujutru i dalje tu."]]
+},
+{
+"id": "reunion1",
+"who": null,
+"needs": "summer",
+"pause": 300,
+"t": ["Everybody at one table", "Svi za jednim stolom"],
+"x": ["Your mother is planning a family reunion: ninety-three people, one garden, and you in charge of the meat.", "Majka sprema okupljanje porodice: devedeset troje ljudi, jedno dvorište, a ti si zadužen za roštilj."],
+"c": [["Put on the apron", "Stavi kecelju", "family+9 energy-12", "Nobody goes hungry. Your left eyebrow will grow back.", "Niko ne ostaje gladan. Leva obrva će ti ponovo izrasti.", {"chance": 0.75, "bad": "family+3 energy-12 calm-3", "badText": ["The barbecue wins. Ninety-three people eat salad.", "Roštilj pobeđuje. Devedeset troje ljudi jede salatu."], "next": "reunion2", "badNext": "reunion2", "in": 1}], ["Hire a cook for the day", "Unajmi kuvara za taj dan", "family+5 money-0.4", "He is good. The aunts watch him like a transfer target.", "Dobar je. Tetke ga posmatraju kao pojačanje.", {"next": "reunion2", "in": 1}], ["You are at a training camp that weekend", "Tog vikenda si na pripremama", "coach+4 energy+6 family-4", "They set a plate for you anyway and send a photo of it.", "Ipak ti postavljaju tanjir i šalju njegovu sliku."]]
+},
+{
+"id": "reunion2",
+"who": null,
+"step": true,
+"t": ["Uncles against nephews", "Stričevi protiv sinovaca"],
+"x": ["After lunch somebody puts two chairs on the grass as goals. The uncles need one more man.", "Posle ručka neko stavlja dve stolice na travu kao golove. Stričevima fali jedan čovek."],
+"c": [["Play for the uncles, in sandals", "Igraj za stričeve, u sandalama", "family+7 calm+2 energy-9", "You win 14:11 and lose a sandal in the plum tree.", "Pobeđujete 14:11, a tvoja sandala ostaje u šljivi.", {"chance": 0.7, "bad": "family+3 energy-14 calm-1", "badText": ["The sandal is in the plum tree. Your ankle is in ice.", "Sandala je u šljivi. Tvoj zglob je u ledu."]}], ["Be the referee", "Budi sudija", "family+5 calm-1", "You send off your godfather. He leaves in style, with cake.", "Isključuješ kuma. Odlazi dostojanstveno, sa tortom."], ["Go in goal and let the little ones score", "Stani na gol i pusti male da daju gol", "family+6 energy-6", "One of them is four. He will tell it differently every year.", "Jedan ima četiri godine. Svake godine će to drugačije pričati."]]
+},
+{
+"id": "oldRoom",
+"who": null,
+"needs": "age>=19",
+"pause": 250,
+"t": ["Your old room", "Tvoja stara soba"],
+"x": ["Your parents need space for a sewing machine. In your old room there are still nine posters and one shin pad.", "Roditeljima treba mesto za šivaću mašinu. U tvojoj staroj sobi i dalje je devet postera i jedan štitnik."],
+"c": [["Clear it together with them", "Raspremite je zajedno", "family+6 energy-4 calm-1", "Behind the wardrobe you find a letter to yourself: \"Be good, and also at football.\"", "Iza ormana nalaziš pismo sebi: „Budi dobar, i u fudbalu.“"], ["Ask them to leave one wall", "Zamoli da ostave jedan zid", "calm+3 family-1", "The sewing machine now stands under a poster of your childhood hero.", "Šivaća mašina sada stoji ispod postera tvog junaka iz detinjstva."], ["They can throw it all away", "Neka sve bace", "energy+6 calm+1 family-2", "Your mother keeps the shin pad. She does not say so.", "Majka čuva štitnik. Ne govori ti."]]
+},
+{
+"id": "familyDog",
+"who": null,
+"needs": "!pet",
+"pause": 220,
+"t": ["Somebody has to look after the dog", "Neko mora da čuva psa"],
+"x": ["Your parents are going to the sea for a week. The dog looks at you with his whole face.", "Roditelji idu nedelju dana na more. Pas te gleda celim licem."],
+"c": [["Take him in", "Primi ga kod sebe", "family+6 calm+1 energy-9", "He eats a shoe, sleeps on your feet and does not want to go home.", "Pojeo je cipelu, spava ti na nogama i neće kući."], ["Take him to training", "Povedi ga na trening", "family+4 mates+5 coach-2", "He wins every ball. The coach asks how old he is.", "Osvaja svaku loptu. Trener pita koliko ima godina.", {"chance": 0.75, "bad": "family+1 mates+2 coach-7", "badText": ["He digs up the penalty spot and buries something in it. Nobody dares to look.", "Raskopao je belu tačku i tu nešto zakopao. Niko ne sme da pogleda."]}], ["Find a dog hotel", "Nađi hotel za pse", "family+2 energy+4 money-0.2", "He gets a massage and a certificate.", "Dobija masažu i sertifikat."]]
+},
+{
+"id": "motherInterview",
+"who": null,
+"needs": "fame>=10",
+"pause": 190,
+"t": ["Mother talks to the press", "Majka priča sa novinarima"],
+"x": ["A reporter rang the bell at your parents' house. Your mother served cake and showed him photos. All of them.", "Novinar je pozvonio kod tvojih roditelja. Majka ga je poslužila tortom i pokazala slike. Sve."],
+"c": [["Laugh and frame the article", "Nasmej se i urami članak", "media+6 fans+2 calm-3", "The photo with the bucket on your head becomes a sticker.", "Slika sa kofom na glavi postaje sličica."], ["Ask her to be more careful", "Zamoli je da bude opreznija", "calm+4 media-2 family-2", "From now on she only gives out the recipe.", "Od sada deli samo recept."], ["Invite the reporter again, and be there", "Pozovi novinara ponovo, ali budi i ti tu", "media+7 family+3 energy-5", "He comes with a camera and an empty stomach.", "Dolazi sa kamerom i praznim stomakom.", {"chance": 0.65, "on": "family", "bad": "media-1 calm-4", "badText": ["She has found more pictures. There is a second bucket.", "Pronašla je još slika. Postoji i druga kofa."]}]]
+},
+{
+"id": "nephew",
+"who": null,
+"needs": "age>=22",
+"pause": 300,
+"t": ["A very small new fan", "Veoma mali novi navijač"],
+"x": ["Your sister has had a baby. He weighs less than a football boot and already has a scarf.", "Sestra je dobila bebu. Lakša je od kopačke, a već ima šal."],
+"c": [["Drive there tonight", "Kreni tamo još večeras", "family+9 energy-10 coach-2", "He holds your finger. Nobody has ever marked you so closely.", "Drži te za prst. Niko te nikad nije čvršće čuvao."], ["Send the smallest shirt in the shop", "Pošalji najmanji dres iz prodavnice", "family+4 money-0.1", "It fits him in two years. He wears it as a blanket until then.", "Biće mu taman za dve godine. Dotle mu je ćebe."]]
+},
+{
+"id": "recipe",
+"who": null,
+"needs": "abroad",
+"pause": 160,
+"t": ["A parcel from home", "Paket od kuće"],
+"x": ["A parcel has travelled for three weeks: a jar, a jumper and a cake that has become a stone.", "Paket je putovao tri nedelje: tegla, džemper i kolač koji se skamenio."],
+"c": [["Call home and praise the cake", "Pozovi kući i pohvali kolač", "family+5 calm-1", "They are so happy that another one is already on its way.", "Toliko su srećni da je sledeći već krenuo."], ["Share the jar in the dressing room", "Podeli teglu u svlačionici", "mates+6 family-2", "It is gone in four minutes. They ask for your mother's address.", "Nestaje za četiri minuta. Traže adresu tvoje majke."], ["Use the cake as a doorstop", "Upotrebi kolač kao graničnik za vrata", "calm+3 family-1", "It works perfectly. Some things are simply well made.", "Radi savršeno. Neke stvari su prosto dobro napravljene."]]
+}
 ]

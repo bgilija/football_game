@@ -1,74 +1,132 @@
 [
- {"id":"wallet","who":null,"pause":200,"t":["A wallet on the pavement", "Novčanik na trotoaru"],"x":["There is a wallet in front of the training ground. Inside: a lot of money, a bus ticket and a photo of a dog.", "Ispred trening centra leži novčanik. Unutra je mnogo novca, karta za autobus i slika psa."],"c":[
-  ["Find the owner", "Pronađi vlasnika", "fans+5 calm+3 energy-1", "It belongs to a retired train driver. The dog is called Express.", "Pripada penzionisanom mašinovođi. Pas se zove Ekspres."],
-  ["Hand it in at the lost property office", "Odnesi ga u biro za nađene stvari", "calm+1", "You fill in a form about the wallet, and one about the form.", "Popunjavaš formular o novčaniku i jedan o formularu."],
-  ["Put up a poster with the dog", "Okači plakat sa psom", "fans+4 media+2", "Eleven people recognise the dog, nobody the man. In the end the dog comes himself.", "Jedanaest ljudi prepoznaje psa, niko čoveka. Na kraju dolazi pas lično."]
- ]},
- {"id":"loanFriend1","who":null,"needs":"savings>=2","pause":240,"t":["An old friend needs money", "Starom drugu treba novac"],"x":["A friend from school wants to borrow money for a van. \"I will pay it back, on my mother's pancakes.\"", "Drug iz škole hoće da pozajmi novac za kombi. „Vratiću, tako mi maminih palačinki.“"],"c":[
-  ["Lend it", "Pozajmi mu", "calm+1 money-1.2", "He hugs you, and drives off in third gear.", "Grli te i odlazi u trećoj brzini.", {"next": "loanFriend2", "in": 14}],
-  ["Buy the van together", "Kupite kombi zajedno", "calm+1 money-0.8", "On paper you own the left half.", "Na papiru je leva polovina tvoja.", {"next": "loanFriend2", "in": 14}],
-  ["Friends and money do not mix", "Drugari i novac ne idu zajedno", "calm-2", "He nods for a long time. The next message is short.", "Dugo klima glavom. Sledeća poruka je kratka."]
- ]},
- {"id":"loanFriend2","who":null,"step":true,"t":["The van is back", "Kombi se vratio"],"x":["Somebody is hooting outside. Your friend is standing in front of the van with an envelope and a very serious face.", "Neko trubi napolju. Drug stoji ispred kombija sa kovertom i veoma ozbiljnim licem."],"c":[
-  ["Open the envelope", "Otvori kovertu", "money+1.6 calm+3 fans+1", "Everything is there, and a little more. On the van it says: \"Removals & Pancakes\".", "Sve je tu i još malo više. Na kombiju piše: „Selidbe i palačinke“.", {"chance": 0.7, "bad": "calm+1 money+0.3", "badText": ["A third of it is there, and an honest letter. He will bring the rest in instalments, and pancakes on Sundays.", "Tu je trećina i iskreno pismo. Ostatak donosi na rate, a palačinke nedeljom."]}],
-  ["Tell him to keep it", "Reci mu da zadrži", "calm+4 fans+3", "He cannot speak. He hoots all the way down the street.", "Ne može da govori. Trubi celom ulicom."]
- ]},
- {"id":"taxLetter","who":"agent","needs":"age>=18","pause":200,"t":["A letter with a window", "Pismo sa prozorčićem"],"x":["The tax office has sent a letter. {name} reads it, puts it down and reads it again.", "Stiglo je pismo iz poreske uprave. {name} čita, spušta ga i čita ponovo."],"c":[
-  ["Pay at once and sleep well", "Plati odmah i mirno spavaj", "money-0.6 calm+3", "They send a thank-you letter, also with a window.", "Šalju zahvalnicu, takođe sa prozorčićem."],
-  ["Go through all the papers together", "Prođite zajedno kroz sve papire", "agent+5 energy-3 money+0.5", "The mistake was theirs. {name} dances around the desk.", "Greška je bila njihova. {name} pleše oko stola.", {"chance": 0.55, "mem": 2, "bad": "agent+3 energy-3 money-0.7", "badText": ["The mistake was in shoebox number four. You pay, but now everything is in order.", "Greška je bila u četvrtoj kutiji od cipela. Plaćaš, ali sada je sve u redu."]}],
-  ["Put it in the drawer", "Stavi ga u fioku", "calm+1 money-1 agent-4", "The next letter has two windows.", "Sledeće pismo ima dva prozorčića.", {"mem": -1}]
- ]},
- {"id":"lottery","who":null,"pause":230,"t":["The ticket behind the fridge", "Listić iza frižidera"],"x":["Behind the fridge you find a lottery ticket from last year. The numbers are your shirt number, five times.", "Iza frižidera nalaziš prošlogodišnji listić. Brojevi su tvoj broj sa dresa, pet puta."],"c":[
-  ["Check it", "Proveri ga", "money+1.4 calm+1", "Three of the five were right. You buy the fridge a magnet.", "Tri od pet su tačna. Kupuješ frižideru magnet.", {"chance": 0.3, "bad": "calm-1", "badText": ["Nothing. But behind the fridge there was also the missing spoon.", "Ništa. Ali iza frižidera je bila i nestala kašika."]}],
-  ["Leave it there for luck", "Ostavi ga tu za sreću", "calm+3", "As long as you do not check, you may have won.", "Dok ne proveriš, možda si dobio."]
- ]},
- {"id":"salesman","who":null,"needs":"savings>=3","pause":170,"t":["The man with the case", "Čovek sa koferom"],"x":["A gentleman in a very good suit offers you a share in a bridge. It is \"almost built\".", "Gospodin u veoma dobrom odelu nudi ti udeo u mostu. Most je „skoro izgrađen“."],"c":[
-  ["Ask to see the bridge", "Traži da vidiš most", "calm+2", "He looks at his watch and must go urgently, over the old bridge.", "Gleda na sat i mora hitno da ode, preko starog mosta."],
-  ["Invest a little", "Uloži malo", "money-1.5 calm-2", "You own a very nice document. The river declines to comment.", "Imaš veoma lep dokument. Reka ne daje izjave.", {"chance": 0.85, "bad": "money+4 calm+1", "badText": ["Against all reason the bridge is built. A bench on it has your name.", "Protivno svakom razumu, most je izgrađen. Jedna klupa na njemu nosi tvoje ime."]}],
-  ["Call your agent", "Pozovi agenta", "agent+4 calm+1", "Your agent already owns three such bridges.", "Tvoj agent već ima tri takva mosta."]
- ]},
- {"id":"raffle","who":"mate","needs":"season","pause":140,"t":["Raffle of the supporters", "Navijačka tombola"],"x":["The supporters' club raffles a ham. {name} has bought forty tickets and asks you to buy the other sixty.", "Navijači izvlače šunku. {name} je kupio četrdeset listića i traži da kupiš ostalih šezdeset."],"c":[
-  ["All sixty", "Svih šezdeset", "fans+5 mates+3 money-0.1", "The two of you win the ham. It is the size of a goalkeeper.", "Vas dvojica dobijate šunku. Velika je kao golman."],
-  ["One, like everybody", "Jedan, kao svi", "fans+2", "You win. {name} does not speak to you until Tuesday.", "Dobijaš. {name} ne razgovara sa tobom do utorka.", {"chance": 0.2, "bad": "fans+2 mates+2", "badText": ["{name} wins. Everybody gets a slice.", "Dobija {name}. Svako dobija po parče."]}],
-  ["Donate a signed shirt instead", "Umesto toga pokloni potpisan dres", "fans+6", "It hangs between two hams and looks important.", "Visi između dve šunke i deluje važno."]
- ]},
- {"id":"trainerBet","who":"mate","pause":130,"t":["Ten times the crossbar", "Deset puta prečka"],"x":["{name} bets one day of car washing that you cannot hit the crossbar three times out of ten.", "{name} se kladi u jedan dan pranja kola da ne možeš tri puta od deset da pogodiš prečku."],"c":[
-  ["Accept", "Prihvati", "mates+4 energy-1 calm+1", "Four times! He washes your bicycle, very carefully.", "Četiri puta! Pere ti bicikl, veoma pažljivo.", {"chance": 0.55, "bad": "mates+5 energy-2", "badText": ["Two and a half. You wash his car and find eleven parking tickets.", "Dva i po. Pereš mu auto i nalaziš jedanaest kazni za parking."]}],
-  ["Raise the stake: washing the team bus", "Povisi ulog: pranje klupskog autobusa", "mates+7 energy-4", "You both miss everything. You both wash. The driver supervises.", "Obojica promašujete sve. Obojica perete. Vozač nadgleda.", {"mem": 1}],
-  ["Do not bet", "Nemoj da se kladiš", "calm+1 mates-1", "He tries it himself and hits the camera.", "Sam pokušava i pogađa kameru."]
- ]},
- {"id":"expensiveDinner","who":"mate","needs":"starter","pause":150,"t":["The bill, please", "Račun, molim"],"x":["Dinner with nine teammates. The waiter puts the bill in front of you, and {name} suddenly studies the ceiling lamps.", "Večera sa devet saigrača. Konobar stavlja račun ispred tebe, a {name} odjednom proučava lustere."],"c":[
-  ["Pay for everybody", "Plati za sve", "mates+7 money-0.5", "They sing for you on the way home. Out of tune, but with feeling.", "Pevaju ti celim putem. Falš, ali sa osećajem.", {"mem": 1}],
-  ["Split it by ten, to the cent", "Podeli na deset, u cent", "mates+1 money-0.05", "{name} pays in coins. It takes a while.", "{name} plaća u novčićima. To traje."],
-  ["Play a round of rock, paper, scissors", "Papir, kamen, makaze", "mates+5 money-0.1", "The goalkeeper loses. He always chooses rock.", "Gubi golman. Uvek bira kamen."]
- ]},
- {"id":"oldSofa","who":null,"needs":"savings<2","pause":200,"t":["A flea market on Sunday", "Buvljak u nedelju"],"x":["Money is tight. Your neighbour has a stall at the flea market and space for your old things.", "Tesno je sa novcem. Komšija ima tezgu na buvljaku i mesta za tvoje stare stvari."],"c":[
-  ["Sell what you do not need", "Prodaj ono što ti ne treba", "money+0.7 energy-3", "Somebody buys your ice skates and an umbrella as a set.", "Neko kupuje tvoje klizaljke i kišobran u kompletu."],
-  ["Sell signed photos", "Prodaj potpisane slike", "money+0.5 fans+3 fame+0.3", "A lady buys six, \"for the pigeons on the balcony\".", "Jedna gospođa kupuje šest, „protiv golubova na terasi“."],
-  ["Buy a lamp in the shape of a flamingo", "Kupi lampu u obliku flaminga", "money-0.1 calm+3", "It was not the plan. But what a lamp.", "To nije bio plan. Ali kakva lampa."]
- ]},
- {"id":"bonusTeam","who":"mate","needs":"starter season","pause":230,"t":["A bonus for some", "Bonus za neke"],"x":["After the win the club pays a bonus only to those who played. {name} sat on the bench and says that it is fine, with a voice that is not fine.", "Posle pobede klub daje bonus samo onima koji su igrali. {name} je sedeo na klupi i kaže da je u redu, glasom koji nije u redu."],"c":[
-  ["Suggest sharing it with everybody", "Predloži da se podeli svima", "mates+8 money-0.5", "It takes three minutes to persuade the team. It takes the club three weeks.", "Ekipu ubeđuješ tri minuta. Klub tri nedelje.", {"mem": 2}],
-  ["Speak to the director", "Razgovaraj sa direktorom", "mates+4 calm-1", "From next month the bench also gets something: a bonus and blankets.", "Od sledećeg meseca i klupa nešto dobija: bonus i ćebad.", {"chance": 0.6, "mem": 2, "bad": "mates+3 calm-2", "badText": ["The director shows you a spreadsheet. You leave with the spreadsheet.", "Direktor ti pokazuje tabelu. Odlaziš sa tabelom."]}],
-  ["It is the rule", "Takvo je pravilo", "money+0.4 mates-5", "It is. {name} passes you the salt from very far away.", "Jeste. {name} ti dodaje so iz velike daljine.", {"mem": -1}]
- ]},
- {"id":"insurance1","who":null,"needs":"age>=18 fame>=20","pause":350,"t":["Insurance for your knees", "Osiguranje za kolena"],"x":["A company wants to insure your knees. The representative measures them and says \"Oh\".", "Firma želi da ti osigura kolena. Predstavnik ih meri i kaže: „Oh“."],"c":[
-  ["Insure both", "Osiguraj oba", "calm+3 money-0.8", "You get a certificate for each. The left one is worth more.", "Za svako dobijaš potvrdu. Levo vredi više.", {"next": "insurance2", "in": 10}],
-  ["Only the better one", "Samo bolje", "calm+1 money-0.4", "The other knee makes a noise.", "Drugo koleno pravi neki zvuk.", {"next": "insurance2", "in": 10}],
-  ["\"My knees are not for sale\"", "„Moja kolena nisu na prodaju“", "calm+1", "\"Nobody wants to buy them,\" says the man, a little too quickly.", "„Niko ih i ne kupuje“, kaže čovek, malo prebrzo."]
- ]},
- {"id":"insurance2","who":null,"step":true,"t":["The company checks", "Kontrola iz firme"],"x":["The representative is back. In the contract it says that you must not climb trees. He has a photo of you and a cherry tree.", "Predstavnik je opet tu. U ugovoru piše da ne smeš na drvo. Ima sliku na kojoj ste ti i trešnja."],"c":[
-  ["Offer him cherries", "Ponudi mu trešnje", "calm+2", "He eats a kilo and loses the photo.", "Pojede kilogram i gubi sliku."],
-  ["\"That is my brother\"", "„To mi je brat“", "money-0.5 calm-2", "He has a photo of your brother too.", "Ima i sliku tvog brata.", {"chance": 0.6, "bad": "calm+2", "badText": ["He believes you. He insures your brother.", "Veruje ti. Osigurava ti brata."]}]
- ]},
- {"id":"charityAuction","who":null,"needs":"fame>=10","pause":180,"t":["Something for the auction", "Nešto za aukciju"],"x":["The town collects for a new playground and asks you for an object for the auction.", "Grad skuplja za novo igralište i traži od tebe predmet za aukciju."],"c":[
-  ["The boots of your best match", "Kopačke sa najbolje utakmice", "fans+6 calm-1 media+2", "They bring in a swing and half a slide.", "Donose jednu ljuljašku i pola tobogana."],
-  ["A dinner with you", "Večeru sa tobom", "fans+5 energy-2", "Three sisters aged over seventy win. It is the funniest evening of the year.", "Dobijaju tri sestre starije od sedamdeset. Najsmešnije veče u godini."],
-  ["Buy something yourself, for too much", "Sam kupi nešto, preskupo", "money-0.8 fans+7 calm+2", "You now own a wheelbarrow with a plaque. The playground has a roundabout.", "Sada imaš građevinska kolica sa pločicom. Igralište ima vrtešku."]
- ]},
- {"id":"landlord","who":null,"needs":"!house age>=18","pause":190,"t":["Notes on the staircase", "Poruke na stepeništu"],"x":["Somebody in the building writes you notes: \"Whoever dribbles in the corridor at 23.00 will be tackled.\"", "Neko iz zgrade ti piše poruke: „Ko dribla po hodniku u 23h, dobiće klizeći start.“"],"c":[
-  ["Bring everybody cake", "Odnesi svima kolač", "calm+3 money-0.05", "The author is 81 and used to be a full back. He shows you his tackle.", "Autor ima 81 godinu i bio je bek. Pokazuje ti svoj start."],
-  ["Dribble in socks", "Driblaj u čarapama", "calm+1", "The next note says: \"Better. The left foot is still heavy.\"", "Sledeća poruka glasi: „Bolje. Leva je i dalje teška.“"],
-  ["Write back", "Odgovori porukom", "calm+2 fans+1", "It becomes the best correspondence of your life.", "To postaje najbolja prepiska tvog života."]
- ]}
+{
+"id": "wallet",
+"who": null,
+"pause": 200,
+"t": ["A wallet on the pavement", "Novčanik na trotoaru"],
+"x": ["There is a wallet in front of the training ground. Inside: a lot of money, a bus ticket and a photo of a dog.", "Ispred trening centra leži novčanik. Unutra je mnogo novca, karta za autobus i slika psa."],
+"c": [["Find the owner", "Pronađi vlasnika", "fans+5 calm+1 energy-8", "It belongs to a retired train driver. The dog is called Express.", "Pripada penzionisanom mašinovođi. Pas se zove Ekspres."], ["Hand it in at the lost property office", "Odnesi ga u biro za nađene stvari", "calm+2 energy-2", "You fill in a form about the wallet, and one about the form.", "Popunjavaš formular o novčaniku i jedan o formularu."], ["Put up a poster with the dog", "Okači plakat sa psom", "media+3 fans+3 energy-4 calm-1", "Eleven people recognise the dog, nobody the man. In the end the dog comes himself.", "Jedanaest ljudi prepoznaje psa, niko čoveka. Na kraju dolazi pas lično."]]
+},
+{
+"id": "loanFriend1",
+"who": null,
+"needs": "savings>=2",
+"pause": 240,
+"t": ["An old friend needs money", "Starom drugu treba novac"],
+"x": ["A friend from school wants to borrow money for a van. \"I will pay it back, on my mother's pancakes.\"", "Drug iz škole hoće da pozajmi novac za kombi. „Vratiću, tako mi maminih palačinki.“"],
+"c": [["Lend it", "Pozajmi mu", "calm+4 money-0.9", "He hugs you, and drives off in third gear.", "Grli te i odlazi u trećoj brzini.", {"next": "loanFriend2", "in": 14}], ["Buy the van together", "Kupite kombi zajedno", "calm+3 money-0.4 energy-4", "On paper you own the left half.", "Na papiru je leva polovina tvoja.", {"next": "loanFriend2", "in": 14}], ["Friends and money do not mix", "Drugari i novac ne idu zajedno", "agent+3 calm-1", "He nods for a long time. The next message is short.", "Dugo klima glavom. Sledeća poruka je kratka."]]
+},
+{
+"id": "loanFriend2",
+"who": null,
+"step": true,
+"t": ["The van is back", "Kombi se vratio"],
+"x": ["Somebody is hooting outside. Your friend is standing in front of the van with an envelope and a very serious face.", "Neko trubi napolju. Drug stoji ispred kombija sa kovertom i veoma ozbiljnim licem."],
+"c": [["Open the envelope", "Otvori kovertu", "money+1.2 calm+1", "Everything is there, and a little more. On the van it says: \"Removals & Pancakes\".", "Sve je tu i još malo više. Na kombiju piše: „Selidbe i palačinke“.", {"chance": 0.6, "bad": "money+0.2 calm-2", "badText": ["A third of it is there, and an honest letter. He will bring the rest in instalments, and pancakes on Sundays.", "Tu je trećina i iskreno pismo. Ostatak donosi na rate, a palačinke nedeljom."]}], ["Tell him to keep it", "Reci mu da zadrži", "calm+3 agent-1", "He cannot speak. He hoots all the way down the street.", "Ne može da govori. Trubi celom ulicom."]]
+},
+{
+"id": "taxLetter",
+"who": "agent",
+"needs": "age>=18",
+"pause": 200,
+"t": ["A letter with a window", "Pismo sa prozorčićem"],
+"x": ["The tax office has sent a letter. {name} reads it, puts it down and reads it again.", "Stiglo je pismo iz poreske uprave. {name} čita, spušta ga i čita ponovo."],
+"c": [["Pay at once and sleep well", "Plati odmah i mirno spavaj", "calm+3 money-0.4", "They send a thank-you letter, also with a window.", "Šalju zahvalnicu, takođe sa prozorčićem."], ["Go through all the papers together", "Prođite zajedno kroz sve papire", "money+0.9 agent+3 energy-4", "The mistake was theirs. {name} dances around the desk.", "Greška je bila njihova. {name} pleše oko stola.", {"mem": 2, "chance": 0.55, "on": "agent", "bad": "money-0.7 agent+2 energy-4 calm-1", "badText": ["The mistake was in shoebox number four. You pay, but now everything is in order.", "Greška je bila u četvrtoj kutiji od cipela. Plaćaš, ali sada je sve u redu."]}], ["Put it in the drawer", "Stavi ga u fioku", "calm+5", "It turns out that it was an advertisement for windows.", "Ispostavlja se da je to bila reklama za prozore.", {"mem": -1, "chance": 0.6, "bad": "money-0.9 agent-3 calm-1", "badText": ["The next letter has two little windows.", "Sledeće pismo ima dva prozorčića."]}]]
+},
+{
+"id": "lottery",
+"who": null,
+"pause": 230,
+"t": ["The ticket behind the fridge", "Listić iza frižidera"],
+"x": ["Behind the fridge you find a lottery ticket from last year. The numbers are your shirt number, five times.", "Iza frižidera nalaziš prošlogodišnji listić. Brojevi su tvoj broj sa dresa, pet puta."],
+"c": [["Check it", "Proveri ga", "money+1.6 calm+1", "Three of the five were right. You buy the fridge a magnet.", "Tri od pet su tačna. Kupuješ frižideru magnet.", {"chance": 0.3, "bad": "calm-2", "badText": ["Nothing. But behind the fridge there was also the missing spoon.", "Ništa. Ali iza frižidera je bila i nestala kašika."]}], ["Leave it there for luck", "Ostavi ga tu za sreću", "calm+1", "As long as you do not check, you may have won.", "Dok ne proveriš, možda si dobio."]]
+},
+{
+"id": "salesman",
+"who": null,
+"needs": "savings>=3",
+"pause": 170,
+"t": ["The man with the case", "Čovek sa koferom"],
+"x": ["A gentleman in a very good suit offers you a share in a bridge. It is \"almost built\".", "Gospodin u veoma dobrom odelu nudi ti udeo u mostu. Most je „skoro izgrađen“."],
+"c": [["Ask to see the bridge", "Traži da vidiš most", "calm+2 energy-1", "He looks at his watch and must go urgently, over the old bridge.", "Gleda na sat i mora hitno da ode, preko starog mosta."], ["Invest a little", "Uloži malo", "money-1 calm-1", "You own a very nice document. The river declines to comment.", "Imaš veoma lep dokument. Reka ne daje izjave.", {"chance": 0.8, "bad": "money+4 calm+1", "badText": ["Against all reason the bridge is built. A bench on it has your name.", "Protivno svakom razumu, most je izgrađen. Jedna klupa na njemu nosi tvoje ime."]}], ["Call your agent", "Pozovi agenta", "agent+4 money-0.1", "Your agent already owns three such bridges.", "Tvoj agent već ima tri takva mosta."]]
+},
+{
+"id": "raffle",
+"who": "mate",
+"needs": "season",
+"pause": 140,
+"t": ["Raffle of the supporters", "Navijačka tombola"],
+"x": ["The supporters' club raffles a ham. {name} has bought forty tickets and asks you to buy the other sixty.", "Navijači izvlače šunku. {name} je kupio četrdeset listića i traži da kupiš ostalih šezdeset."],
+"c": [["All sixty", "Svih šezdeset", "mates+5 fans+3 money-0.6", "The two of you win the ham. It is the size of a goalkeeper.", "Vas dvojica dobijate šunku. Velika je kao golman."], ["One, like everybody", "Jedan, kao svi", "fans+2 mates-2", "You win. {name} does not speak to you until Tuesday.", "Dobijaš. {name} ne razgovara sa tobom do utorka.", {"chance": 0.2, "bad": "mates+3 fans+1 calm-1", "badText": ["{name} wins. Everybody gets a slice.", "Dobija {name}. Svako dobija po parče."]}], ["Donate a signed shirt instead", "Umesto toga pokloni potpisan dres", "fans+6 mates-2", "It hangs between two hams and looks important.", "Visi između dve šunke i deluje važno."]]
+},
+{
+"id": "trainerBet",
+"who": "mate",
+"pause": 130,
+"t": ["Ten times the crossbar", "Deset puta prečka"],
+"x": ["{name} bets one day of car washing that you cannot hit the crossbar three times out of ten.", "{name} se kladi u jedan dan pranja kola da ne možeš tri puta od deset da pogodiš prečku."],
+"c": [["Accept", "Prihvati", "mates+6 calm+1 energy-2", "Four times! He washes your bicycle, very carefully.", "Četiri puta! Pere ti bicikl, veoma pažljivo.", {"chance": 0.55, "on": "calm", "bad": "mates+2 calm-2 energy-4", "badText": ["Two and a half. You wash his car and find eleven parking tickets.", "Dva i po. Pereš mu auto i nalaziš jedanaest kazni za parking."]}], ["Raise the stake: washing the team bus", "Povisi ulog: pranje klupskog autobusa", "mates+8 energy-13", "You both miss everything. You both wash. The driver supervises.", "Obojica promašujete sve. Obojica perete. Vozač nadgleda.", {"mem": 1}], ["Do not bet", "Nemoj da se kladiš", "calm+2 coach+1 mates-2", "He tries it himself and hits the camera.", "Sam pokušava i pogađa kameru."]]
+},
+{
+"id": "expensiveDinner",
+"who": "mate",
+"needs": "starter",
+"pause": 150,
+"t": ["The bill, please", "Račun, molim"],
+"x": ["Dinner with nine teammates. The waiter puts the bill in front of you, and {name} suddenly studies the ceiling lamps.", "Večera sa devet saigrača. Konobar stavlja račun ispred tebe, a {name} odjednom proučava lustere."],
+"c": [["Pay for everybody", "Plati za sve", "mates+9 money-0.9", "They sing for you on the way home. Out of tune, but with feeling.", "Pevaju ti celim putem. Falš, ali sa osećajem.", {"mem": 1}], ["Split it by ten, to the cent", "Podeli na deset, u cent", "calm+2 mates-1 money-0.1", "{name} pays in coins. It takes a while.", "{name} plaća u novčićima. To traje."], ["Play a round of rock, paper, scissors", "Papir, kamen, makaze", "mates+5 money-0.1", "The goalkeeper loses. He always chooses rock.", "Gubi golman. Uvek bira kamen.", {"chance": 0.75, "bad": "money-0.9 mates+6 calm-2", "badText": ["You always choose scissors. The goalkeeper knows that.", "Uvek biraš makaze. Golman to zna."]}]]
+},
+{
+"id": "oldSofa",
+"who": null,
+"needs": "savings<2",
+"pause": 200,
+"t": ["A flea market on Sunday", "Buvljak u nedelju"],
+"x": ["Money is tight. Your neighbour has a stall at the flea market and space for your old things.", "Tesno je sa novcem. Komšija ima tezgu na buvljaku i mesta za tvoje stare stvari."],
+"c": [["Sell what you do not need", "Prodaj ono što ti ne treba", "money+0.9 energy-7", "Somebody buys your ice skates and an umbrella as a set.", "Neko kupuje tvoje klizaljke i kišobran u kompletu."], ["Sell signed photos", "Prodaj potpisane slike", "money+0.7 calm-1", "A lady buys six, \"for the pigeons on the balcony\".", "Jedna gospođa kupuje šest, „protiv golubova na terasi“."], ["Buy a lamp in the shape of a flamingo", "Kupi lampu u obliku flaminga", "calm+3 money-0.2", "It was not the plan. But what a lamp.", "To nije bio plan. Ali kakva lampa."]]
+},
+{
+"id": "bonusTeam",
+"who": "mate",
+"needs": "starter season",
+"pause": 230,
+"t": ["A bonus for some", "Bonus za neke"],
+"x": ["After the win the club pays a bonus only to those who played. {name} sat on the bench and says that it is fine, with a voice that is not fine.", "Posle pobede klub daje bonus samo onima koji su igrali. {name} je sedeo na klupi i kaže da je u redu, glasom koji nije u redu."],
+"c": [["Suggest sharing it with everybody", "Predloži da se podeli svima", "mates+9 money-0.9", "It takes three minutes to persuade the team. It takes the club three weeks.", "Ekipu ubeđuješ tri minuta. Klub tri nedelje.", {"mem": 2}], ["Speak to the director", "Razgovaraj sa direktorom", "mates+8 calm-1", "From next month the bench also gets something: a bonus and blankets.", "Od sledećeg meseca i klupa nešto dobija: bonus i ćebad.", {"mem": 2, "chance": 0.6, "bad": "mates+2 coach-4 calm-3", "badText": ["The director shows you a spreadsheet. You leave with the spreadsheet.", "Direktor ti pokazuje tabelu. Odlaziš sa tabelom."]}], ["It is the rule", "Takvo je pravilo", "money+0.9 coach+1 mates-4", "It is. {name} passes you the salt from very far away.", "Jeste. {name} ti dodaje so iz velike daljine.", {"mem": -1}]]
+},
+{
+"id": "insurance1",
+"who": null,
+"needs": "age>=18 fame>=20",
+"pause": 350,
+"t": ["Insurance for your knees", "Osiguranje za kolena"],
+"x": ["A company wants to insure your knees. The representative measures them and says \"Oh\".", "Firma želi da ti osigura kolena. Predstavnik ih meri i kaže: „Oh“."],
+"c": [["Insure both", "Osiguraj oba", "calm+4 money-0.6", "You get a certificate for each. The left one is worth more.", "Za svako dobijaš potvrdu. Levo vredi više.", {"next": "insurance2", "in": 10}], ["Only the better one", "Samo bolje", "calm+2 money-0.2", "The other knee makes a noise.", "Drugo koleno pravi neki zvuk.", {"next": "insurance2", "in": 10}], ["\"My knees are not for sale\"", "„Moja kolena nisu na prodaju“", "fans+2 calm+1 agent-1", "\"Nobody wants to buy them,\" says the man, a little too quickly.", "„Niko ih i ne kupuje“, kaže čovek, malo prebrzo."]]
+},
+{
+"id": "insurance2",
+"who": null,
+"step": true,
+"t": ["The company checks", "Kontrola iz firme"],
+"x": ["The representative is back. In the contract it says that you must not climb trees. He has a photo of you and a cherry tree.", "Predstavnik je opet tu. U ugovoru piše da ne smeš na drvo. Ima sliku na kojoj ste ti i trešnja."],
+"c": [["Offer him cherries", "Ponudi mu trešnje", "calm+3", "He eats a kilo and loses the photo.", "Pojede kilogram i gubi sliku.", {"chance": 0.7, "on": "calm", "bad": "calm-2 money-0.3", "badText": ["He also has a picture of the cherries.", "Ima i sliku trešanja."]}], ["\"That is my brother\"", "„To mi je brat“", "money-0.5 calm-2", "He has a photo of your brother too.", "Ima i sliku tvog brata.", {"chance": 0.45, "bad": "calm+6", "badText": ["He believes you. He insures your brother.", "Veruje ti. Osigurava ti brata."]}]]
+},
+{
+"id": "charityAuction",
+"who": null,
+"needs": "fame>=10",
+"pause": 180,
+"t": ["Something for the auction", "Nešto za aukciju"],
+"x": ["The town collects for a new playground and asks you for an object for the auction.", "Grad skuplja za novo igralište i traži od tebe predmet za aukciju."],
+"c": [["The boots of your best match", "Kopačke sa najbolje utakmice", "fans+7 calm-2", "They bring in a swing and half a slide.", "Donose jednu ljuljašku i pola tobogana."], ["A dinner with you", "Večeru sa tobom", "fans+5 energy-6", "Three sisters aged over seventy win. It is the funniest evening of the year.", "Dobijaju tri sestre starije od sedamdeset. Najsmešnije veče u godini."], ["Buy something yourself, for too much", "Sam kupi nešto, preskupo", "fans+9 money-0.9", "You now own a wheelbarrow with a plaque. The playground has a roundabout.", "Sada imaš građevinska kolica sa pločicom. Igralište ima vrtešku."]]
+},
+{
+"id": "landlord",
+"who": null,
+"needs": "!house age>=18",
+"pause": 190,
+"t": ["Notes on the staircase", "Poruke na stepeništu"],
+"x": ["Somebody in the building writes you notes: \"Whoever dribbles in the corridor at 23.00 will be tackled.\"", "Neko iz zgrade ti piše poruke: „Ko dribla po hodniku u 23h, dobiće klizeći start.“"],
+"c": [["Bring everybody cake", "Odnesi svima kolač", "calm+3 money-0.1 energy-2", "The author is 81 and used to be a full back. He shows you his tackle.", "Autor ima 81 godinu i bio je bek. Pokazuje ti svoj start."], ["Dribble in socks", "Driblaj u čarapama", "coach+4 calm-1", "The next note says: \"Better. The left foot is still heavy.\"", "Sledeća poruka glasi: „Bolje. Leva je i dalje teška.“"], ["Write back", "Odgovori porukom", "calm+3 fans+1", "It becomes the best correspondence of your life.", "To postaje najbolja prepiska tvog života.", {"chance": 0.65, "bad": "energy-6 calm-2", "badText": ["The answer comes at 23h. By ball.", "Odgovor stiže u 23h. Loptom."]}]]
+}
 ]

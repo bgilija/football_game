@@ -1,55 +1,99 @@
 [
- {"id":"mascot","who":null,"needs":"season !youth","pause":150,"t":["The mascot is ill", "Maskota je bolesna"],"x":["The man inside the club mascot has a fever. Kick-off is in an hour, you are not in the team today, and the costume is free.", "Čovek iz maskote ima temperaturu. Utakmica je za sat vremena, ti danas ne igraš, a kostim je slobodan."],"c":[
-  ["Put on the head", "Stavi glavu", "fans+8 mates+3 energy-4", "It is hot, dark and wonderful. A child tells you a secret.", "Vruće je, mračno i divno. Jedno dete ti poverava tajnu."],
-  ["Find a volunteer", "Nađi dobrovoljca", "fans+2", "The accountant of the club has been waiting for this for twenty years.", "Računovođa kluba čeka ovo dvadeset godina."],
-  ["Leave the head on an empty chair", "Ostavi glavu na praznoj stolici", "fans+1 calm+1", "It sits there all match long and watches critically.", "Sedi tu celu utakmicu i kritički posmatra."]
- ]},
- {"id":"oldFan1","who":null,"needs":"weeks>=15","pause":290,"t":["Seat 12, row 7", "Red 7, sedište 12"],"x":["For fifty-eight years the same lady has been sitting in row seven. On Saturday her seat was empty.", "Pedeset osam godina ista gospođa sedi u sedmom redu. U subotu je njeno mesto bilo prazno."],"c":[
-  ["Ask where she is", "Raspitaj se gde je", "calm+2 fans+3", "She has broken her hip and listens to the matches through the open window.", "Slomila je kuk i sluša utakmice kroz otvoren prozor.", {"next": "oldFan2", "in": 1}],
-  ["Put flowers on the seat", "Stavi cveće na sedište", "fans+4", "On Monday somebody rings: \"I am not dead, young man. Come for tea.\"", "U ponedeljak zvoni telefon: „Nisam umrla, mladiću. Dođite na čaj.“", {"next": "oldFan2", "in": 1}]
- ]},
- {"id":"oldFan2","who":null,"step":true,"t":["Tea by the window", "Čaj pored prozora"],"x":["She lives opposite the stadium. From her armchair you can see exactly one corner flag. \"It is enough,\" she says.", "Živi preko puta stadiona. Iz njene fotelje vidi se tačno jedna korner zastavica. „Dovoljno je“, kaže."],"c":[
-  ["Take every corner on her side", "Svaki korner izvodi sa njene strane", "fans+5 calm+5", "On Saturday a curtain moves whenever the ball lies there.", "U subotu se zavesa pomera kad god je lopta tamo."],
-  ["Carry her to the stadium in a chair", "Prenesite je na stadion u stolici", "fans+8 mates+4 energy-3", "Four players, one queen. She points out the way with her umbrella.", "Četiri igrača, jedna kraljica. Kišobranom pokazuje put."]
- ]},
- {"id":"floodlight","who":null,"needs":"season late","pause":260,"t":["Darkness in the 80th minute", "Mrak u 80. minutu"],"x":["The floodlights fail. Twenty thousand people switch on their phones. The referee asks the captains, and you are standing next to them.", "Gase se reflektori. Dvadeset hiljada ljudi pali telefone. Sudija pita kapitene, a ti stojiš pored njih."],"c":[
-  ["Play on in the light of the phones", "Nastavite uz svetlo telefona", "fans+7 calm+1 energy-2", "It is the most beautiful ten minutes of the season. Nobody sees the ball.", "Najlepših deset minuta sezone. Loptu niko ne vidi."],
-  ["Wait and sing", "Čekajte i pevajte", "fans+5 calm+3", "The electrician finds the switch only at the third verse, on purpose.", "Električar nalazi prekidač tek kod treće strofe, namerno."],
-  ["Suggest finishing tomorrow", "Predloži da se završi sutra", "fans-2 energy+3", "You meet at ten in the morning, half of them in pyjamas.", "Okupljate se u deset ujutru, polovina u pidžamama."]
- ]},
- {"id":"ballBoy","who":null,"needs":"season !youth","pause":170,"t":["The ball boy has cramp", "Dečak za lopte ima grč"],"x":["A ball boy has got cramp from excitement. He looks at you as if he had let the team down.", "Jedan od dečaka koji dodaju lopte dobio je grč od uzbuđenja. Gleda te kao da je izneverio tim."],"c":[
-  ["Stretch his leg in front of everybody", "Istegni mu nogu pred svima", "fans+6 calm+2", "Applause. He asks to be substituted properly, with a board.", "Aplauz. Traži da ga zamene kako treba, sa tablom."],
-  ["Give him your water bottle", "Daj mu svoju flašicu", "fans+3", "He never drinks it. It stands on his shelf.", "Nikad je ne otvara. Stoji mu na polici."],
-  ["Fetch the balls yourself for five minutes", "Pet minuta sam dodavaj lopte", "fans+5 energy-2 coach-1", "You are quicker than the regulations allow.", "Brži si nego što pravila dozvoljavaju."]
- ]},
- {"id":"newSong1","who":null,"needs":"season fans>=50","pause":310,"t":["They are singing something new", "Pevaju nešto novo"],"x":["The fans have written a song about you. It rhymes your name with a vegetable.", "Navijači su napisali pesmu o tebi. Tvoje ime se rimuje sa jednim povrćem."],"c":[
-  ["Learn it by heart", "Nauči je napamet", "fans+5 calm+3", "You sing it under the shower. The team sings the second part.", "Pevaš je pod tušem. Tim peva drugi glas.", {"next": "newSong2", "in": 4}],
-  ["Suggest a second verse", "Predloži drugu strofu", "fans+6", "There is a committee. It meets on Thursdays.", "Postoji odbor. Sastaje se četvrtkom.", {"next": "newSong2", "in": 4}],
-  ["Ask for another vegetable", "Zatraži drugo povrće", "fans+2 calm+1", "After long talks you are now a pumpkin.", "Posle dugih pregovora sada si bundeva."]
- ]},
- {"id":"newSong2","who":null,"step":true,"t":["Vegetables from the stand", "Povrće sa tribina"],"x":["On Saturday they throw the vegetable from the song, out of pure love. The kick-off is delayed.", "U subotu bacaju povrće iz pesme, iz čiste ljubavi. Početak utakmice kasni."],"c":[
-  ["Collect it and cook soup for all", "Skupi ga i skuvaj svima supu", "fans+8 energy-2 calm+2", "A pot as big as the centre circle. The referee has a second helping.", "Lonac veliki kao centralni krug. Sudija uzima repete."],
-  ["Juggle with three pieces", "Žongliraj sa tri komada", "fans+6 fame+0.5", "You drop one. A dog had been waiting for exactly that.", "Ispada ti jedan. Neki pas je čekao baš to."],
-  ["Ask over the loudspeaker for calm", "Zamoli preko razglasa za mir", "coach+2 fans-1", "They stop. They sing it instead, very, very slowly.", "Prestaju. Umesto toga je pevaju, veoma, veoma polako."]
- ]},
- {"id":"derbyWeek","who":"mate","needs":"season late !youth","pause":60,"t":["Derby week", "Nedelja pred derbi"],"x":["On the way to training the baker, the postman and a grandmother tell you the same thing: \"You may lose any match. Just not this one.\"", "Na putu do treninga pekar, poštar i jedna baka ti kažu isto: „Možete da izgubite svaku, samo ovu ne.“"],"c":[
-  ["Promise them a win", "Obećaj im pobedu", "fans+6 calm-3", "{name} hears it and turns pale. The baker writes it on the door.", "{name} to čuje i prebledi. Pekar to piše na vrata."],
-  ["\"We will run until we drop\"", "„Trčaćemo dok ne padnemo“", "fans+4 coach+2", "The postman nods. He knows about running.", "Poštar klima glavom. On se razume u trčanje."],
-  ["Take a detour until Saturday", "Do subote idi zaobilaznim putem", "calm+3 fans-1", "On the detour lives the rival's kit man. He is quite nice.", "Na tom putu živi rivalov ekonom. Sasvim je prijatan."]
- ]},
- {"id":"snowPitch","who":null,"needs":"winter","pause":230,"t":["Snow on the pitch", "Sneg na terenu"],"x":["It has snowed all night. The groundsman stands before a white field, and his shovel feels like a teaspoon.", "Celu noć je padao sneg. Održavalac stoji ispred belog polja, a lopata mu izgleda kao kašičica."],"c":[
-  ["Shovel with him", "Čisti sa njim", "fans+5 energy-6 calm+2", "After an hour three hundred people with shovels are there. The lines are perfect.", "Posle sat vremena tu je trista ljudi sa lopatama. Linije su savršene."],
-  ["Build a snowman in the goal", "Napravi Sneška na golu", "fans+4 calm+4 energy-1", "He keeps a clean sheet until Tuesday.", "Do utorka ne prima gol."],
-  ["Go back to bed", "Vrati se u krevet", "energy+4 fans-1", "You dream of a green pitch. You wake up rested.", "Sanjaš zelen teren. Budiš se odmoran."]
- ]},
- {"id":"museumShelf","who":null,"needs":"seasons>=3","pause":340,"t":["Something for the club museum", "Nešto za klupski muzej"],"x":["The club museum has one free shelf and asks you for something \"that says who you are\".", "U klupskom muzeju je jedna polica slobodna. Traže od tebe nešto „što govori ko si“."],"c":[
-  ["Your first shin pads", "Prvi štitnici", "fans+4 calm+3", "Two pieces of cardboard with drawings of lions. People stand there for a long time.", "Dva kartona sa nacrtanim lavovima. Ljudi dugo stoje ispred njih."],
-  ["Your alarm clock", "Budilnik", "coach+4 fans+2", "The coach comes once a week and salutes it.", "Trener dolazi jednom nedeljno i pozdravlja ga."],
-  ["The bill for eleven broken windows", "Račun za jedanaest razbijenih prozora", "fans+5 family+2 calm+1", "Your father has kept it all these years. Framed.", "Otac ga je čuvao svih ovih godina. Uramljen."]
- ]},
- {"id":"refereeCoffee","who":null,"needs":"season !youth","pause":210,"t":["The referee at the next table", "Sudija za susednim stolom"],"x":["In the café the referee who did not give you a penalty is sitting at the next table. He is trying to open a bag of sugar.", "U kafiću za susednim stolom sedi sudija koji ti nije svirao penal. Pokušava da otvori kesicu šećera."],"c":[
-  ["Help him with the sugar", "Pomozi mu sa šećerom", "calm+4 media+1", "\"It was one,\" he says into his cup. That is all, and it is a lot.", "„Bio je penal“, kaže u šoljicu. To je sve, i to je mnogo."],
-  ["Whistle and show him a card", "Zazviždi i pokaži mu karton", "fans+4 calm+1", "It is a loyalty card for coffee. He accepts the decision.", "To je kartica za desetu kafu. Prihvata odluku."],
-  ["Move to another table", "Pređi za drugi sto", "calm-1", "There sits the linesman.", "Tamo sedi linijski sudija."]
- ]}
+{
+"id": "mascot",
+"who": null,
+"needs": "season !youth",
+"pause": 150,
+"t": ["The mascot is ill", "Maskota je bolesna"],
+"x": ["The man inside the club mascot has a fever. Kick-off is in an hour, you are not in the team today, and the costume is free.", "Čovek iz maskote ima temperaturu. Utakmica je za sat vremena, ti danas ne igraš, a kostim je slobodan."],
+"c": [["Put on the head", "Stavi glavu", "fans+9 mates+1 energy-12", "It is hot, dark and wonderful. A child tells you a secret.", "Vruće je, mračno i divno. Jedno dete ti poverava tajnu.", {"chance": 0.75, "bad": "fans+4 energy-16 calm-2", "badText": ["You cannot see anything. Neither did the advertising board.", "Ne vidiš ništa. Nije te videla ni reklama."]}], ["Find a volunteer", "Nađi dobrovoljca", "mates+3 energy-1", "The accountant of the club has been waiting for this for twenty years.", "Računovođa kluba čeka ovo dvadeset godina."], ["Leave the head on an empty chair", "Ostavi glavu na praznoj stolici", "energy+6 calm+1 fans-1", "It sits there all match long and watches critically.", "Sedi tu celu utakmicu i kritički posmatra."]]
+},
+{
+"id": "oldFan1",
+"who": null,
+"needs": "weeks>=15",
+"pause": 290,
+"t": ["Seat 12, row 7", "Red 7, sedište 12"],
+"x": ["For fifty-eight years the same lady has been sitting in row seven. On Saturday her seat was empty.", "Pedeset osam godina ista gospođa sedi u sedmom redu. U subotu je njeno mesto bilo prazno."],
+"c": [["Ask where she is", "Raspitaj se gde je", "fans+4 energy-3", "She has broken her hip and listens to the matches through the open window.", "Slomila je kuk i sluša utakmice kroz otvoren prozor.", {"next": "oldFan2", "in": 1}], ["Put flowers on the seat", "Stavi cveće na sedište", "fans+4 money-0.1", "On Monday somebody rings: \"I am not dead, young man. Come for tea.\"", "U ponedeljak zvoni telefon: „Nisam umrla, mladiću. Dođite na čaj.“", {"next": "oldFan2", "in": 1}]]
+},
+{
+"id": "oldFan2",
+"who": null,
+"step": true,
+"t": ["Tea by the window", "Čaj pored prozora"],
+"x": ["She lives opposite the stadium. From her armchair you can see exactly one corner flag. \"It is enough,\" she says.", "Živi preko puta stadiona. Iz njene fotelje vidi se tačno jedna korner zastavica. „Dovoljno je“, kaže."],
+"c": [["Take every corner on her side", "Svaki korner izvodi sa njene strane", "fans+5 calm+2 coach-4", "On Saturday a curtain moves whenever the ball lies there.", "U subotu se zavesa pomera kad god je lopta tamo."], ["Carry her to the stadium in a chair", "Prenesite je na stadion u stolici", "fans+7 mates+2 energy-14", "Four players, one queen. She points out the way with her umbrella.", "Četiri igrača, jedna kraljica. Kišobranom pokazuje put."]]
+},
+{
+"id": "floodlight",
+"who": null,
+"needs": "season late",
+"pause": 260,
+"t": ["Darkness in the 80th minute", "Mrak u 80. minutu"],
+"x": ["The floodlights fail. Twenty thousand people switch on their phones. The referee asks the captains, and you are standing next to them.", "Gase se reflektori. Dvadeset hiljada ljudi pali telefone. Sudija pita kapitene, a ti stojiš pored njih."],
+"c": [["Play on in the light of the phones", "Nastavite uz svetlo telefona", "fans+7 energy-5", "It is the most beautiful ten minutes of the season. Nobody sees the ball.", "Najlepših deset minuta sezone. Loptu niko ne vidi.", {"chance": 0.7, "bad": "energy-12 fans+4 calm-1", "badText": ["Somebody finds the post. With your shin.", "Neko nalazi stativu. Tvojom cevanicom."]}], ["Wait and sing", "Čekajte i pevajte", "fans+4 energy-3", "The electrician finds the switch only at the third verse, on purpose.", "Električar nalazi prekidač tek kod treće strofe, namerno."], ["Suggest finishing tomorrow", "Predloži da se završi sutra", "energy+9 coach+2 fans-3", "You meet at ten in the morning, half of them in pyjamas.", "Okupljate se u deset ujutru, polovina u pidžamama."]]
+},
+{
+"id": "ballBoy",
+"who": null,
+"needs": "season !youth",
+"pause": 170,
+"t": ["The ball boy has cramp", "Dečak za lopte ima grč"],
+"x": ["A ball boy has got cramp from excitement. He looks at you as if he had let the team down.", "Jedan od dečaka koji dodaju lopte dobio je grč od uzbuđenja. Gleda te kao da je izneverio tim."],
+"c": [["Stretch his leg in front of everybody", "Istegni mu nogu pred svima", "fans+6 coach-2", "Applause. He asks to be substituted properly, with a board.", "Aplauz. Traži da ga zamene kako treba, sa tablom."], ["Give him your water bottle", "Daj mu svoju flašicu", "fans+3 energy-1", "He never drinks it. It stands on his shelf.", "Nikad je ne otvara. Stoji mu na polici."], ["Fetch the balls yourself for five minutes", "Pet minuta sam dodavaj lopte", "fans+6 energy-3", "You are quicker than the regulations allow.", "Brži si nego što pravila dozvoljavaju.", {"chance": 0.7, "bad": "coach-4 energy-5 fans+2", "badText": ["You are so quick that the opponents score.", "Toliko si brz da protivnici daju gol."]}]]
+},
+{
+"id": "newSong1",
+"who": null,
+"needs": "season fans>=50",
+"pause": 310,
+"t": ["They are singing something new", "Pevaju nešto novo"],
+"x": ["The fans have written a song about you. It rhymes your name with a vegetable.", "Navijači su napisali pesmu o tebi. Tvoje ime se rimuje sa jednim povrćem."],
+"c": [["Learn it by heart", "Nauči je napamet", "mates+3 fans+2 calm-1", "You sing it under the shower. The team sings the second part.", "Pevaš je pod tušem. Tim peva drugi glas.", {"next": "newSong2", "in": 4}], ["Suggest a second verse", "Predloži drugu strofu", "fans+7 calm-1", "There is a committee. It meets on Thursdays.", "Postoji odbor. Sastaje se četvrtkom.", {"chance": 0.65, "on": "fans", "bad": "fans+1 calm-3", "badText": ["The committee votes. The new vegetable is a turnip.", "Odbor glasa. Novo povrće je repa."], "next": "newSong2", "badNext": "newSong2", "in": 4}], ["Ask for another vegetable", "Zatraži drugo povrće", "calm+3 fans-2", "After long talks you are now a pumpkin.", "Posle dugih pregovora sada si bundeva."]]
+},
+{
+"id": "newSong2",
+"who": null,
+"step": true,
+"t": ["Vegetables from the stand", "Povrće sa tribina"],
+"x": ["On Saturday they throw the vegetable from the song, out of pure love. The kick-off is delayed.", "U subotu bacaju povrće iz pesme, iz čiste ljubavi. Početak utakmice kasni."],
+"c": [["Collect it and cook soup for all", "Skupi ga i skuvaj svima supu", "fans+7 energy-9", "A pot as big as the centre circle. The referee has a second helping.", "Lonac veliki kao centralni krug. Sudija uzima repete."], ["Juggle with three pieces", "Žongliraj sa tri komada", "fans+7 fame+0.4", "You drop one. A dog had been waiting for exactly that.", "Ispada ti jedan. Neki pas je čekao baš to.", {"chance": 0.6, "on": "calm", "bad": "fans+1 calm-4 energy-4", "badText": ["The third one lands on your head. It was a pumpkin.", "Treći pada na tebe. Bila je to bundeva."]}], ["Ask over the loudspeaker for calm", "Zamoli preko razglasa za mir", "coach+5 fans-2", "They stop. They sing it instead, very, very slowly.", "Prestaju. Umesto toga je pevaju, veoma, veoma polako."]]
+},
+{
+"id": "derbyWeek",
+"who": "mate",
+"needs": "season late !youth",
+"pause": 60,
+"t": ["Derby week", "Nedelja pred derbi"],
+"x": ["On the way to training the baker, the postman and a grandmother tell you the same thing: \"You may lose any match. Just not this one.\"", "Na putu do treninga pekar, poštar i jedna baka ti kažu isto: „Možete da izgubite svaku, samo ovu ne.“"],
+"c": [["Promise them a win", "Obećaj im pobedu", "fans+9", "On Monday there is bread for the whole street. {name} can breathe again.", "U ponedeljak ima hleba za celu ulicu. {name} ponovo diše.", {"chance": 0.6, "bad": "fans-3 calm-5", "badText": ["On Monday the baker's door says something else.", "U ponedeljak na pekarevim vratima piše nešto drugo."]}], ["\"We will run until we drop\"", "„Trčaćemo dok ne padnemo“", "coach+3 fans+2 energy-5", "The postman nods. He knows about running.", "Poštar klima glavom. On se razume u trčanje."], ["Take a detour until Saturday", "Do subote idi zaobilaznim putem", "calm+4 fans-3", "On the detour lives the rival's kit man. He is quite nice.", "Na tom putu živi rivalov ekonom. Sasvim je prijatan."]]
+},
+{
+"id": "snowPitch",
+"who": null,
+"needs": "winter",
+"pause": 230,
+"t": ["Snow on the pitch", "Sneg na terenu"],
+"x": ["It has snowed all night. The groundsman stands before a white field, and his shovel feels like a teaspoon.", "Celu noć je padao sneg. Održavalac stoji ispred belog polja, a lopata mu izgleda kao kašičica."],
+"c": [["Shovel with him", "Čisti sa njim", "fans+7 energy-11", "After an hour three hundred people with shovels are there. The lines are perfect.", "Posle sat vremena tu je trista ljudi sa lopatama. Linije su savršene."], ["Build a snowman in the goal", "Napravi Sneška na golu", "calm+3 fans+2 coach-3", "He keeps a clean sheet until Tuesday.", "Do utorka ne prima gol."], ["Go back to bed", "Vrati se u krevet", "energy+13 fans-2", "You dream of a green pitch. You wake up rested.", "Sanjaš zelen teren. Budiš se odmoran."]]
+},
+{
+"id": "museumShelf",
+"who": null,
+"needs": "seasons>=3",
+"pause": 340,
+"t": ["Something for the club museum", "Nešto za klupski muzej"],
+"x": ["The club museum has one free shelf and asks you for something \"that says who you are\".", "U klupskom muzeju je jedna polica slobodna. Traže od tebe nešto „što govori ko si“."],
+"c": [["Your first shin pads", "Prvi štitnici", "fans+5 calm-1", "Two pieces of cardboard with drawings of lions. People stand there for a long time.", "Dva kartona sa nacrtanim lavovima. Ljudi dugo stoje ispred njih."], ["Your alarm clock", "Budilnik", "coach+5 mates-2", "The coach comes once a week and salutes it.", "Trener dolazi jednom nedeljno i pozdravlja ga."], ["The bill for eleven broken windows", "Račun za jedanaest razbijenih prozora", "fans+6 family-3", "Your father has kept it all these years. Framed.", "Otac ga je čuvao svih ovih godina. Uramljen."]]
+},
+{
+"id": "refereeCoffee",
+"who": null,
+"needs": "season !youth",
+"pause": 210,
+"t": ["The referee at the next table", "Sudija za susednim stolom"],
+"x": ["In the café the referee who did not give you a penalty is sitting at the next table. He is trying to open a bag of sugar.", "U kafiću za susednim stolom sedi sudija koji ti nije svirao penal. Pokušava da otvori kesicu šećera."],
+"c": [["Help him with the sugar", "Pomozi mu sa šećerom", "calm+3 fans-1", "\"It was one,\" he says into his cup. That is all, and it is a lot.", "„Bio je penal“, kaže u šoljicu. To je sve, i to je mnogo."], ["Whistle and show him a card", "Zazviždi i pokaži mu karton", "fans+6 calm+1", "It is a loyalty card for coffee. He accepts the decision.", "To je kartica za desetu kafu. Prihvata odluku.", {"chance": 0.55, "on": "fame", "bad": "coach-3 media-1", "badText": ["It was the card for Saturday. He had a second one.", "Bio je to karton za subotu. Imao je i drugi."]}], ["Move to another table", "Pređi za drugi sto", "energy+3 calm+1", "There sits the linesman.", "Tamo sedi linijski sudija."]]
+}
 ]

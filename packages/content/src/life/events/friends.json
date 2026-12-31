@@ -1,64 +1,114 @@
 [
- {"id":"oldTeam1","who":null,"needs":"age>=18 summer","pause":280,"t":["The boys from the yard", "Momci iz dvorišta"],"x":["Your old friends have a tournament on the school pitch, and they are one man short. \"Nobody will recognise you,\" they say.", "Stari drugari igraju turnir na školskom terenu i fali im jedan. „Niko te neće prepoznati“, kažu."],"c":[
-  ["Play with a false moustache", "Igraj sa lažnim brkovima", "calm+4 energy-6 fans+3", "You are recognised after nine seconds. The moustache scores twice.", "Prepoznaju te posle devet sekundi. Brkovi daju dva gola.", {"next": "oldTeam2", "in": 2}],
-  ["Be their coach", "Budi im trener", "calm+3 energy-1", "You draw arrows in the sand. They play as in the old days: everybody forward.", "Crtaš strelice u pesku. Igraju kao nekad: svi napred.", {"next": "oldTeam2", "in": 2}],
-  ["Say no, your contract forbids it", "Odbij, ugovor ti to brani", "calm-2", "They understand. They leave your place free in the photo.", "Razumeju. Na slici ostavljaju tvoje mesto prazno."]
- ]},
- {"id":"oldTeam2","who":null,"step":true,"t":["A cup from a tin can", "Pehar od konzerve"],"x":["You have reached the final. The cup is a bean tin with handles, and everybody wants it more than anything else in the world.", "Stigli ste do finala. Pehar je konzerva od pasulja sa ručkama i svi ga žele više od svega na svetu."],"c":[
-  ["Let the youngest take the last penalty", "Neka poslednji penal šutne najmlađi", "calm+5 fans+4", "He closes his eyes and scores. The tin stands on his bedside table.", "Zatvara oči i pogađa. Konzerva stoji pored njegovog kreveta."],
-  ["Take it yourself", "Šutni ga sam", "calm+2 fans+1", "In. You run a lap of honour around three cars.", "Gol. Trčiš počasni krug oko tri automobila.", {"chance": 0.75, "bad": "calm+1 fans+3", "badText": ["Over the fence, into the garden of Mrs Rose. The ball is still there.", "Preko ograde, u dvorište gospođe Ruže. Lopta je i dalje tamo."]}]
- ]},
- {"id":"karaoke","who":"mate","needs":"!youth","pause":120,"t":["A microphone goes round", "Mikrofon ide ukrug"],"x":["An evening with the team. {name} pushes the microphone into your hand and has already chosen the song. It has very high notes.", "Veče sa ekipom. {name} ti gura mikrofon u ruku i pesmu je već izabrao. Ima veoma visoke tonove."],"c":[
-  ["Sing it to the end", "Otpevaj je do kraja", "mates+6 calm+2 energy-2", "A glass cracks somewhere. Standing ovation.", "Negde puca čaša. Ovacije."],
-  ["Make it a duet", "Neka bude duet", "mates+5", "You sing the low notes, he looks for the high ones. He does not find them.", "Ti pevaš duboke, on traži visoke. Ne nalazi ih.", {"mem": 1}],
-  ["Only dance", "Samo pleši", "mates+3 energy-1", "It would have been better to sing.", "Bolje da si pevao."]
- ]},
- {"id":"hiking","who":"mate","needs":"summer","pause":200,"t":["Up the mountain", "Na planinu"],"x":["{name} knows \"a short walk with a view\". He has a rucksack the size of a wardrobe.", "{name} zna „kratku šetnju sa pogledom“. Ranac mu je veliki kao orman."],"c":[
-  ["Go along", "Kreni sa njim", "mates+7 energy-7 calm+4", "Nine hours. The view is really wonderful, in the dark.", "Devet sati. Pogled je zaista divan, po mraku.", {"mem": 2}],
-  ["Meet him at the top, by cable car", "Sačekaj ga gore, žičarom", "mates+3 calm+2 money-0.05", "You wave to him from above with a sandwich.", "Mašeš mu odozgo sendvičem."],
-  ["Send him a photo of your sofa", "Pošalji mu sliku svog kauča", "energy+4 mates-1", "He sends back a photo of a goat. It looks happier than you.", "Vraća ti sliku koze. Srećnija je od tebe."]
- ]},
- {"id":"gameNight","who":"mate","pause":110,"t":["Controllers and crisps", "Džojstici i čips"],"x":["{name} challenges you on the console. In the game your own card has a pace of only 41.", "{name} te izaziva na konzoli. U igri tvoja kartica ima brzinu samo 41."],"c":[
-  ["Play as yourself", "Izaberi svoj lik", "mates+4 calm+1 energy-2", "You miss an open goal as yourself and complain about your attitude.", "Svojim likom promašuješ prazan gol i žališ se na sopstveni odnos prema igri."],
-  ["Write to the makers", "Piši proizvođaču", "fame+0.5 calm-1", "They answer kindly and give you 42.", "Ljubazno odgovaraju i daju ti 42."],
-  ["One match, then sleep", "Jedan meč, pa na spavanje", "mates+3 energy+1", "You win and go. Nobody has ever left at a better moment.", "Pobeđuješ i odlaziš. Niko nikad nije otišao u boljem trenutku."]
- ]},
- {"id":"secret","who":"mate","needs":"mates>=50","pause":260,"t":["A secret between the lockers", "Tajna između ormarića"],"x":["{name} tells you that he secretly plays the violin and has a concert on Friday. \"If anybody hears of it...\"", "{name} ti otkriva da tajno svira violinu i da u petak ima koncert. „Ako iko sazna...“"],"c":[
-  ["Go alone and keep quiet", "Idi sam i ćuti", "mates+5 calm+3", "He plays wonderfully. You clap so quietly that only he hears it.", "Svira divno. Tapšeš tako tiho da čuje samo on.", {"mem": 3}],
-  ["Persuade him to tell the team", "Ubedi ga da kaže timu", "mates+8", "The whole team sits in row three, in suits. The coach cries.", "Ceo tim sedi u trećem redu, u odelima. Trener plače.", {"chance": 0.7, "mem": 3, "bad": "mates+1 calm-1", "badText": ["He tells them, and turns red. By Monday somebody has brought a triangle.", "Kaže im i pocrveni. Do ponedeljka neko donosi triangl."]}],
-  ["Let it slip at lunch", "Izlani se na ručku", "mates-6", "The fork stops in the air. He plays anyway, but does not look at you.", "Viljuška staje u vazduhu. Ipak nastupa, ali te ne gleda.", {"mem": -3}]
- ]},
- {"id":"moving","who":"mate","needs":"weeks>=8","pause":180,"t":["Fourth floor without a lift", "Četvrti sprat bez lifta"],"x":["{name} is moving house and asks who has time on Sunday. The dressing room becomes very quiet.", "{name} se seli i pita ko ima vremena u nedelju. U svlačionici nastaje velika tišina."],"c":[
-  ["You carry the piano", "Nosi klavir", "mates+7 energy-7", "On the third floor you find out that it belongs to the neighbours.", "Na trećem spratu saznaješ da je komšijski.", {"mem": 2}],
-  ["You bring sandwiches", "Donesi sendviče", "mates+4 money-0.05 energy-1", "You are the most popular person in the staircase.", "Najomiljeniji si na celom stepeništu."],
-  ["Unfortunately your back hurts", "Nažalost, bole te leđa", "mates-4 energy+2", "On Monday you do a somersault in training. Everybody looks.", "U ponedeljak na treningu praviš kolut. Svi gledaju.", {"mem": -1}]
- ]},
- {"id":"oldTeacher","who":null,"pause":230,"t":["A teacher from the old days", "Učiteljica iz starih dana"],"x":["In the bakery you meet your old teacher. She once wrote: \"Would be good if he did not look out of the window.\"", "U pekari srećeš staru učiteljicu. Jednom je napisala: „Bio bi dobar kad ne bi gledao kroz prozor.“"],"c":[
-  ["Tell her what you saw there", "Reci joj šta si tamo gledao", "calm+4 fans+1", "The pitch, of course. She laughs and corrects the mark.", "Teren, naravno. Smeje se i ispravlja ocenu."],
-  ["Invite her to a match", "Pozovi je na utakmicu", "fans+3 calm+3", "She marks the referee: three out of five.", "Sudiji daje trojku."],
-  ["Hide behind the bread", "Sakrij se iza hleba", "calm-1", "\"Sit up straight,\" says a voice. You do.", "„Ispravi se“, kaže glas. Ispravljaš se."]
- ]},
- {"id":"neighbour1","who":null,"pause":240,"t":["The boy from the ground floor", "Dečak iz prizemlja"],"x":["Every evening a boy hits his ball against your wall. He counts aloud and never gets past nineteen.", "Svake večeri dečak šutira loptu u tvoj zid. Broji naglas i nikad ne prelazi devetnaest."],"c":[
-  ["Go down and show him a trick", "Siđi i pokaži mu trik", "calm+3 energy-2 fans+2", "He gets to twenty-three and wakes up the whole house with it.", "Stiže do dvadeset tri i time budi celu zgradu.", {"next": "neighbour2", "in": 8}],
-  ["Count along from the window", "Broj sa njim sa prozora", "calm+2 fans+2", "At twenty you both shout so loudly that the lights go on opposite.", "Na dvadeset obojica vičete tako glasno da se preko puta pale svetla.", {"next": "neighbour2", "in": 8}],
-  ["Ask him to stop at nine", "Zamoli ga da stane u devet", "calm+1", "He stops at nine exactly. In the middle of number fifteen.", "Staje tačno u devet. Usred petnaestog."]
- ]},
- {"id":"neighbour2","who":null,"step":true,"t":["A drawing under the door", "Crtež ispod vrata"],"x":["A drawing has been pushed under your door: you, the boy and a wall that smiles. On the back it says: \"We are moving away on Saturday.\"", "Neko ti je gurnuo crtež ispod vrata: ti, dečak i zid koji se smeši. Pozadi piše: „Selimo se u subotu.“"],"c":[
-  ["Give him your first ball", "Pokloni mu svoju prvu loptu", "calm+3 fans+4", "He counts to one hundred and one. He writes to tell you, from the new wall.", "Broji do sto jedan. Piše ti sa novog zida."],
-  ["Play one last evening with him", "Igraj sa njim još to poslednje veče", "calm+5 energy-3", "The whole building comes down. It becomes nine against eleven, with grandmothers.", "Silazi cela zgrada. Na kraju je devet na jedanaest, sa bakama."]
- ]},
- {"id":"goKart","who":"mate","needs":"age>=18","pause":160,"t":["Small cars, big words", "Mali automobili, velike reči"],"x":["{name} claims that he has never lost a go-kart race. He has brought his own gloves.", "{name} tvrdi da nikad nije izgubio trku u kartingu. Doneo je svoje rukavice."],"c":[
-  ["Race him", "Trkaj se", "mates+5 calm+2", "You win by the length of a glove.", "Pobeđuješ za dužinu rukavice.", {"chance": 0.5, "bad": "mates+6", "badText": ["He wins and drives a lap of honour, then another one. The fuel runs out.", "Pobeđuje i vozi počasni krug, pa još jedan. Nestaje mu goriva."]}],
-  ["Bribe the man with the flag", "Podmiti čoveka sa zastavicom", "mates+4 calm+1", "The flag comes down two laps early. {name} asks for a video replay.", "Zastavica pada dva kruga ranije. {name} traži snimak.", {"mem": 1}]
- ]},
- {"id":"cooking","who":"mate","needs":"!youth","pause":150,"t":["Cooking duel", "Kulinarski duel"],"x":["{name} says that nobody makes a better stew than he does. The physio is the judge and has taken a tablet, just in case.", "{name} kaže da niko ne pravi bolji paprikaš od njega. Fizioterapeut je žiri i za svaki slučaj je popio tabletu."],"c":[
-  ["Accept the challenge", "Prihvati izazov", "mates+6 energy-2", "A draw. Both pots are put outside, and even the pigeons think it over.", "Nerešeno. Oba lonca iznosite napolje, pa se i golubovi premišljaju."],
-  ["Secretly order from the restaurant", "Potajno poruči iz restorana", "mates+3 money-0.1 calm-1", "You win. {name} finds the box and frames it.", "Pobeđuješ. {name} nalazi kutiju i uramljuje je.", {"mem": -1}],
-  ["Praise his before you taste it", "Pohvali njegov pre nego što probaš", "mates+4", "He is moved. You get a second plate. That is the price.", "Dirnut je. Dobijaš još jedan tanjir. To je cena.", {"mem": 1}]
- ]},
- {"id":"penFriend","who":null,"needs":"fame>=10","pause":230,"t":["A letter from far away", "Pismo izdaleka"],"x":["A boy from an island in the ocean writes that he has painted your name on his boat. He asks what grass smells like.", "Dečak sa ostrva u okeanu piše da je na čamcu ispisao tvoje ime. Pita kako miriše trava."],"c":[
-  ["Send him a piece of the pitch in a jar", "Pošalji mu komadić terena u tegli", "fans+5 calm+4", "Months later a photo: the whole village stands around the jar.", "Posle nekoliko meseci stiže slika: celo selo stoji oko tegle."],
-  ["Write him a long letter", "Napiši mu dugo pismo", "calm+3 fans+3", "You describe it on two pages. You had never noticed how good it smells.", "Opisuješ je na dve strane. Nikad ranije nisi primetio koliko lepo miriše."],
-  ["Send a signed card", "Pošalji potpisanu karticu", "fans+2", "It arrives. The question about the grass is still open.", "Stiže. Pitanje o travi i dalje je otvoreno."]
- ]}
+{
+"id": "oldTeam1",
+"who": null,
+"needs": "age>=18 summer",
+"pause": 280,
+"t": ["The boys from the yard", "Momci iz dvorišta"],
+"x": ["Your old friends have a tournament on the school pitch, and they are one man short. \"Nobody will recognise you,\" they say.", "Stari drugari igraju turnir na školskom terenu i fali im jedan. „Niko te neće prepoznati“, kažu."],
+"c": [["Play with a false moustache", "Igraj sa lažnim brkovima", "calm+4 fans+4 energy-9", "You are recognised after nine seconds. The moustache scores twice.", "Prepoznaju te posle devet sekundi. Brkovi daju dva gola.", {"chance": 0.7, "bad": "coach-6 calm+2 energy-9", "badText": ["The moustache falls off in front of the club photographer.", "Brkovi otpadaju pred klupskim fotografom."], "next": "oldTeam2", "badNext": "oldTeam2", "in": 2}], ["Be their coach", "Budi im trener", "calm+3 energy-4", "You draw arrows in the sand. They play as in the old days: everybody forward.", "Crtaš strelice u pesku. Igraju kao nekad: svi napred.", {"next": "oldTeam2", "in": 2}], ["Say no, your contract forbids it", "Odbij, ugovor ti to brani", "coach+4 calm-1", "They understand. They leave your place free in the photo.", "Razumeju. Na slici ostavljaju tvoje mesto prazno."]]
+},
+{
+"id": "oldTeam2",
+"who": null,
+"step": true,
+"t": ["A cup from a tin can", "Pehar od konzerve"],
+"x": ["You have reached the final. The cup is a bean tin with handles, and everybody wants it more than anything else in the world.", "Stigli ste do finala. Pehar je konzerva od pasulja sa ručkama i svi ga žele više od svega na svetu."],
+"c": [["Let the youngest take the last penalty", "Neka poslednji penal šutne najmlađi", "fans+5 calm-1", "He closes his eyes and scores. The tin stands on his bedside table.", "Zatvara oči i pogađa. Konzerva stoji pored njegovog kreveta."], ["Take it yourself", "Šutni ga sam", "calm+4 fans-1", "In. You run a lap of honour around three cars.", "Gol. Trčiš počasni krug oko tri automobila.", {"chance": 0.75, "on": "calm", "bad": "calm-3 fans+2", "badText": ["Over the fence, into the garden of Mrs Rose. The ball is still there.", "Preko ograde, u dvorište gospođe Ruže. Lopta je i dalje tamo."]}]]
+},
+{
+"id": "karaoke",
+"who": "mate",
+"needs": "!youth",
+"pause": 120,
+"t": ["A microphone goes round", "Mikrofon ide ukrug"],
+"x": ["An evening with the team. {name} pushes the microphone into your hand and has already chosen the song. It has very high notes.", "Veče sa ekipom. {name} ti gura mikrofon u ruku i pesmu je već izabrao. Ima veoma visoke tonove."],
+"c": [["Sing it to the end", "Otpevaj je do kraja", "mates+8 energy-4 calm-1", "A glass cracks somewhere. Standing ovation.", "Negde puca čaša. Ovacije.", {"chance": 0.65, "on": "calm", "bad": "mates+2 calm-3 energy-4", "badText": ["At the chorus the neighbours call. They ask you to stop.", "Na refrenu zovu komšije. Mole te da staneš."]}], ["Make it a duet", "Neka bude duet", "mates+4 energy-3", "You sing the low notes, he looks for the high ones. He does not find them.", "Ti pevaš duboke, on traži visoke. Ne nalazi ih.", {"mem": 1}], ["Only dance", "Samo pleši", "calm+2 mates+2 energy-5", "It would have been better to sing.", "Bolje da si pevao."]]
+},
+{
+"id": "hiking",
+"who": "mate",
+"needs": "summer",
+"pause": 200,
+"t": ["Up the mountain", "Na planinu"],
+"x": ["{name} knows \"a short walk with a view\". He has a rucksack the size of a wardrobe.", "{name} zna „kratku šetnju sa pogledom“. Ranac mu je veliki kao orman."],
+"c": [["Go along", "Kreni sa njim", "mates+8 calm+2 energy-14", "Nine hours. The view is really wonderful, in the dark.", "Devet sati. Pogled je zaista divan, po mraku.", {"mem": 2, "chance": 0.7, "bad": "mates+5 energy-20 calm-1", "badText": ["\"Short\" was yesterday. Today is the other mountain.", "„Kratka“ je bila juče. Danas je druga planina."]}], ["Meet him at the top, by cable car", "Sačekaj ga gore, žičarom", "mates+4 money-0.1", "You wave to him from above with a sandwich.", "Mašeš mu odozgo sendvičem."], ["Send him a photo of your sofa", "Pošalji mu sliku svog kauča", "energy+9 calm+1 mates-2", "He sends back a photo of a goat. It looks happier than you.", "Vraća ti sliku koze. Srećnija je od tebe."]]
+},
+{
+"id": "gameNight",
+"who": "mate",
+"pause": 110,
+"t": ["Controllers and crisps", "Džojstici i čips"],
+"x": ["{name} challenges you on the console. In the game your own card has a pace of only 41.", "{name} te izaziva na konzoli. U igri tvoja kartica ima brzinu samo 41."],
+"c": [["Play as yourself", "Izaberi svoj lik", "mates+6 energy-5", "You miss an open goal as yourself and complain about your attitude.", "Svojim likom promašuješ prazan gol i žališ se na sopstveni odnos prema igri."], ["Write to the makers", "Piši proizvođaču", "fame+0.5 calm+1 mates-1", "They answer kindly and give you 42.", "Ljubazno odgovaraju i daju ti 42."], ["One match, then sleep", "Jedan meč, pa na spavanje", "mates+3 energy+3 calm-1", "You win and go. Nobody has ever left at a better moment.", "Pobeđuješ i odlaziš. Niko nikad nije otišao u boljem trenutku."]]
+},
+{
+"id": "secret",
+"who": "mate",
+"needs": "mates>=50",
+"pause": 260,
+"t": ["A secret between the lockers", "Tajna između ormarića"],
+"x": ["{name} tells you that he secretly plays the violin and has a concert on Friday. \"If anybody hears of it...\"", "{name} ti otkriva da tajno svira violinu i da u petak ima koncert. „Ako iko sazna...“"],
+"c": [["Go alone and keep quiet", "Idi sam i ćuti", "calm+2 mates+2 energy-3", "He plays wonderfully. You clap so quietly that only he hears it.", "Svira divno. Tapšeš tako tiho da čuje samo on.", {"mem": 3}], ["Persuade him to tell the team", "Ubedi ga da kaže timu", "mates+9", "The whole team sits in row three, in suits. The coach cries.", "Ceo tim sedi u trećem redu, u odelima. Trener plače.", {"mem": 3, "chance": 0.7, "on": "mates", "bad": "mates-5 calm-2", "badText": ["He tells them, and turns red. By Monday somebody has brought a triangle.", "Kaže im i pocrveni. Do ponedeljka neko donosi triangl."]}], ["Let it slip at lunch", "Izlani se na ručku", "mates+6 calm-1", "The fork stops in the air. He plays anyway, but does not look at you.", "Viljuška staje u vazduhu. Ipak nastupa, ali te ne gleda.", {"mem": -3}]]
+},
+{
+"id": "moving",
+"who": "mate",
+"needs": "weeks>=8",
+"pause": 180,
+"t": ["Fourth floor without a lift", "Četvrti sprat bez lifta"],
+"x": ["{name} is moving house and asks who has time on Sunday. The dressing room becomes very quiet.", "{name} se seli i pita ko ima vremena u nedelju. U svlačionici nastaje velika tišina."],
+"c": [["You carry the piano", "Nosi klavir", "mates+8 energy-13", "On the third floor you find out that it belongs to the neighbours.", "Na trećem spratu saznaješ da je komšijski.", {"mem": 2}], ["You bring sandwiches", "Donesi sendviče", "mates+5 money-0.2 energy-2", "You are the most popular person in the staircase.", "Najomiljeniji si na celom stepeništu."], ["Unfortunately your back hurts", "Nažalost, bole te leđa", "energy+10 calm+1", "He believes you and brings you a cushion. That is worse.", "Veruje ti i donosi ti jastučić. To je još gore.", {"mem": -1, "chance": 0.6, "on": "mates", "bad": "mates-5 energy+6", "badText": ["On Monday at training you do a somersault. Everybody looks.", "U ponedeljak na treningu praviš kolut. Svi gledaju."]}]]
+},
+{
+"id": "oldTeacher",
+"who": null,
+"pause": 230,
+"t": ["A teacher from the old days", "Učiteljica iz starih dana"],
+"x": ["In the bakery you meet your old teacher. She once wrote: \"Would be good if he did not look out of the window.\"", "U pekari srećeš staru učiteljicu. Jednom je napisala: „Bio bi dobar kad ne bi gledao kroz prozor.“"],
+"c": [["Tell her what you saw there", "Reci joj šta si tamo gledao", "calm+3 fame-0.2", "The pitch, of course. She laughs and corrects the mark.", "Teren, naravno. Smeje se i ispravlja ocenu."], ["Invite her to a match", "Pozovi je na utakmicu", "fans+5 calm-1", "She marks the referee: three out of five.", "Sudiji daje trojku."], ["Hide behind the bread", "Sakrij se iza hleba", "calm+4", "You leave with eleven loaves and without a lecture.", "Izlaziš sa jedanaest hlebova i bez predavanja.", {"chance": 0.5, "bad": "calm-2", "badText": ["\"Stand up straight,\" says a voice. You stand up straight.", "„Ispravi se“, kaže glas. Ispravljaš se."]}]]
+},
+{
+"id": "neighbour1",
+"who": null,
+"pause": 240,
+"t": ["The boy from the ground floor", "Dečak iz prizemlja"],
+"x": ["Every evening a boy hits his ball against your wall. He counts aloud and never gets past nineteen.", "Svake večeri dečak šutira loptu u tvoj zid. Broji naglas i nikad ne prelazi devetnaest."],
+"c": [["Go down and show him a trick", "Siđi i pokaži mu trik", "fans+4 calm+2 energy-8", "He gets to twenty-three and wakes up the whole house with it.", "Stiže do dvadeset tri i time budi celu zgradu.", {"next": "neighbour2", "in": 8}], ["Count along from the window", "Broj sa njim sa prozora", "calm+2 fans+2 energy-4", "At twenty you both shout so loudly that the lights go on opposite.", "Na dvadeset obojica vičete tako glasno da se preko puta pale svetla.", {"next": "neighbour2", "in": 8}], ["Ask him to stop at nine", "Zamoli ga da stane u devet", "energy+6 calm+1 fans-1", "He stops at nine exactly. In the middle of number fifteen.", "Staje tačno u devet. Usred petnaestog."]]
+},
+{
+"id": "neighbour2",
+"who": null,
+"step": true,
+"t": ["A drawing under the door", "Crtež ispod vrata"],
+"x": ["A drawing has been pushed under your door: you, the boy and a wall that smiles. On the back it says: \"We are moving away on Saturday.\"", "Neko ti je gurnuo crtež ispod vrata: ti, dečak i zid koji se smeši. Pozadi piše: „Selimo se u subotu.“"],
+"c": [["Give him your first ball", "Pokloni mu svoju prvu loptu", "fans+6 calm-2", "He counts to one hundred and one. He writes to tell you, from the new wall.", "Broji do sto jedan. Piše ti sa novog zida."], ["Play one last evening with him", "Igraj sa njim još to poslednje veče", "calm+5 energy-9", "The whole building comes down. It becomes nine against eleven, with grandmothers.", "Silazi cela zgrada. Na kraju je devet na jedanaest, sa bakama."]]
+},
+{
+"id": "goKart",
+"who": "mate",
+"needs": "age>=18",
+"pause": 160,
+"t": ["Small cars, big words", "Mali automobili, velike reči"],
+"x": ["{name} claims that he has never lost a go-kart race. He has brought his own gloves.", "{name} tvrdi da nikad nije izgubio trku u kartingu. Doneo je svoje rukavice."],
+"c": [["Race him", "Trkaj se", "mates+7 energy-2", "You win by the length of a glove.", "Pobeđuješ za dužinu rukavice.", {"chance": 0.5, "on": "calm", "bad": "mates+2 calm-3", "badText": ["He wins and drives a lap of honour, then another one. The fuel runs out.", "Pobeđuje i vozi počasni krug, pa još jedan. Nestaje mu goriva."]}], ["Bribe the man with the flag", "Podmiti čoveka sa zastavicom", "mates+7 calm+1", "The flag comes down two laps early. {name} asks for a video replay.", "Zastavica pada dva kruga ranije. {name} traži snimak.", {"mem": 1, "chance": 0.6, "bad": "mates-3 calm-2", "badText": ["The man with the flag is his cousin.", "Čovek sa zastavicom je njegov brat od tetke."]}]]
+},
+{
+"id": "cooking",
+"who": "mate",
+"needs": "!youth",
+"pause": 150,
+"t": ["Cooking duel", "Kulinarski duel"],
+"x": ["{name} says that nobody makes a better stew than he does. The physio is the judge and has taken a tablet, just in case.", "{name} kaže da niko ne pravi bolji paprikaš od njega. Fizioterapeut je žiri i za svaki slučaj je popio tabletu."],
+"c": [["Accept the challenge", "Prihvati izazov", "mates+7 energy-4 calm-1", "A draw. Both pots are put outside, and even the pigeons think it over.", "Nerešeno. Oba lonca iznosite napolje, pa se i golubovi premišljaju.", {"chance": 0.7, "bad": "mates+2 calm-3 energy-4", "badText": ["The physio takes a second tablet. He looks at your pot.", "Fizioterapeut pije i drugu tabletu. Gleda u tvoj lonac."]}], ["Secretly order from the restaurant", "Potajno poruči iz restorana", "calm+3 mates+3 money-0.1", "You win. He asks for the recipe. You promise it for next year.", "Pobeđuješ. On traži recept. Obećavaš ga za sledeću godinu.", {"mem": -1, "chance": 0.55, "bad": "mates-2 money-0.1 calm-2", "badText": ["{name} finds the box and frames it.", "{name} nalazi kutiju i uramljuje je."]}], ["Praise his before you taste it", "Pohvali njegov pre nego što probaš", "mates+5 energy-4", "He is moved. You get a second plate. That is the price.", "Dirnut je. Dobijaš još jedan tanjir. To je cena.", {"mem": 1}]]
+},
+{
+"id": "penFriend",
+"who": null,
+"needs": "fame>=10",
+"pause": 230,
+"t": ["A letter from far away", "Pismo izdaleka"],
+"x": ["A boy from an island in the ocean writes that he has painted your name on his boat. He asks what grass smells like.", "Dečak sa ostrva u okeanu piše da je na čamcu ispisao tvoje ime. Pita kako miriše trava."],
+"c": [["Send him a piece of the pitch in a jar", "Pošalji mu komadić terena u tegli", "fans+6 coach-2", "Months later a photo: the whole village stands around the jar.", "Posle nekoliko meseci stiže slika: celo selo stoji oko tegle."], ["Write him a long letter", "Napiši mu dugo pismo", "calm+3 fans+1 energy-5", "You describe it on two pages. You had never noticed how good it smells.", "Opisuješ je na dve strane. Nikad ranije nisi primetio koliko lepo miriše."], ["Send a signed card", "Pošalji potpisanu karticu", "fans+3 energy+3 calm-1", "It arrives. The question about the grass is still open.", "Stiže. Pitanje o travi i dalje je otvoreno."]]
+}
 ]

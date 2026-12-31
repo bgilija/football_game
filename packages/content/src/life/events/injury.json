@@ -1,60 +1,108 @@
 [
- {"id":"iceBath","who":"mate","needs":"season !injured","pause":120,"t":["The tub with the ice", "Kada sa ledom"],"x":["{name} is sitting in the ice bath and claims that you get used to it. His lips are blue and he speaks in vowels.", "{name} sedi u ledenoj kadi i tvrdi da se čovek navikne. Usne su mu plave i govori samo samoglasnike."],"c":[
-  ["Get in", "Uđi", "mates+4 energy+5 calm-1", "You both sing. Dogs howl in the neighbourhood.", "Obojica pevate. U kraju zavijaju psi."],
-  ["One toe is enough", "Dovoljan je jedan prst", "mates+2 energy+1", "The toe feels ten years younger.", "Prst se oseća deset godina mlađe."],
-  ["Bring him tea and leave", "Donesi mu čaj i idi", "mates+3 calm+1", "The tea freezes. He sucks it like a lolly.", "Čaj se ledi. On ga liže kao sladoled.", {"mem": 1}]
- ]},
- {"id":"boredom","who":null,"needs":"injured","pause":110,"t":["Leg up, ceiling white", "Noga gore, plafon beo"],"x":["Third day on the sofa. You know every crack in the ceiling and have given names to four of them.", "Treći dan na kauču. Znaš svaku pukotinu na plafonu, a četirima si dao ime."],"c":[
-  ["Learn to knit", "Nauči da pleteš", "calm+4 mates+2", "The first scarf has eleven corners. The goalkeeper wears it every day.", "Prvi šal ima jedanaest uglova. Golman ga nosi svaki dan."],
-  ["Watch your old matches", "Gledaj svoje stare utakmice", "calm-1 coach+2", "You shout at yourself: \"Pass!\" You do not listen.", "Vičeš na sebe: „Dodaj!“ Ne slušaš."],
-  ["Call the team during training", "Zovi tim za vreme treninga", "mates+4 coach-1", "They put the phone in goal. You save two.", "Stavljaju telefon na gol. Braniš dva šuta."]
- ]},
- {"id":"crutchRace1","who":"mate","needs":"injured","pause":200,"t":["Race in the corridor", "Trka u hodniku"],"x":["{name} is on crutches too. The hospital corridor is long, freshly polished and empty.", "I {name} je na štakama. Bolnički hodnik je dug, sveže uglancan i prazan."],"c":[
-  ["On your marks", "Na mesta, pozor", "mates+7 calm+3 energy-2", "A photo finish. The head nurse was the finishing line.", "Foto-finiš. Cilj je bila glavna sestra.", {"next": "crutchRace2", "in": 1}],
-  ["Be sensible", "Budi razuman", "calm-1 energy+2", "{name} races against a patient aged seventy and loses.", "{name} se trka sa pacijentom od sedamdeset i gubi."],
-  ["Organise it properly, with categories", "Organizuj to kako treba, po kategorijama", "mates+5 fans+3 calm+3", "Crutches, wheelchairs and tea trolleys. The professor opens the games.", "Štake, invalidska kolica i kolica za čaj. Profesor otvara igre.", {"next": "crutchRace2", "in": 1}]
- ]},
- {"id":"crutchRace2","who":null,"step":true,"t":["The head nurse wants to see you", "Zove te glavna sestra"],"x":["She has both files in her hand and is not smiling. There is a scratch on the new floor.", "U ruci drži oba kartona i ne smeši se. Na novom podu je ogrebotina."],"c":[
-  ["Apologise and polish the floor", "Izvini se i uglancaj pod", "calm+3 energy-2 fans+2", "She watches. At the end she says that her record is 41 seconds.", "Gleda te. Na kraju kaže da je njen rekord 41 sekunda."],
-  ["Challenge her", "Izazovi je", "calm+4 fans+3", "She wins in clogs.", "Pobeđuje u klompama."]
- ]},
- {"id":"doctorOpinion","who":null,"needs":"injured","pause":150,"t":["Three doctors, four opinions", "Tri doktora, četiri mišljenja"],"x":["The first says rest, the second movement, the third cabbage. The fourth opinion comes from the porter.", "Prvi kaže mirovanje, drugi kretanje, treći kupus. Četvrto mišljenje je portirovo."],"c":[
-  ["Rest", "Miruj", "energy+6 calm+1", "You become very good at crosswords. \"River with four letters\" no longer frightens you.", "Postaješ majstor za ukrštenice. „Reka od četiri slova“ te više ne plaši."],
-  ["Move carefully", "Kreći se pažljivo", "energy+2 coach+2 calm+1", "You walk around the pitch with an old man. He was a left winger in 1961.", "Šetaš oko terena sa jednim starijim gospodinom. Bio je levo krilo 1961."],
-  ["Try the cabbage", "Probaj kupus", "calm+3 mates+2 partner-2", "It helps, or it does not. You smell of lunch in any case.", "Pomaže ili ne pomaže. U svakom slučaju mirišeš na ručak."]
- ]},
- {"id":"getWell","who":null,"needs":"injured fame>=4","pause":170,"t":["A sack of letters", "Džak pisama"],"x":["The postman brings a sack: get-well cards. One contains a plaster \"that has always worked for grandfather\".", "Poštar donosi džak čestitki za ozdravljenje. U jednoj je flaster „koji je dedi uvek pomagao“."],"c":[
-  ["Answer them all", "Odgovori na sve", "fans+8 calm+2 energy-3", "You run out of ink, then out of wrist.", "Prvo ti ponestane mastila, pa ručnog zgloba."],
-  ["Stick on the plaster", "Zalepi flaster", "calm+4 fans+3", "The physio cannot explain it.", "Fizioterapeut nema objašnjenje."],
-  ["Read them out to the team", "Čitaj ih timu", "mates+4 calm+3", "At card thirty the full back has to go out \"because of the dust\".", "Kod tridesete bek mora da izađe „zbog prašine“."]
- ]},
- {"id":"painful1","who":"coach","needs":"season !injured energy<70","pause":170,"t":["It pinches a little", "Malo žiga"],"x":["In the morning something pinches in your thigh. {name} asks: \"Everything all right for Saturday?\"", "Ujutru te nešto žiga u butini. {name} pita: „Sve u redu za subotu?“"],"c":[
-  ["\"It pinches\"", "„Žiga me“", "coach+3 energy+6", "You train alone in the pool. An old lady overtakes you, but fairly.", "Treniraš sam u bazenu. Prestiže te jedna gospođa, ali pošteno.", {"mem": 1}],
-  ["\"Everything is fine\"", "„Sve je u redu“", "coach+1 energy-6 calm-2", "You grit your teeth. The thigh takes note.", "Stežeš zube. Butina to pamti.", {"next": "painful2", "in": 1}],
-  ["Ask the physio secretly", "Potajno pitaj fizioterapeuta", "energy+3 calm+1 mates+1", "He finds the spot at once. So does your scream.", "Odmah nalazi mesto. Tvoj krik takođe."]
- ]},
- {"id":"painful2","who":"coach","step":true,"t":["{name} has noticed", "{name} je primetio"],"x":["You are putting your sock on while lying down. {name} is standing in the door and has seen it.", "Obuvaš čarapu ležeći. {name} stoji na vratima i sve je video."],"c":[
-  ["Admit it", "Priznaj", "coach+3 energy+8", "\"A player who tells me is worth two who hide it,\" he says and sends you home.", "„Igrač koji mi kaže vredi kao dvojica koji kriju“, kaže i šalje te kući.", {"mem": 2}],
-  ["\"It is a new exercise\"", "„To je nova vežba“", "coach-5 calm-1", "He makes the whole team do it for twenty minutes.", "Naređuje celom timu da je radi dvadeset minuta.", {"mem": -2}]
- ]},
- {"id":"massage","who":null,"needs":"season energy<75","pause":130,"t":["The new masseur", "Novi maser"],"x":["The new masseur used to knead dough in a bakery. He looks at your back as if it were Sunday morning.", "Novi maser je ranije mesio testo u pekari. Tvoja leđa gleda kao da je nedelja ujutru."],"c":[
-  ["Let him work", "Pusti ga da radi", "energy+8 calm+1", "You leave the room with new shoulders and an appetite for rolls.", "Izlaziš sa novim ramenima i željom za kiflom."],
-  ["Ask for \"a bit less yeast\"", "Traži „malo manje kvasca“", "energy+5 calm+2", "He laughs so much that he shakes. It is part of the treatment.", "Smeje se tako da se trese. I to je deo tretmana."],
-  ["Stretch alone instead", "Radije se istegni sam", "energy+2", "You get stuck. He has to help after all.", "Zaglaviš se. Na kraju ipak mora on da pomogne."]
- ]},
- {"id":"headBump","who":"mate","needs":"season","pause":180,"t":["Two heads, one ball", "Dve glave, jedna lopta"],"x":["In training you and {name} jump for the same header. Now both of you have a bump, and they match.", "Na treningu ti i {name} skačete na istu loptu. Sada obojica imate čvorugu, i to istu."],"c":[
-  ["Compare them in the mirror", "Uporedite ih u ogledalu", "mates+6 calm+2", "Measured with a ruler: his is bigger, yours is rounder.", "Mereno lenjirom: njegova je veća, tvoja okruglija.", {"mem": 2}],
-  ["Discuss whose ball it was", "Raspravite čija je bila lopta", "mates-3 calm-1", "It was the goalkeeper's. He says so for half an hour.", "Bila je golmanova. On to ponavlja pola sata.", {"mem": -1}],
-  ["Two steaks from the freezer, please", "Dva smrznuta odreska, molim", "mates+3 energy+2", "First on the head, then in the pan.", "Prvo na glavu, pa u tiganj."]
- ]},
- {"id":"sleepDoctor","who":null,"needs":"energy<65","pause":190,"t":["Counting sheep", "Brojanje ovaca"],"x":["You sleep badly. A specialist advises you to count sheep. By midnight you have a tactical formation of them.", "Loše spavaš. Stručnjak ti savetuje da brojiš ovce. Do ponoći su već u formaciji."],"c":[
-  ["Play 4-4-2 with them", "Igraj sa njima 4-4-2", "calm+4 energy+3", "The left back is a ram. You are asleep before half-time.", "Levi bek je ovan. Zaspiš pre poluvremena."],
-  ["Go for a run instead", "Radije trči", "energy-3 calm+2", "At one in the morning you meet a hedgehog. At two you are both out of breath.", "U jedan ujutru srećeš ježa. U dva ste obojica zadihani."],
-  ["Read the rules of the league", "Čitaj pravilnik lige", "energy+7", "Paragraph three, section two. It works better than anything else.", "Član tri, stav dva. Deluje bolje od ičega."]
- ]},
- {"id":"oldPlayer","who":null,"needs":"injured","pause":300,"t":["The man in the next bed", "Čovek na susednom krevetu"],"x":["In the clinic your neighbour is a former player whom everybody has forgotten. He still knows the result of every match.", "Na klinici pored tebe leži bivši igrač kog su svi zaboravili. On i dalje zna rezultat svake utakmice."],"c":[
-  ["Listen to him for a whole night", "Slušaj ga celu noć", "calm+5 energy-3", "He shows you how to protect a knee when landing. You will need it one day.", "Pokazuje ti kako se čuva koleno pri doskoku. Jednom će ti zatrebati."],
-  ["Bring reporters to him", "Dovedi mu novinare", "media+6 fans+5 calm+3", "On Sunday his name is in the paper again. He cuts it out twice.", "U nedelju mu je ime opet u novinama. Iseca ga dvaput."],
-  ["Invite him to the next home match", "Pozovi ga na sledeću utakmicu", "fans+7 calm+2", "Eight thousand people stand up. He looks round to see for whom.", "Ustaje osam hiljada ljudi. On se okreće da vidi zbog koga."]
- ]}
+{
+"id": "iceBath",
+"who": "mate",
+"needs": "season !injured",
+"pause": 120,
+"t": ["The tub with the ice", "Kada sa ledom"],
+"x": ["{name} is sitting in the ice bath and claims that you get used to it. His lips are blue and he speaks in vowels.", "{name} sedi u ledenoj kadi i tvrdi da se čovek navikne. Usne su mu plave i govori samo samoglasnike."],
+"c": [["Get in", "Uđi", "energy+11 mates+3 calm-3", "You both sing. Dogs howl in the neighbourhood.", "Obojica pevate. U kraju zavijaju psi."], ["One toe is enough", "Dovoljan je jedan prst", "mates+2 energy+3 coach-1", "The toe feels ten years younger.", "Prst se oseća deset godina mlađe."], ["Bring him tea and leave", "Donesi mu čaj i idi", "mates+4 energy-2", "The tea freezes. He sucks it like a lolly.", "Čaj se ledi. On ga liže kao sladoled.", {"mem": 1}]]
+},
+{
+"id": "boredom",
+"who": null,
+"needs": "injured",
+"pause": 110,
+"t": ["Leg up, ceiling white", "Noga gore, plafon beo"],
+"x": ["Third day on the sofa. You know every crack in the ceiling and have given names to four of them.", "Treći dan na kauču. Znaš svaku pukotinu na plafonu, a četirima si dao ime."],
+"c": [["Learn to knit", "Nauči da pleteš", "calm+3 coach-1", "The first scarf has eleven corners. The goalkeeper wears it every day.", "Prvi šal ima jedanaest uglova. Golman ga nosi svaki dan."], ["Watch your old matches", "Gledaj svoje stare utakmice", "coach+4 calm-1", "You shout at yourself: \"Pass!\" You do not listen.", "Vičeš na sebe: „Dodaj!“ Ne slušaš."], ["Call the team during training", "Zovi tim za vreme treninga", "mates+6 coach-3", "They put the phone in goal. You save two.", "Stavljaju telefon na gol. Braniš dva šuta."]]
+},
+{
+"id": "crutchRace1",
+"who": "mate",
+"needs": "injured",
+"pause": 200,
+"t": ["Race in the corridor", "Trka u hodniku"],
+"x": ["{name} is on crutches too. The hospital corridor is long, freshly polished and empty.", "I {name} je na štakama. Bolnički hodnik je dug, sveže uglancan i prazan."],
+"c": [["On your marks", "Na mesta, pozor", "mates+8 calm+1 energy-4", "A photo finish. The head nurse was the finishing line.", "Foto-finiš. Cilj je bila glavna sestra.", {"chance": 0.65, "bad": "energy-12 mates+4 calm-2", "badText": ["The floor really is freshly polished. The doctor counts the bruises.", "Pod je stvarno sveže uglancan. Doktorka broji modrice."], "next": "crutchRace2", "badNext": "crutchRace2", "in": 1}], ["Be sensible", "Budi razuman", "energy+8 coach+1 calm-1", "{name} races against a patient aged seventy and loses.", "{name} se trka sa pacijentom od sedamdeset i gubi."], ["Organise it properly, with categories", "Organizuj to kako treba, po kategorijama", "mates+5 fans+3 energy-8 calm-1", "Crutches, wheelchairs and tea trolleys. The professor opens the games.", "Štake, invalidska kolica i kolica za čaj. Profesor otvara igre.", {"next": "crutchRace2", "in": 1}]]
+},
+{
+"id": "crutchRace2",
+"who": null,
+"step": true,
+"t": ["The head nurse wants to see you", "Zove te glavna sestra"],
+"x": ["She has both files in her hand and is not smiling. There is a scratch on the new floor.", "U ruci drži oba kartona i ne smeši se. Na novom podu je ogrebotina."],
+"c": [["Apologise and polish the floor", "Izvini se i uglancaj pod", "fans+4 calm+1 energy-6", "She watches. At the end she says that her record is 41 seconds.", "Gleda te. Na kraju kaže da je njen rekord 41 sekunda."], ["Challenge her", "Izazovi je", "calm+5 fans+1", "She wins in clogs.", "Pobeđuje u klompama.", {"chance": 0.65, "on": "fame", "bad": "calm-2 coach-4", "badText": ["She does not run. She writes. The letter goes to the club.", "Ne trči. Piše. Pismo ide klubu."]}]]
+},
+{
+"id": "doctorOpinion",
+"who": null,
+"needs": "injured",
+"pause": 150,
+"t": ["Three doctors, four opinions", "Tri doktora, četiri mišljenja"],
+"x": ["The first says rest, the second movement, the third cabbage. The fourth opinion comes from the porter.", "Prvi kaže mirovanje, drugi kretanje, treći kupus. Četvrto mišljenje je portirovo."],
+"c": [["Rest", "Miruj", "energy+11 calm-1", "You become very good at crosswords. \"River with four letters\" no longer frightens you.", "Postaješ majstor za ukrštenice. „Reka od četiri slova“ te više ne plaši."], ["Move carefully", "Kreći se pažljivo", "energy+4 coach+4", "You walk around the pitch with an old man. He was a left winger in 1961.", "Šetaš oko terena sa jednim starijim gospodinom. Bio je levo krilo 1961.", {"chance": 0.75, "bad": "energy-8 coach-2 calm-1", "badText": ["The knee has a fifth opinion.", "Koleno ima peto mišljenje."]}], ["Try the cabbage", "Probaj kupus", "calm+3 mates+1 partner-3", "It helps, or it does not. You smell of lunch in any case.", "Pomaže ili ne pomaže. U svakom slučaju mirišeš na ručak."]]
+},
+{
+"id": "getWell",
+"who": null,
+"needs": "injured fame>=4",
+"pause": 170,
+"t": ["A sack of letters", "Džak pisama"],
+"x": ["The postman brings a sack: get-well cards. One contains a plaster \"that has always worked for grandfather\".", "Poštar donosi džak čestitki za ozdravljenje. U jednoj je flaster „koji je dedi uvek pomagao“."],
+"c": [["Answer them all", "Odgovori na sve", "fans+8 energy-9 calm-1", "You run out of ink, then out of wrist.", "Prvo ti ponestane mastila, pa ručnog zgloba."], ["Stick on the plaster", "Zalepi flaster", "calm+4 fans+1", "The physio cannot explain it.", "Fizioterapeut nema objašnjenje.", {"chance": 0.6, "bad": "calm-2 fans-1", "badText": ["It helps. Only it does not come off any more.", "Pomaže. Samo više ne može da se skine."]}], ["Read them out to the team", "Čitaj ih timu", "mates+4 calm+1 fans-2", "At card thirty the full back has to go out \"because of the dust\".", "Kod tridesete bek mora da izađe „zbog prašine“."]]
+},
+{
+"id": "painful1",
+"who": "coach",
+"needs": "season !injured energy<70",
+"pause": 170,
+"t": ["It pinches a little", "Malo žiga"],
+"x": ["In the morning something pinches in your thigh. {name} asks: \"Everything all right for Saturday?\"", "Ujutru te nešto žiga u butini. {name} pita: „Sve u redu za subotu?“"],
+"c": [["\"It pinches\"", "„Žiga me“", "energy+10 calm+1 coach-2", "You train alone in the pool. An old lady overtakes you, but fairly.", "Treniraš sam u bazenu. Prestiže te jedna gospođa, ali pošteno.", {"mem": 1}], ["\"Everything is fine\"", "„Sve je u redu“", "coach+7 energy-6", "It holds. On Saturday nobody remembers which leg it was.", "Izdržala je. U subotu se niko ne seća koja je noga bila.", {"chance": 0.5, "on": "calm", "bad": "coach+1 energy-9 calm-2", "badText": ["You clench your teeth. The thigh does not forget.", "Stežeš zube. Butina to pamti."], "badNext": "painful2", "in": 1}], ["Ask the physio secretly", "Potajno pitaj fizioterapeuta", "energy+6 calm+1 mates+1 coach-2", "He finds the spot at once. So does your scream.", "Odmah nalazi mesto. Tvoj krik takođe."]]
+},
+{
+"id": "painful2",
+"who": "coach",
+"step": true,
+"t": ["{name} has noticed", "{name} je primetio"],
+"x": ["You are putting your sock on while lying down. {name} is standing in the door and has seen it.", "Obuvaš čarapu ležeći. {name} stoji na vratima i sve je video."],
+"c": [["Admit it", "Priznaj", "coach+3 energy+6 fans-2", "\"A player who tells me is worth two who hide it,\" he says and sends you home.", "„Igrač koji mi kaže vredi kao dvojica koji kriju“, kaže i šalje te kući.", {"mem": 2}], ["\"It is a new exercise\"", "„To je nova vežba“", "coach+7 mates+3 energy-4", "He looks at you for a long time. \"Show the others too,\" he says.", "Dugo te gleda. „Pokaži je i ostalima“, kaže.", {"mem": 1, "chance": 0.55, "on": "coach", "bad": "coach-5 calm-1", "badText": ["He makes the whole team do it for twenty minutes.", "Naređuje celom timu da je radi dvadeset minuta."]}]]
+},
+{
+"id": "massage",
+"who": null,
+"needs": "season energy<75",
+"pause": 130,
+"t": ["The new masseur", "Novi maser"],
+"x": ["The new masseur used to knead dough in a bakery. He looks at your back as if it were Sunday morning.", "Novi maser je ranije mesio testo u pekari. Tvoja leđa gleda kao da je nedelja ujutru."],
+"c": [["Let him work", "Pusti ga da radi", "energy+12 money-0.2", "You leave the room with new shoulders and an appetite for rolls.", "Izlaziš sa novim ramenima i željom za kiflom.", {"chance": 0.75, "bad": "energy+4 calm-2 money-0.2", "badText": ["He kneads until something cracks. It was the table.", "Mesi dok nešto ne krcne. Bio je to sto."]}], ["Ask for \"a bit less yeast\"", "Traži „malo manje kvasca“", "energy+6 calm+1 money-0.1", "He laughs so much that he shakes. It is part of the treatment.", "Smeje se tako da se trese. I to je deo tretmana."], ["Stretch alone instead", "Radije se istegni sam", "coach+3 energy+2 calm-1", "You get stuck. He has to help after all.", "Zaglaviš se. Na kraju ipak mora on da pomogne."]]
+},
+{
+"id": "headBump",
+"who": "mate",
+"needs": "season",
+"pause": 180,
+"t": ["Two heads, one ball", "Dve glave, jedna lopta"],
+"x": ["In training you and {name} jump for the same header. Now both of you have a bump, and they match.", "Na treningu ti i {name} skačete na istu loptu. Sada obojica imate čvorugu, i to istu."],
+"c": [["Compare them in the mirror", "Uporedite ih u ogledalu", "mates+6 energy-4 calm-1", "Measured with a ruler: his is bigger, yours is rounder.", "Mereno lenjirom: njegova je veća, tvoja okruglija.", {"mem": 2}], ["Discuss whose ball it was", "Raspravite čija je bila lopta", "calm+3 mates-2", "It was the goalkeeper's. He says so for half an hour.", "Bila je golmanova. On to ponavlja pola sata.", {"mem": -1}], ["Two steaks from the freezer, please", "Dva smrznuta odreska, molim", "energy+6 mates+2 coach-1", "First on the head, then in the pan.", "Prvo na glavu, pa u tiganj."]]
+},
+{
+"id": "sleepDoctor",
+"who": null,
+"needs": "energy<65",
+"pause": 190,
+"t": ["Counting sheep", "Brojanje ovaca"],
+"x": ["You sleep badly. A specialist advises you to count sheep. By midnight you have a tactical formation of them.", "Loše spavaš. Stručnjak ti savetuje da brojiš ovce. Do ponoći su već u formaciji."],
+"c": [["Play 4-4-2 with them", "Igraj sa njima 4-4-2", "energy+4 calm+2 coach-1", "The left back is a ram. You are asleep before half-time.", "Levi bek je ovan. Zaspiš pre poluvremena."], ["Go for a run instead", "Radije trči", "calm+2 coach+2 energy-6", "At one in the morning you meet a hedgehog. At two you are both out of breath.", "U jedan ujutru srećeš ježa. U dva ste obojica zadihani."], ["Read the rules of the league", "Čitaj pravilnik lige", "energy+13 calm-1", "Paragraph three, section two. It works better than anything else.", "Član tri, stav dva. Deluje bolje od ičega."]]
+},
+{
+"id": "oldPlayer",
+"who": null,
+"needs": "injured",
+"pause": 300,
+"t": ["The man in the next bed", "Čovek na susednom krevetu"],
+"x": ["In the clinic your neighbour is a former player whom everybody has forgotten. He still knows the result of every match.", "Na klinici pored tebe leži bivši igrač kog su svi zaboravili. On i dalje zna rezultat svake utakmice."],
+"c": [["Listen to him for a whole night", "Slušaj ga celu noć", "calm+4 energy-8", "He shows you how to protect a knee when landing. You will need it one day.", "Pokazuje ti kako se čuva koleno pri doskoku. Jednom će ti zatrebati."], ["Bring reporters to him", "Dovedi mu novinare", "media+7 fans+3 calm-2", "On Sunday his name is in the paper again. He cuts it out twice.", "U nedelju mu je ime opet u novinama. Iseca ga dvaput.", {"chance": 0.7, "on": "media", "bad": "media-2 calm-3", "badText": ["They only want to know about your knee. He turns to the wall.", "Zanima ih samo tvoje koleno. On se okreće zidu."]}], ["Invite him to the next home match", "Pozovi ga na sledeću utakmicu", "fans+6 energy-4 money-0.2", "Eight thousand people stand up. He looks round to see for whom.", "Ustaje osam hiljada ljudi. On se okreće da vidi zbog koga."]]
+}
 ]

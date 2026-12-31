@@ -31,10 +31,12 @@ import {
   WORN,
   World,
   type CareerState,
+  type ChoiceData,
   type ItemData,
 } from '@pk/core';
 import { hasPicture } from '@pk/game/things';
 import { languages } from '@pk/ui';
+import { hintOf } from '../../packages/ui/src/life/words.ts';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { normalize } from '../../tools/world/names.ts';
@@ -158,6 +160,90 @@ describe('content', () => {
       ...itemsOf('boots').map(({ id }) => ITEM_INFO.get(id)?.name[0] ?? ''),
     ];
     expect(names.filter((name) => real.has(normalize(name)))).toEqual([]);
+  });
+
+  describe('decisions', () => {
+    /** What a choice brings on average, with every kind of effect in points of a relation. */
+    const WEIGHTS: Partial<Record<string, number>> = { fame: 5, money: 6, energy: 0.35, calm: 1.5 };
+    const average = ({ effects, chance = 1, bad }: ChoiceData): Map<string, number> => {
+      const sum = new Map<string, number>();
+      for (const [part, share] of [
+        [effects, chance],
+        [bad?.effects ?? {}, 1 - chance],
+      ] as const) {
+        for (const [name, value] of Object.entries(part)) {
+          sum.set(name, (sum.get(name) ?? 0) + value * share * (WEIGHTS[name] ?? 1));
+        }
+      }
+      return sum;
+    };
+    const worth = (sum: Map<string, number>): number =>
+      [...sum.values()].reduce((total, value) => total + value, 0);
+
+    it('never have an answer that is better in everything', () => {
+      for (const { id, choices } of LIFE.events) {
+        const all = choices.map(average);
+        for (const one of all) {
+          for (const other of all) {
+            if (one === other) continue;
+            const names = [...new Set([...one.keys(), ...other.keys()])];
+            const beats = names.every(
+              (name) => (one.get(name) ?? 0) >= (other.get(name) ?? 0) - 1e-9,
+            );
+            expect(beats, `${id}: one answer beats another`).toBe(false);
+          }
+        }
+        const [best = 0, second = 0] = all.map(worth).sort((a, b) => b - a);
+        expect(best - second, `${id}: one answer is far better`).toBeLessThan(3);
+      }
+    });
+
+    it('have a price or a risk almost always, and often nobody knows how they end', () => {
+      const choices = LIFE.events.flatMap((event) => event.choices);
+      const free = choices.filter(
+        ({ effects, chance }) =>
+          chance === undefined && Object.values(effects).every((value) => value >= 0),
+      );
+      expect(free.length / choices.length).toBeLessThan(0.03);
+      const risky = choices.filter(({ chance }) => chance !== undefined);
+      expect(risky.length / choices.length).toBeGreaterThan(0.2);
+    });
+
+    it('go better for somebody who is known, calm or liked', () => {
+      const { life } = grown();
+      const risky = LIFE.events
+        .flatMap(({ choices }) => choices)
+        .filter(({ on }) => on !== undefined);
+      expect(risky.length).toBeGreaterThan(50);
+      const set = (value: number): void => {
+        life.state.fame = value;
+        life.state.calm = (value - 50) / 5;
+        for (const name of RELATIONS) life.state.relations[name] = value;
+      };
+      for (const choice of risky) {
+        set(0);
+        const low = life.chanceOf(choice);
+        set(100);
+        expect(life.chanceOf(choice)).toBeGreaterThan(low + 0.2);
+        expect(low).toBeGreaterThanOrEqual(0.1);
+      }
+    });
+
+    it('do not tell beforehand who will like them', () => {
+      for (const { choices } of LIFE.events) {
+        for (const choice of choices) {
+          for (const language of ['en', 'sr'] as const) {
+            const hint = hintOf(language, choice);
+            expect(hint).not.toMatch(/[+\d−-]\d/);
+            const { messages } = languages[language];
+            for (const name of RELATIONS) {
+              expect(hint).not.toContain(messages[`effect.${name}.up`]);
+              expect(hint).not.toContain(messages[`effect.${name}.down`]);
+            }
+          }
+        }
+      }
+    });
   });
 
   it('lets every event happen to somebody, and only persons remember', () => {

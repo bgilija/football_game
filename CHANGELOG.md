@@ -47,3 +47,4 @@
 - The first four small games with medals: karting, bowling, fishing and keepy-uppy. Whatever was played once waits in the Arcade.
 - Shooting practice asks for half of the goal and then for quarters, a teammate in a one-two waits until you are free, and a bicycle
   can be bought at any age.
+- Decisions are harder: every answer has a price, many may go wrong, and nobody tells you beforehand who will like it.

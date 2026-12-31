@@ -492,7 +492,7 @@ export const en = {
   'effect.calm.down': 'makes you nervous',
   'effect.money.up': 'brings money',
   'effect.money.down': 'costs money',
-  'effect.risky': 'may go wrong',
+  'effect.risky': 'uncertain',
   'effect.none': 'hard to say',
   'relation.coach': 'Coach',
   'relation.mates': 'Teammates',

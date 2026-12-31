@@ -1,56 +1,98 @@
 [
- {"id":"leak","who":null,"needs":"age>=18","pause":170,"t":["Water from above", "Voda odozgo"],"x":["A drop falls from the ceiling. Then another one. The neighbour above you is filling an inflatable pool, indoors.", "Sa plafona pada kap. Pa još jedna. Komšija iznad tebe puni bazen na naduvavanje, u stanu."],"c":[
-  ["Go up with a towel and swimming trunks", "Popni se sa peškirom i kupaćim gaćama", "calm+5", "You have never got to know anybody so quickly.", "Nikad nikoga nisi upoznao tako brzo."],
-  ["Put a bucket under it and call a plumber", "Podmetni kofu i zovi majstora", "money-0.2 calm+1", "He comes, listens to the drop and says: \"B flat.\"", "Dolazi, sluša kap i kaže: „Be-dur“."],
-  ["Leave it, it sounds nice", "Pusti, lepo zvuči", "calm+2 money-0.4", "Until the lamp comes down too.", "Dok ne padne i lampa.", {"chance": 0.7, "bad": "calm+4", "badText": ["It stops by itself. You miss it when you go to sleep.", "Prestaje samo od sebe. Nedostaje ti pred spavanje."]}]
- ]},
- {"id":"shelfBuild","who":null,"pause":150,"t":["Forty-two parts", "Četrdeset dva dela"],"x":["You have bought a shelf. The instructions show a man who smiles. You have never smiled less.", "Kupio si policu. U uputstvu se čovek smeši. Ti se nikad nisi manje smešio."],"c":[
-  ["Follow the instructions", "Prati uputstvo", "calm+2 energy-2", "It stands! There is one screw left over, and it is a big one.", "Stoji! Ostao je jedan šraf, i to veliki."],
-  ["Build it by feeling", "Sastavi je po osećaju", "calm+3 energy-1", "It is now a chair. A good one.", "Sada je to stolica. Dobra."],
-  ["Invite somebody who can do it", "Pozovi nekoga ko to ume", "mates+3 calm+2", "The reserve keeper assembles it blindfolded. He asks whether you have more.", "Rezervni golman je sastavlja vezanih očiju. Pita da li imaš još."]
- ]},
- {"id":"noisyNeighbour1","who":null,"needs":"age>=18","pause":230,"t":["Trumpet at six in the morning", "Truba u šest ujutru"],"x":["Somebody in the house is learning the trumpet. He knows three notes and loves them all.", "Neko u zgradi uči trubu. Zna tri note i sve ih voli."],"c":[
-  ["Knock and complain", "Pokucaj i požali se", "calm-1 energy+1", "A girl aged ten opens the door. \"Is it that good?\" she asks.", "Otvara devojčica od deset godina. „Je l' toliko dobro?“, pita.", {"next": "noisyNeighbour2", "in": 6}],
-  ["Give her a book of music", "Pokloni note", "calm+2 money-0.03", "Now she knows seven notes. Things are improving.", "Sada zna sedam nota. Ide nabolje.", {"next": "noisyNeighbour2", "in": 6}],
-  ["Move the bed to the other room", "Premesti krevet u drugu sobu", "energy-2", "There you can hear the man with the drill.", "Tamo se čuje čovek sa bušilicom."]
- ]},
- {"id":"noisyNeighbour2","who":null,"step":true,"t":["A concert on the stairs", "Koncert na stepeništu"],"x":["The girl from upstairs has her first concert, on the stairs. She has reserved the best step for you.", "Devojčica sa trećeg sprata ima prvi koncert, na stepeništu. Za tebe čuva najbolji stepenik."],"c":[
-  ["Come in a suit", "Dođi u odelu", "calm+5 fans+2", "She plays the club song. In the right order.", "Svira klupsku pesmu. I to pravim redom."],
-  ["Ask her to play at the stadium", "Pozovi je da svira na stadionu", "fans+7 calm+3", "Before the kick-off twenty thousand people are silent. Then not any more.", "Pred početak dvadeset hiljada ljudi ćuti. A onda više ne."]
- ]},
- {"id":"garden","who":null,"needs":"house","pause":210,"t":["Something is growing", "Nešto raste"],"x":["In front of your house something is growing that you did not plant. It is already taller than you, and it is friendly.", "Ispred kuće raste nešto što nisi posadio. Već je više od tebe i deluje prijateljski."],"c":[
-  ["Water it", "Zalivaj ga", "calm+4", "It is a sunflower. In August it looks over the fence and greets the postman.", "Suncokret je. U avgustu gleda preko ograde i pozdravlja poštara."],
-  ["Ask the neighbour", "Pitaj komšiju", "calm+2 fans+1", "He gives you a lecture of two hours and a cucumber.", "Drži ti predavanje od dva sata i daje krastavac."],
-  ["Practise free kicks over it", "Vežbaj slobodnjake preko njega", "calm+1 coach+2 energy-1", "It ducks once. You are sure of it.", "Jednom se sagnuo. Siguran si u to."]
- ]},
- {"id":"burglar","who":null,"needs":"house","pause":300,"t":["Noises in the kitchen", "Zvuci iz kuhinje"],"x":["It is three at night. Somebody is in the kitchen. The fridge is open, and somebody is munching.", "Tri ujutru. Neko je u kuhinji. Frižider je otvoren i čuje se mljackanje."],"c":[
-  ["Go down with a shin pad", "Siđi sa štitnikom u ruci", "calm+2 family+4", "It is your father. He has \"only come to check the light\".", "To je otac. Došao je „samo da proveri svetlo“."],
-  ["Call loudly: \"We have a dog!\"", "Vikni: „Imamo psa!“", "calm+1", "\"Woof,\" says the kitchen, politely. It was a hedgehog and the neighbour's boy looking for him.", "„Av“, učtivo odgovara kuhinja. Bio je to jež i komšijin sin koji ga traži."],
-  ["Pull the blanket over your head", "Navuci ćebe preko glave", "calm-3", "In the morning the cheese is missing. The washing-up is done.", "Ujutru nema sira. Sudovi su oprani."]
- ]},
- {"id":"minimal","who":null,"needs":"savings>=1","pause":240,"t":["Only thirty things", "Samo trideset stvari"],"x":["You have read a book: whoever owns only thirty things is happy. You count. You have thirty pairs of socks alone.", "Pročitao si knjigu: ko ima samo trideset stvari, taj je srećan. Brojiš. Samo čarapa imaš trideset pari."],"c":[
-  ["Give away what you do not need", "Pokloni ono što ti ne treba", "calm+5 fans+3", "An echo has moved in. It is a pleasant flatmate.", "Uselio se eho. Prijatan je cimer."],
-  ["Give away the book", "Pokloni knjigu", "calm+2", "Thirty minus one. A start.", "Jedna stvar manje. Kao početak."],
-  ["Buy a cupboard for the things", "Kupi orman za stvari", "money-0.2 calm+1", "The book is in it, right at the bottom.", "Knjiga je u njemu, na samom dnu."]
- ]},
- {"id":"powerCut","who":null,"needs":"winter","pause":190,"t":["The power goes out", "Nestaje struja"],"x":["The whole street is dark. Little by little candles appear in the windows, then voices.", "Cela ulica je u mraku. Malo-pomalo na prozorima se pojavljuju sveće, pa glasovi."],"c":[
-  ["Go out with a torch and a ball", "Izađi sa baterijskom lampom i loptom", "calm+5 fans+4 energy-2", "Night match in the snow, with torches as goalposts. Nobody wants the light back.", "Noćna utakmica u snegu, lampe su stative. Niko ne želi da struja dođe."],
-  ["Go to bed early", "Idi rano na spavanje", "energy+6", "The light comes back at three. All the lamps. And the radio.", "Struja se vraća u tri. Sve lampe. I radio."],
-  ["Tell ghost stories in the staircase", "Pričaj strašne priče na stepeništu", "calm+3 fans+2", "The scariest one is about a penalty.", "Najstrašnija je ona o penalu."]
- ]},
- {"id":"aquarium","who":null,"needs":"house savings>=5","pause":340,"t":["The window that swims", "Prozor koji pliva"],"x":["A salesman offers you an aquarium as a wall. The fish have already been named after goalkeepers.", "Prodavac ti nudi akvarijum umesto zida. Ribe već nose imena golmana."],"c":[
-  ["Take it", "Uzmi ga", "calm+6 money-1.2", "You sit in front of it for hours. Number three never comes off its line.", "Satima sediš ispred njega. Broj tri nikad ne izlazi sa linije."],
-  ["Only one fish, in a bowl", "Samo jedna riba, u činiji", "calm+3 money-0.05", "It looks at you like the coach.", "Gleda te kao trener."],
-  ["Go to the real sea", "Idi na pravo more", "calm+4 energy+3 money-0.2", "The fish there have no names, but more space.", "Tamo ribe nemaju imena, ali imaju mesta."]
- ]},
- {"id":"houseParty","who":"mate","needs":"house !injured","pause":160,"t":["Housewarming", "Useljenje"],"x":["{name} thinks that a new house without a party is only a building. He has already invited sixty people, in your name.", "{name} smatra da je kuća bez žurke samo zgrada. Već je pozvao šezdeset ljudi, u tvoje ime."],"c":[
-  ["Open the doors", "Otvori vrata", "mates+8 fans+2 energy-5 money-0.2 calm+2", "At midnight somebody grills on the ironing board. Nobody knows who brought the donkey.", "U ponoć neko peče roštilj na dasci za peglanje. Niko ne zna ko je doveo magarca.", {"mem": 2}],
-  ["Quiet evening for eleven", "Mirno veče za jedanaestoricu", "mates+5 energy-1 calm+2", "You play charades. The goalkeeper is a very good lighthouse.", "Igrate pantomimu. Golman je odličan svetionik."],
-  ["Move the party to his place", "Prebaci žurku kod njega", "mates+2 energy-1", "He laughs, until the bell rings sixty times.", "Smeje se dok zvono ne zazvoni šezdeset puta.", {"mem": -1}]
- ]},
- {"id":"recycling","who":null,"pause":200,"t":["Which bin?", "Koja kanta?"],"x":["The house now has six different bins. The caretaker is standing next to them with a chart and looks at your old football.", "Zgrada sada ima šest različitih kanti. Domar stoji pored njih sa tabelom i gleda u tvoju staru loptu."],"c":[
-  ["Study the chart together", "Proučite tabelu zajedno", "calm+2 fans+1", "Leather: brown. Air: does not matter. You are now deputy caretaker.", "Koža: smeđa. Vazduh: svejedno. Sada si zamenik domara."],
-  ["Give the ball to the children in the yard", "Daj loptu deci iz dvorišta", "calm+4 fans+3", "It is used until it falls apart. That was the seventh bin.", "Troši se dok se ne raspadne. To je sedma kanta."],
-  ["Repair the ball", "Zakrpi loptu", "calm+3 energy-1", "It now rolls slightly to the left. Your free kicks benefit from it.", "Sada malo vuče ulevo. Tvojim slobodnjacima to prija."]
- ]}
+{
+"id": "leak",
+"who": null,
+"needs": "age>=18",
+"pause": 170,
+"t": ["Water from above", "Voda odozgo"],
+"x": ["A drop falls from the ceiling. Then another one. The neighbour above you is filling an inflatable pool, indoors.", "Sa plafona pada kap. Pa još jedna. Komšija iznad tebe puni bazen na naduvavanje, u stanu."],
+"c": [["Go up with a towel and swimming trunks", "Popni se sa peškirom i kupaćim gaćama", "calm+4 energy-6", "You have never got to know anybody so quickly.", "Nikad nikoga nisi upoznao tako brzo."], ["Put a bucket under it and call a plumber", "Podmetni kofu i zovi majstora", "calm+2 money-0.2", "He comes, listens to the drop and says: \"B flat.\"", "Dolazi, sluša kap i kaže: „Be-dur“."], ["Leave it, it sounds nice", "Pusti, lepo zvuči", "money-0.7 calm+1", "Until the lamp comes down too.", "Dok ne padne i lampa.", {"chance": 0.5, "bad": "calm+6", "badText": ["It stops by itself. You miss it when you go to sleep.", "Prestaje samo od sebe. Nedostaje ti pred spavanje."]}]]
+},
+{
+"id": "shelfBuild",
+"who": null,
+"pause": 150,
+"t": ["Forty-two parts", "Četrdeset dva dela"],
+"x": ["You have bought a shelf. The instructions show a man who smiles. You have never smiled less.", "Kupio si policu. U uputstvu se čovek smeši. Ti se nikad nisi manje smešio."],
+"c": [["Follow the instructions", "Prati uputstvo", "calm+4 energy-3", "It stands! There is one screw left over, and it is a big one.", "Stoji! Ostao je jedan šraf, i to veliki.", {"chance": 0.7, "on": "calm", "bad": "calm-3 energy-3", "badText": ["It stands. Until you put a book on it.", "Stoji. Dok ne staviš knjigu."]}], ["Build it by feeling", "Sastavi je po osećaju", "calm+3 energy-4", "It is now a chair. A good one.", "Sada je to stolica. Dobra."], ["Invite somebody who can do it", "Pozovi nekoga ko to ume", "mates+3 money-0.1", "The reserve keeper assembles it blindfolded. He asks whether you have more.", "Rezervni golman je sastavlja vezanih očiju. Pita da li imaš još."]]
+},
+{
+"id": "noisyNeighbour1",
+"who": null,
+"needs": "age>=18",
+"pause": 230,
+"t": ["Trumpet at six in the morning", "Truba u šest ujutru"],
+"x": ["Somebody in the house is learning the trumpet. He knows three notes and loves them all.", "Neko u zgradi uči trubu. Zna tri note i sve ih voli."],
+"c": [["Knock and complain", "Pokucaj i požali se", "energy+9 fans-1", "A girl aged ten opens the door. \"Is it that good?\" she asks.", "Otvara devojčica od deset godina. „Je l' toliko dobro?“, pita.", {"next": "noisyNeighbour2", "in": 6}], ["Give her a book of music", "Pokloni note", "calm+3 money-0.1 energy-3", "Now she knows seven notes. Things are improving.", "Sada zna sedam nota. Ide nabolje.", {"next": "noisyNeighbour2", "in": 6}], ["Move the bed to the other room", "Premesti krevet u drugu sobu", "energy+9 money-0.1", "There you can hear the man with the drill.", "Tamo se čuje čovek sa bušilicom."]]
+},
+{
+"id": "noisyNeighbour2",
+"who": null,
+"step": true,
+"t": ["A concert on the stairs", "Koncert na stepeništu"],
+"x": ["The girl from upstairs has her first concert, on the stairs. She has reserved the best step for you.", "Devojčica sa trećeg sprata ima prvi koncert, na stepeništu. Za tebe čuva najbolji stepenik."],
+"c": [["Come in a suit", "Dođi u odelu", "calm+4 energy-6", "She plays the club song. In the right order.", "Svira klupsku pesmu. I to pravim redom."], ["Ask her to play at the stadium", "Pozovi je da svira na stadionu", "fans+9 calm-2 energy-2", "Before the kick-off twenty thousand people are silent. Then not any more.", "Pred početak dvadeset hiljada ljudi ćuti. A onda više ne.", {"chance": 0.75, "on": "fans", "bad": "calm-4 fans+2", "badText": ["The microphone fails at the first note. She plays on, very quietly.", "Mikrofon otkazuje na prvoj noti. Ona svira dalje, veoma tiho."]}]]
+},
+{
+"id": "garden",
+"who": null,
+"needs": "house",
+"pause": 210,
+"t": ["Something is growing", "Nešto raste"],
+"x": ["In front of your house something is growing that you did not plant. It is already taller than you, and it is friendly.", "Ispred kuće raste nešto što nisi posadio. Već je više od tebe i deluje prijateljski."],
+"c": [["Water it", "Zalivaj ga", "calm+3 energy-3", "It is a sunflower. In August it looks over the fence and greets the postman.", "Suncokret je. U avgustu gleda preko ograde i pozdravlja poštara."], ["Ask the neighbour", "Pitaj komšiju", "fans+3 calm+1 energy-4", "He gives you a lecture of two hours and a cucumber.", "Drži ti predavanje od dva sata i daje krastavac."], ["Practise free kicks over it", "Vežbaj slobodnjake preko njega", "coach+4 energy-4", "It ducks once. You are sure of it.", "Jednom se sagnuo. Siguran si u to."]]
+},
+{
+"id": "burglar",
+"who": null,
+"needs": "house",
+"pause": 300,
+"t": ["Noises in the kitchen", "Zvuci iz kuhinje"],
+"x": ["It is three at night. Somebody is in the kitchen. The fridge is open, and somebody is munching.", "Tri ujutru. Neko je u kuhinji. Frižider je otvoren i čuje se mljackanje."],
+"c": [["Go down with a shin pad", "Siđi sa štitnikom u ruci", "family+6 calm-1 energy-2", "It is your father. He has \"only come to check the light\".", "To je otac. Došao je „samo da proveri svetlo“."], ["Call loudly: \"We have a dog!\"", "Vikni: „Imamo psa!“", "calm+2 energy-2", "\"Woof,\" says the kitchen, politely. It was a hedgehog and the neighbour's boy looking for him.", "„Av“, učtivo odgovara kuhinja. Bio je to jež i komšijin sin koji ga traži."], ["Pull the blanket over your head", "Navuci ćebe preko glave", "energy+8 money-0.1 calm-1", "In the morning the cheese is missing. The washing-up is done.", "Ujutru nema sira. Sudovi su oprani."]]
+},
+{
+"id": "minimal",
+"who": null,
+"needs": "savings>=1",
+"pause": 240,
+"t": ["Only thirty things", "Samo trideset stvari"],
+"x": ["You have read a book: whoever owns only thirty things is happy. You count. You have thirty pairs of socks alone.", "Pročitao si knjigu: ko ima samo trideset stvari, taj je srećan. Brojiš. Samo čarapa imaš trideset pari."],
+"c": [["Give away what you do not need", "Pokloni ono što ti ne treba", "calm+4 fans+2 money-0.7", "An echo has moved in. It is a pleasant flatmate.", "Uselio se eho. Prijatan je cimer."], ["Give away the book", "Pokloni knjigu", "calm+2 energy-2", "Thirty minus one. A start.", "Jedna stvar manje. Kao početak."], ["Buy a cupboard for the things", "Kupi orman za stvari", "calm+3 money-0.3", "The book is in it, right at the bottom.", "Knjiga je u njemu, na samom dnu."]]
+},
+{
+"id": "powerCut",
+"who": null,
+"needs": "winter",
+"pause": 190,
+"t": ["The power goes out", "Nestaje struja"],
+"x": ["The whole street is dark. Little by little candles appear in the windows, then voices.", "Cela ulica je u mraku. Malo-pomalo na prozorima se pojavljuju sveće, pa glasovi."],
+"c": [["Go out with a torch and a ball", "Izađi sa baterijskom lampom i loptom", "calm+4 fans+3 energy-12", "Night match in the snow, with torches as goalposts. Nobody wants the light back.", "Noćna utakmica u snegu, lampe su stative. Niko ne želi da struja dođe.", {"chance": 0.75, "bad": "calm+1 fans+1 energy-18", "badText": ["One of the posts is a real lamp. You find it.", "Jedna od stativa je prava lampa. Ti je nalaziš."]}], ["Go to bed early", "Idi rano na spavanje", "energy+12 fans-1", "The light comes back at three. All the lamps. And the radio.", "Struja se vraća u tri. Sve lampe. I radio."], ["Tell ghost stories in the staircase", "Pričaj strašne priče na stepeništu", "calm+3 energy-4", "The scariest one is about a penalty.", "Najstrašnija je ona o penalu."]]
+},
+{
+"id": "aquarium",
+"who": null,
+"needs": "house savings>=5",
+"pause": 340,
+"t": ["The window that swims", "Prozor koji pliva"],
+"x": ["A salesman offers you an aquarium as a wall. The fish have already been named after goalkeepers.", "Prodavac ti nudi akvarijum umesto zida. Ribe već nose imena golmana."],
+"c": [["Take it", "Uzmi ga", "calm+7 money-1.2", "You sit in front of it for hours. Number three never comes off its line.", "Satima sediš ispred njega. Broj tri nikad ne izlazi sa linije."], ["Only one fish, in a bowl", "Samo jedna riba, u činiji", "calm+3 money-0.1 energy-1", "It looks at you like the coach.", "Gleda te kao trener."], ["Go to the real sea", "Idi na pravo more", "calm+4 energy+2 money-0.5 coach-1", "The fish there have no names, but more space.", "Tamo ribe nemaju imena, ali imaju mesta."]]
+},
+{
+"id": "houseParty",
+"who": "mate",
+"needs": "house !injured",
+"pause": 160,
+"t": ["Housewarming", "Useljenje"],
+"x": ["{name} thinks that a new house without a party is only a building. He has already invited sixty people, in your name.", "{name} smatra da je kuća bez žurke samo zgrada. Već je pozvao šezdeset ljudi, u tvoje ime."],
+"c": [["Open the doors", "Otvori vrata", "mates+10 energy-10 money-0.3", "At midnight somebody grills on the ironing board. Nobody knows who brought the donkey.", "U ponoć neko peče roštilj na dasci za peglanje. Niko ne zna ko je doveo magarca.", {"mem": 2, "chance": 0.7, "on": "mates", "bad": "mates+5 energy-14 money-0.9 calm-2", "badText": ["At midnight somebody asks where the wall used to be.", "U ponoć neko pita gde je ranije bio zid."]}], ["Quiet evening for eleven", "Mirno veče za jedanaestoricu", "mates+5 energy-4", "You play charades. The goalkeeper is a very good lighthouse.", "Igrate pantomimu. Golman je odličan svetionik."], ["Move the party to his place", "Prebaci žurku kod njega", "energy+8 calm+1 mates-1", "He laughs, until the bell rings sixty times.", "Smeje se dok zvono ne zazvoni šezdeset puta.", {"mem": -1}]]
+},
+{
+"id": "recycling",
+"who": null,
+"pause": 200,
+"t": ["Which bin?", "Koja kanta?"],
+"x": ["The house now has six different bins. The caretaker is standing next to them with a chart and looks at your old football.", "Zgrada sada ima šest različitih kanti. Domar stoji pored njih sa tabelom i gleda u tvoju staru loptu."],
+"c": [["Study the chart together", "Proučite tabelu zajedno", "calm+2 fans+1 energy-2", "Leather: brown. Air: does not matter. You are now deputy caretaker.", "Koža: smeđa. Vazduh: svejedno. Sada si zamenik domara."], ["Give the ball to the children in the yard", "Daj loptu deci iz dvorišta", "fans+5 calm-1", "It is used until it falls apart. That was the seventh bin.", "Troši se dok se ne raspadne. To je sedma kanta."], ["Repair the ball", "Zakrpi loptu", "coach+2 calm+1 energy-4", "It now rolls slightly to the left. Your free kicks benefit from it.", "Sada malo vuče ulevo. Tvojim slobodnjacima to prija."]]
+}
 ]

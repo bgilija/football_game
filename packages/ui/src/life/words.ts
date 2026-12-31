@@ -56,12 +56,37 @@ export function resultsOf(effects: Effects): Change[] {
   });
 }
 
-export function hintOf(language: Language, choice: ChoiceData): string {
-  const words = changesOf(choice.effects, 3).map(({ key }) => translate(language, key));
+/** What something in the city does. There is nothing to guess about it. */
+export const effectWords = (language: Language, effects: Effects): string =>
+  changesOf(effects, 3)
+    .map(({ key }) => translate(language, key))
+    .join(' · ');
+
+/** The order of the words says nothing about good or bad. */
+const CONCERNS = [...RELATIONS, 'fame', 'calm', 'energy', 'money'] as const;
+
+/**
+ * Whom and what a choice is about, but not whether they will like it. Only the price is told
+ * beforehand, and that nobody knows how a risky choice ends.
+ */
+export function hintOf(language: Language, { effects, chance, bad }: ChoiceData): string {
+  const size = (name: keyof Effects, value = 0): number => Math.abs(value) * (WEIGHT[name] ?? 1);
+  const words = CONCERNS.filter(
+    (name) =>
+      name !== 'money' && Math.max(size(name, effects[name]), size(name, bad?.effects[name])) >= 1,
+  ).map((name) => translate(language, concernKey(name)).toLocaleLowerCase(language));
+  if (Math.min(effects.money ?? 0, bad?.effects.money ?? 0) < 0) {
+    words.push(translate(language, 'effect.money.down'));
+  } else if (effects.money) words.push(translate(language, 'effect.money.up'));
   if (words.length === 0) words.push(translate(language, 'effect.none'));
-  if (choice.chance !== undefined) words.push(translate(language, 'effect.risky'));
+  if (chance !== undefined) words.push(translate(language, 'effect.risky'));
   return words.join(' · ');
 }
+
+const concernKey = (name: (typeof CONCERNS)[number]): MessageKey =>
+  Object.hasOwn(RESULTS, name)
+    ? RESULTS[name as keyof typeof RESULTS]
+    : (`relation.${name}` as MessageKey);
 
 /** Puts names into a text of the content. */
 export function fill(text: string, values: Readonly<Record<string, string>>): string {

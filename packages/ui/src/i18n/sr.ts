@@ -494,7 +494,7 @@ export const sr: Messages = {
   'effect.calm.down': 'unosi nemir',
   'effect.money.up': 'donosi novac',
   'effect.money.down': 'košta',
-  'effect.risky': 'može da krene naopako',
+  'effect.risky': 'neizvesno',
   'effect.none': 'teško je reći',
   'relation.coach': 'Trener',
   'relation.mates': 'Saigrači',

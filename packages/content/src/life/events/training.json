@@ -1,56 +1,98 @@
 [
- {"id":"extraHour","who":"coach","needs":"season energy>=60","pause":90,"t":["The light is still on", "Svetlo još gori"],"x":["After training {name} puts ten balls on the edge of the area. \"If you like,\" he says and holds the whistle.", "Posle treninga {name} namešta deset lopti na ivicu šesnaesterca. „Ako hoćeš“, kaže i drži pištaljku."],"c":[
-  ["Shoot until it gets dark", "Šutiraj dok ne padne mrak", "coach+6 energy-8 calm+1", "You hit the last ones by hearing.", "Poslednje pogađaš po sluhu.", {"mem": 2}],
-  ["Ten balls, then home", "Deset lopti, pa kući", "coach+3 energy-3", "Eight in. He keeps one as a souvenir.", "Osam je unutra. Jednu čuva za uspomenu."],
-  ["\"Tomorrow, coach\"", "„Sutra, treneru“", "coach-2 energy+3", "\"Tomorrow,\" he writes on his hand. He means it.", "„Sutra“, zapisuje na ruci. Ozbiljan je."]
- ]},
- {"id":"newDrill","who":"coach","needs":"season","pause":140,"t":["An exercise with a hoop", "Vežba sa obručem"],"x":["{name} has invented a new exercise: with hoops, a ladder and a balloon. Nobody understands it, {name} included.", "{name} je izmislio novu vežbu: obruči, merdevine i balon. Niko je ne razume, ni {name}."],"c":[
-  ["Do it with full seriousness", "Uradi je sasvim ozbiljno", "coach+4 mates+3 energy-3", "The balloon scores.", "Balon daje gol."],
-  ["Ask what it is good for", "Pitaj čemu služi", "coach+4", "He thinks about it and cancels it. \"Good question. Football then.\"", "Razmišlja i otkazuje je. „Dobro pitanje. Onda fudbal.“", {"chance": 0.5, "bad": "coach-1 mates+2 calm+1", "badText": ["\"For everything,\" he says, after a long pause.", "„Za sve“, kaže posle duge pauze."]}],
-  ["Improve it", "Unapredi je", "coach+5 calm+1", "Now there is a second balloon, and the whole thing works.", "Sada postoji i drugi balon i sve radi.", {"mem": 1}]
- ]},
- {"id":"youngFan1","who":null,"needs":"starter","pause":280,"t":["The boy behind the fence", "Dečak iza ograde"],"x":["For weeks a boy has been standing behind the fence and copying everything you do. When you scratch yourself, he does it too.", "Nedeljama dečak stoji iza ograde i oponaša sve što radiš. Kad se počešeš, počeše se i on."],"c":[
-  ["Call him onto the pitch", "Pozovi ga na teren", "fans+5 calm+3", "He runs a lap next to you with very small and very fast steps.", "Trči krug pored tebe, veoma malim i veoma brzim koracima.", {"next": "youngFan2", "in": 20}],
-  ["Do something difficult", "Uradi nešto teško", "fans+3 calm+2", "You juggle to one hundred. He gets to seven and bows.", "Žongliraš do sto. On stiže do sedam i klanja se.", {"next": "youngFan2", "in": 20}],
-  ["Train on the back pitch from now on", "Od sada treniraj na zadnjem terenu", "calm-1 fans-2", "The fence there is higher. You have the feeling that somebody is missing.", "Tamo je ograda viša. Imaš osećaj da neko fali."]
- ]},
- {"id":"youngFan2","who":null,"step":true,"t":["A new name on the list", "Novo ime na spisku"],"x":["The boy from the fence is having a trial with the under-tens. He is wearing your old number and is as pale as chalk.", "Dečak iza ograde je na probi kod najmlađih. Nosi tvoj stari broj i bled je kao kreč."],"c":[
-  ["Tell him about your own first trial", "Ispričaj mu o svojoj prvoj probi", "fans+4 calm+4", "You fell over the ball. He laughs, and everything is easy.", "Sapleo si se o loptu i pao. Smeje se i sve postaje lako."],
-  ["Put in a good word for him", "Založi se za njega", "fans+2 calm+1 coach-1", "He gets in. He would have done it without you.", "Primljen je. Uspeo bi i bez tebe."],
-  ["Scratch your ear", "Počeši se po uhu", "calm+5 fans+3", "He scratches his. Then he scores three.", "Češe se i on. Onda daje tri gola."]
- ]},
- {"id":"fitnessTest","who":"mate","needs":"season","pause":170,"t":["The test everybody hates", "Test koji svi mrze"],"x":["The running test: the beeps get faster and faster. {name} suggests that everybody should stop at the same time.", "Test trčanja: pištanje je sve brže. {name} predlaže da svi stanu u isto vreme."],"c":[
-  ["Run to the end", "Trči do kraja", "coach+6 mates-3 energy-8", "Only you and the beep are left. The beep gives up first.", "Ostajete samo ti i pištanje. Prvo odustaje pištanje."],
-  ["Stop with the others", "Stani sa ostalima", "mates+5 coach-4 energy-2", "Nineteen men fall down in the same second. The coach applauds slowly.", "Devetnaest ljudi pada u istoj sekundi. Trener polako tapše.", {"mem": 1}],
-  ["Bribe the beep", "Isprazni bateriju zvučniku", "mates+6 coach-2", "The battery is \"suddenly\" empty. The coach whistles himself. He has good lungs.", "Baterija je „odjednom“ prazna. Trener pišti sam. Ima dobra pluća."]
- ]},
- {"id":"weakFoot1","who":"coach","needs":"season","pause":290,"t":["The other foot", "Druga noga"],"x":["{name} ties your good foot, as a joke, to a bucket. \"Until Friday only the other one.\"", "{name} ti, u šali, vezuje bolju nogu za kofu. „Do petka samo drugom.“"],"c":[
-  ["Agree", "Pristani", "coach+4 energy-3 calm-1", "On the first day you hit the car park. On the third, the crossbar.", "Prvog dana pogađaš parking. Trećeg prečku.", {"next": "weakFoot2", "in": 3, "mem": 1}],
-  ["Keep the bucket, but only at home", "Zadrži kofu, ali samo kod kuće", "coach+1 calm+1 energy-1", "You brush your teeth with the weaker hand as well. It is a start.", "I zube pereš slabijom rukom. To je početak.", {"next": "weakFoot2", "in": 3}],
-  ["Untie it", "Odveži se", "coach-3", "{name} puts the bucket next to your place. It stays there all season.", "{name} stavlja kofu pored tvog mesta. Tu stoji cele sezone.", {"mem": -1}]
- ]},
- {"id":"weakFoot2","who":"coach","step":true,"t":["The bucket is watching", "Kofa posmatra"],"x":["Friday. {name} sets up the ball for your weaker foot: one shot, in front of the whole team. The bucket is standing in goal.", "Petak. {name} ti namešta loptu na slabiju nogu: jedan šut, pred celim timom. Na golu stoji kofa."],"c":[
-  ["Into the bucket", "Pravo u kofu", "coach+6 mates+4 calm+3", "It rattles. The team carries the bucket on its shoulders.", "Zvoni. Tim nosi kofu na ramenima.", {"chance": 0.5, "mem": 2, "bad": "coach+3 mates+3", "badText": ["Past the bucket, but past it with the right technique, says {name}.", "Pored kofe, ali pravom tehnikom, kaže {name}."]}],
-  ["Chip it over the bucket", "Lobuj kofu", "coach+2 mates+5 calm+2", "The bucket did not expect that.", "Kofa to nije očekivala."]
- ]},
- {"id":"videoSession","who":"coach","needs":"season rating<6.4","pause":130,"t":["The video with the pause button", "Snimak sa pauzom"],"x":["{name} stops the picture. It shows you, looking at a seagull while your man runs away.", "{name} zaustavlja snimak. Na njemu ti gledaš galeba, dok tvoj igrač beži."],"c":[
-  ["\"My mistake\"", "„Moja greška“", "coach+4 calm-1", "He nods and plays on. The seagull is not mentioned again.", "Klima glavom i pušta dalje. Galeb se više ne pominje.", {"mem": 1}],
-  ["\"It was a very large seagull\"", "„To je bio veoma velik galeb“", "mates+5 coach-2", "He rewinds. It really was.", "Vraća snimak. Zaista jeste."],
-  ["Explain why you stood there", "Objasni zašto si tu stajao", "coach+3 calm+1", "You move the magnets for ten minutes. Three of them now stand differently for good.", "Deset minuta pomeraš magnete. Tri od sada zauvek stoje drugačije.", {"chance": 0.55, "mem": 2, "bad": "coach-3 calm-2", "badText": ["With every sentence the seagull gets bigger.", "Sa svakom rečenicom galeb je sve veći."]}]
- ]},
- {"id":"goalkeeperDay","who":null,"needs":"season","pause":160,"t":["Change of roles", "Zamena uloga"],"x":["On the last day before the break everybody plays in another position. You get the gloves.", "Poslednjeg dana pred pauzu svako igra na drugoj poziciji. Ti dobijaš rukavice."],"c":[
-  ["Throw yourself at everything", "Bacaj se na sve", "mates+5 energy-4 calm+3", "You save one with your face. The real goalkeeper hugs you.", "Jednu braniš licem. Pravi golman te grli."],
-  ["Direct the defence loudly", "Glasno diriguj odbranom", "mates+3 coach+2", "You shout \"Out!\" so convincingly that the coach steps out too.", "Vičeš „Izlazi!“ tako ubedljivo da izlazi i trener."],
-  ["Paint a line in the middle of the goal", "Povuci crtu na sredini gola", "mates+4 calm+1", "They all aim at the line. You simply stand on it.", "Svi gađaju crtu. Ti samo stojiš na njoj."]
- ]},
- {"id":"yoga","who":"mate","pause":150,"t":["The downward dog", "Pas koji gleda nadole"],"x":["{name} takes you to yoga. The teacher asks you to let go of everything. {name} drops his water bottle on your foot.", "{name} te vodi na jogu. Instruktorka traži da pustite sve. {name} pušta flašu na tvoju nogu."],"c":[
-  ["Breathe", "Diši", "calm+6 energy+3", "In, out. You see colours, partly because of the foot.", "Udah, izdah. Vidiš boje, delom zbog noge."],
-  ["Laugh", "Smej se", "mates+5 calm+3", "It is contagious. The whole class lies on the floor, for the wrong reason.", "Zarazno je. Ceo čas leži na podu, iz pogrešnog razloga.", {"mem": 1}],
-  ["Do the pose better than he does", "Uradi pozu bolje od njega", "calm+1 energy-2 mates+2", "You win at yoga. The teacher says that this is impossible.", "Pobeđuješ u jogi. Instruktorka kaže da to ne postoji."]
- ]},
- {"id":"rainTraining","who":null,"needs":"season","pause":120,"t":["It is raining sideways", "Kiša pada vodoravno"],"x":["The pitch is a lake, and a duck has already settled in the centre circle. The coach asks who is still there.", "Teren je jezero, a u centralnom krugu se već nastanila patka. Trener pita ko je još tu."],"c":[
-  ["\"I am\"", "„Ja“", "coach+5 energy-5 calm+1", "You learn how a ball swims. The duck shows the best movement off the ball.", "Učiš kako lopta pliva. Patka ima najbolje kretanje bez lopte."],
-  ["Sliding competition on your belly", "Takmičenje u klizanju na stomaku", "mates+6 coach-1 energy-2 calm+3", "Nineteen metres. The kit man resigns, for one hour.", "Devetnaest metara. Ekonom daje otkaz, na sat vremena."],
-  ["Suggest the gym", "Predloži teretanu", "energy+1 coach-1", "There it drips through the roof, but only on the defenders.", "Tamo kaplje kroz krov, ali samo na odbranu."]
- ]}
+{
+"id": "extraHour",
+"who": "coach",
+"needs": "season energy>=60",
+"pause": 90,
+"t": ["The light is still on", "Svetlo još gori"],
+"x": ["After training {name} puts ten balls on the edge of the area. \"If you like,\" he says and holds the whistle.", "Posle treninga {name} namešta deset lopti na ivicu šesnaesterca. „Ako hoćeš“, kaže i drži pištaljku."],
+"c": [["Shoot until it gets dark", "Šutiraj dok ne padne mrak", "coach+7 energy-13", "You hit the last ones by hearing.", "Poslednje pogađaš po sluhu.", {"mem": 2}], ["Ten balls, then home", "Deset lopti, pa kući", "coach+4 energy-4", "Eight in. He keeps one as a souvenir.", "Osam je unutra. Jednu čuva za uspomenu."], ["\"Tomorrow, coach\"", "„Sutra, treneru“", "energy+9 calm+1 coach-2", "\"Tomorrow,\" he writes on his hand. He means it.", "„Sutra“, zapisuje na ruci. Ozbiljan je."]]
+},
+{
+"id": "newDrill",
+"who": "coach",
+"needs": "season",
+"pause": 140,
+"t": ["An exercise with a hoop", "Vežba sa obručem"],
+"x": ["{name} has invented a new exercise: with hoops, a ladder and a balloon. Nobody understands it, {name} included.", "{name} je izmislio novu vežbu: obruči, merdevine i balon. Niko je ne razume, ni {name}."],
+"c": [["Do it with full seriousness", "Uradi je sasvim ozbiljno", "coach+5 energy-6", "The balloon scores.", "Balon daje gol."], ["Ask what it is good for", "Pitaj čemu služi", "coach+6", "He thinks about it and cancels it. \"Good question. Football then.\"", "Razmišlja i otkazuje je. „Dobro pitanje. Onda fudbal.“", {"chance": 0.5, "on": "coach", "bad": "coach-4 mates+3", "badText": ["\"For everything,\" he says, after a long pause.", "„Za sve“, kaže posle duge pauze."]}], ["Improve it", "Unapredi je", "coach+7", "Now there is a second balloon, and the whole thing works.", "Sada postoji i drugi balon i sve radi.", {"mem": 1, "chance": 0.6, "on": "coach", "bad": "coach-4 calm-1", "badText": ["He takes the balloon out of your hands. Slowly.", "Uzima ti balon iz ruku. Polako."]}]]
+},
+{
+"id": "youngFan1",
+"who": null,
+"needs": "starter",
+"pause": 280,
+"t": ["The boy behind the fence", "Dečak iza ograde"],
+"x": ["For weeks a boy has been standing behind the fence and copying everything you do. When you scratch yourself, he does it too.", "Nedeljama dečak stoji iza ograde i oponaša sve što radiš. Kad se počešeš, počeše se i on."],
+"c": [["Call him onto the pitch", "Pozovi ga na teren", "fans+5 energy-5", "He runs a lap next to you with very small and very fast steps.", "Trči krug pored tebe, veoma malim i veoma brzim koracima.", {"next": "youngFan2", "in": 20}], ["Do something difficult", "Uradi nešto teško", "fans+5 calm+1 energy-3", "You juggle to one hundred. He gets to seven and bows.", "Žongliraš do sto. On stiže do sedam i klanja se.", {"chance": 0.7, "on": "calm", "bad": "calm-3 energy-3", "badText": ["The ball rolls to the fence. He gives it back without a word.", "Lopta se kotrlja do ograde. Vraća ti je bez reči."], "next": "youngFan2", "badNext": "youngFan2", "in": 20}], ["Train on the back pitch from now on", "Od sada treniraj na zadnjem terenu", "coach+3 energy+3 fans-2", "The fence there is higher. You have the feeling that somebody is missing.", "Tamo je ograda viša. Imaš osećaj da neko fali."]]
+},
+{
+"id": "youngFan2",
+"who": null,
+"step": true,
+"t": ["A new name on the list", "Novo ime na spisku"],
+"x": ["The boy from the fence is having a trial with the under-tens. He is wearing your old number and is as pale as chalk.", "Dečak iza ograde je na probi kod najmlađih. Nosi tvoj stari broj i bled je kao kreč."],
+"c": [["Tell him about your own first trial", "Ispričaj mu o svojoj prvoj probi", "fans+4 energy-2", "You fell over the ball. He laughs, and everything is easy.", "Sapleo si se o loptu i pao. Smeje se i sve postaje lako."], ["Put in a good word for him", "Založi se za njega", "fans+5 calm+1 coach-3", "He gets in. He would have done it without you.", "Primljen je. Uspeo bi i bez tebe."], ["Scratch your ear", "Počeši se po uhu", "calm+2 energy-1", "He scratches his. Then he scores three.", "Češe se i on. Onda daje tri gola."]]
+},
+{
+"id": "fitnessTest",
+"who": "mate",
+"needs": "season",
+"pause": 170,
+"t": ["The test everybody hates", "Test koji svi mrze"],
+"x": ["The running test: the beeps get faster and faster. {name} suggests that everybody should stop at the same time.", "Test trčanja: pištanje je sve brže. {name} predlaže da svi stanu u isto vreme."],
+"c": [["Run to the end", "Trči do kraja", "coach+9 mates-3 energy-9", "Only you and the beep are left. The beep gives up first.", "Ostajete samo ti i pištanje. Prvo odustaje pištanje."], ["Stop with the others", "Stani sa ostalima", "mates+6 energy+2 coach-4", "Nineteen men fall down in the same second. The coach applauds slowly.", "Devetnaest ljudi pada u istoj sekundi. Trener polako tapše.", {"mem": 1}], ["Bribe the beep", "Isprazni bateriju zvučniku", "mates+10", "The battery is \"suddenly\" empty. The coach whistles himself. He has good lungs.", "Baterija je „odjednom“ prazna. Trener pišti sam. Ima dobra pluća.", {"chance": 0.5, "bad": "mates+4 coach-7", "badText": ["He has a second speaker. And a list.", "Ima i drugi zvučnik. I spisak."]}]]
+},
+{
+"id": "weakFoot1",
+"who": "coach",
+"needs": "season",
+"pause": 290,
+"t": ["The other foot", "Druga noga"],
+"x": ["{name} ties your good foot, as a joke, to a bucket. \"Until Friday only the other one.\"", "{name} ti, u šali, vezuje bolju nogu za kofu. „Do petka samo drugom.“"],
+"c": [["Agree", "Pristani", "coach+6 energy-6 calm-1", "On the first day you hit the car park. On the third, the crossbar.", "Prvog dana pogađaš parking. Trećeg prečku.", {"mem": 1, "next": "weakFoot2", "in": 3}], ["Keep the bucket, but only at home", "Zadrži kofu, ali samo kod kuće", "calm+2 coach+1 energy-3", "You brush your teeth with the weaker hand as well. It is a start.", "I zube pereš slabijom rukom. To je početak.", {"next": "weakFoot2", "in": 3}], ["Untie it", "Odveži se", "energy+6 calm+2 coach-3", "{name} puts the bucket next to your place. It stays there all season.", "{name} stavlja kofu pored tvog mesta. Tu stoji cele sezone.", {"mem": -1}]]
+},
+{
+"id": "weakFoot2",
+"who": "coach",
+"step": true,
+"t": ["The bucket is watching", "Kofa posmatra"],
+"x": ["Friday. {name} sets up the ball for your weaker foot: one shot, in front of the whole team. The bucket is standing in goal.", "Petak. {name} ti namešta loptu na slabiju nogu: jedan šut, pred celim timom. Na golu stoji kofa."],
+"c": [["Into the bucket", "Pravo u kofu", "coach+7 mates+3", "It rattles. The team carries the bucket on its shoulders.", "Zvoni. Tim nosi kofu na ramenima.", {"mem": 2, "chance": 0.5, "on": "calm", "bad": "coach+1 calm-3", "badText": ["Past the bucket, but past it with the right technique, says {name}.", "Pored kofe, ali pravom tehnikom, kaže {name}."]}], ["Chip it over the bucket", "Lobuj kofu", "mates+5 coach-2", "The bucket did not expect that.", "Kofa to nije očekivala."]]
+},
+{
+"id": "videoSession",
+"who": "coach",
+"needs": "season rating<6.4",
+"pause": 130,
+"t": ["The video with the pause button", "Snimak sa pauzom"],
+"x": ["{name} stops the picture. It shows you, looking at a seagull while your man runs away.", "{name} zaustavlja snimak. Na njemu ti gledaš galeba, dok tvoj igrač beži."],
+"c": [["\"My mistake\"", "„Moja greška“", "coach+5 calm-2", "He nods and plays on. The seagull is not mentioned again.", "Klima glavom i pušta dalje. Galeb se više ne pominje.", {"mem": 1}], ["\"It was a very large seagull\"", "„To je bio veoma velik galeb“", "mates+6 coach-3", "He rewinds. It really was.", "Vraća snimak. Zaista jeste."], ["Explain why you stood there", "Objasni zašto si tu stajao", "coach+7 calm+2", "You move the magnets for ten minutes. Three of them now stand differently for good.", "Deset minuta pomeraš magnete. Tri od sada zauvek stoje drugačije.", {"mem": 2, "chance": 0.55, "on": "coach", "bad": "coach-5 calm-3", "badText": ["With every sentence the seagull gets bigger.", "Sa svakom rečenicom galeb je sve veći."]}]]
+},
+{
+"id": "goalkeeperDay",
+"who": null,
+"needs": "season",
+"pause": 160,
+"t": ["Change of roles", "Zamena uloga"],
+"x": ["On the last day before the break everybody plays in another position. You get the gloves.", "Poslednjeg dana pred pauzu svako igra na drugoj poziciji. Ti dobijaš rukavice."],
+"c": [["Throw yourself at everything", "Bacaj se na sve", "mates+7 calm+1 energy-8", "You save one with your face. The real goalkeeper hugs you.", "Jednu braniš licem. Pravi golman te grli.", {"chance": 0.75, "bad": "mates+4 energy-14 calm-1", "badText": ["You save one with your face. And the next one too.", "Jednu braniš licem. I sledeću."]}], ["Direct the defence loudly", "Glasno diriguj odbranom", "coach+4 mates-1", "You shout \"Out!\" so convincingly that the coach steps out too.", "Vičeš „Izlazi!“ tako ubedljivo da izlazi i trener."], ["Paint a line in the middle of the goal", "Povuci crtu na sredini gola", "calm+2 mates+1 coach-1", "They all aim at the line. You simply stand on it.", "Svi gađaju crtu. Ti samo stojiš na njoj."]]
+},
+{
+"id": "yoga",
+"who": "mate",
+"pause": 150,
+"t": ["The downward dog", "Pas koji gleda nadole"],
+"x": ["{name} takes you to yoga. The teacher asks you to let go of everything. {name} drops his water bottle on your foot.", "{name} te vodi na jogu. Instruktorka traži da pustite sve. {name} pušta flašu na tvoju nogu."],
+"c": [["Breathe", "Diši", "calm+4 energy+2 mates-3", "In, out. You see colours, partly because of the foot.", "Udah, izdah. Vidiš boje, delom zbog noge."], ["Laugh", "Smej se", "mates+5 energy-4", "It is contagious. The whole class lies on the floor, for the wrong reason.", "Zarazno je. Ceo čas leži na podu, iz pogrešnog razloga.", {"mem": 1}], ["Do the pose better than he does", "Uradi pozu bolje od njega", "calm+3 energy-3 mates-1", "You win at yoga. The teacher says that this is impossible.", "Pobeđuješ u jogi. Instruktorka kaže da to ne postoji."]]
+},
+{
+"id": "rainTraining",
+"who": null,
+"needs": "season",
+"pause": 120,
+"t": ["It is raining sideways", "Kiša pada vodoravno"],
+"x": ["The pitch is a lake, and a duck has already settled in the centre circle. The coach asks who is still there.", "Teren je jezero, a u centralnom krugu se već nastanila patka. Trener pita ko je još tu."],
+"c": [["\"I am\"", "„Ja“", "coach+7 energy-10", "You learn how a ball swims. The duck shows the best movement off the ball.", "Učiš kako lopta pliva. Patka ima najbolje kretanje bez lopte."], ["Sliding competition on your belly", "Takmičenje u klizanju na stomaku", "mates+6 calm+2 coach-3", "Nineteen metres. The kit man resigns, for one hour.", "Devetnaest metara. Ekonom daje otkaz, na sat vremena.", {"chance": 0.75, "bad": "mates+4 energy-10 coach-4", "badText": ["At nineteen metres there is a post.", "Na devetnaestom metru je stativa."]}], ["Suggest the gym", "Predloži teretanu", "energy+7 calm+1 coach-1", "There it drips through the roof, but only on the defenders.", "Tamo kaplje kroz krov, ali samo na odbranu."]]
+}
 ]

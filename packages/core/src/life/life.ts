@@ -45,6 +45,7 @@ import {
   type Comfort,
 } from './things.ts';
 import type {
+  ChoiceData,
   Contact,
   Deal,
   EventData,
@@ -87,6 +88,8 @@ const MOST_WAGES = 0.45;
 /** Where a relation ends up that nobody looks after. */
 const NEGLECTED = 28;
 const MATES = 3;
+/** How much fame, calm and good relations change the chance of a risky answer. */
+const LEAN = 0.2;
 /** Flags that belong to a partner and end with him or her. */
 const PROMISES = ['together', 'engaged'];
 /** Share of the income that everyday life costs somebody who lives like his friends. */
@@ -634,6 +637,15 @@ export class Life {
     if (event) start(event, mate);
   }
 
+  /** How likely a choice goes well for him now. */
+  chanceOf({ chance = 1, on }: ChoiceData): number {
+    if (chance === 1 || on === undefined) return chance;
+    const { fame, calm, relations } = this.state;
+    const lean =
+      on === 'fame' ? (fame - 25) / 75 : on === 'calm' ? calm / 8 : (relations[on] - 50) / 40;
+    return clamp(chance + clamp(lean, -1, 1) * LEAN, 0.1, 0.95);
+  }
+
   /** Answers the event of this week. Returns whether it went well. */
   answer(choice: number): boolean {
     const { state } = this;
@@ -642,7 +654,8 @@ export class Life {
     const chosen = event?.choices[choice];
     if (!pending || !event || !chosen) throw new Error('there is nothing to answer');
     const { person } = this;
-    const good = chosen.chance === undefined || this.#rng(LUCK.answer).chance(chosen.chance);
+    const good =
+      chosen.chance === undefined || this.#rng(LUCK.answer).chance(this.chanceOf(chosen));
     const outcome: ChoiceOutcome = good ? chosen : (chosen.bad ?? chosen);
     state.event = null;
     this.#feel(outcome.effects);

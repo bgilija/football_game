@@ -60,8 +60,12 @@ pairs of English and Serbian.
 - `needs`: all of these have to be true. The facts are listed in `Life.facts`: `injured`, `!pet`, `age>=18`, `flag:vice`.
 - `pause`: weeks before it can come again, 40 if missing, at least 30. 9999 means once in a career.
 - `c`: two to four choices with label, effects and result. Effects are `coach mates fans partner family agent sponsors media
-energy fame calm` in points, and `money` in weekly wages. 2 is little, 8 is a lot. The hint is made from them.
-- The last part of a choice is optional: `mem` (-3 to 3, how somebody remembers it), `chance` with `bad` and `badText`, `flag`,
+energy fame calm` in points, and `money` in weekly wages. 2 is little, 8 is a lot.
+- **Every choice has a price.** What it gives to one it takes from another, or it costs energy or money, or it may go wrong. No choice
+  may be better than another in everything, and the best may not be far better than the second. `life.test.ts` checks this with
+  the weights fame 5, money 6, calm 1.5 and energy 0.35. The hint names whom a choice is about, but not whether they will like it.
+- The last part of a choice is optional: `mem` (-3 to 3, how somebody remembers it), `chance` with `bad` and `badText`,
+  `on` (a relation, `fame` or `calm` that changes the chance by up to 0.2), `flag`,
   and `next` with `in`: the next event of the chain and the weeks until then. That event has `"step": true`.
 - `{name}` is the person and `{club}` the club, never inflected, so a Serbian sentence needs them in the nominative.
 - The player is a man, the partner and the agent may be anybody. The tone is warm and funny: no alcohol, drugs, sex, politics,

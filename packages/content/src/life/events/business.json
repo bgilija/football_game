@@ -1,94 +1,176 @@
 [
- {"id":"adShoot1","who":null,"needs":"sponsor","pause":170,"t":["Take thirty-one", "Trideset prva klapa"],"x":["You are filming an advertisement. You have to bite into something and say \"Mmm\". It is made of plastic.", "Snimaš reklamu. Treba da zagrizeš nešto i kažeš „Mmm“. Napravljeno je od plastike."],"c":[
-  ["Say it as if it were true", "Reci to kao da je istina", "sponsors+7 energy-2 calm-1", "The director cries. You have a plastic cherry between your teeth.", "Reditelj plače. Između zuba ti je plastična trešnja.", {"next": "adShoot2", "in": 3}],
-  ["Improvise", "Improvizuj", "sponsors+4 fans+4 fame+0.5", "\"Tastes like the crossbar,\" you say. They keep it.", "„Ima ukus prečke“, kažeš. To ostaje u reklami.", {"chance": 0.65, "next": "adShoot2", "in": 3, "bad": "sponsors-4 calm+1", "badText": ["Silence on the set. The plastic is offended.", "Tišina na snimanju. Plastika je uvređena."]}],
-  ["Ask for the real thing", "Traži pravi proizvod", "sponsors+2 energy+2", "It tastes of cardboard. You understand the plastic.", "Ima ukus kartona. Razumeš zašto je plastika."]
- ]},
- {"id":"adShoot2","who":null,"step":true,"t":["You are hanging everywhere", "Visiš svuda"],"x":["The poster is eleven metres high and hangs opposite your window. In the mornings you say \"Mmm\" to yourself.", "Plakat je visok jedanaest metara i visi naspram tvog prozora. Ujutru sam sebi kažeš „Mmm“."],"c":[
-  ["Draw a moustache on it at night", "Noću mu nacrtaj brkove", "calm+5 sponsors-2 fans+5", "People like it. Now all the posters have one.", "Ljudima se sviđa. Sada brkove imaju svi plakati."],
-  ["Close the curtains", "Navuci zavese", "calm+1", "You can still feel its gaze.", "I dalje osećaš njegov pogled."],
-  ["Ask for a better photo", "Zatraži lepšu sliku", "sponsors+2 fame+0.5", "On the new one you have three elbows. Nobody notices.", "Na novoj imaš tri lakta. Niko ne primećuje."]
- ]},
- {"id":"productTest","who":null,"needs":"sponsor","pause":200,"t":["A box full of gifts", "Kutija puna poklona"],"x":["The sponsor has sent you ninety pieces of his new product. You need one, at most.", "Sponzor ti je poslao devedeset komada novog proizvoda. Treba ti najviše jedan."],"c":[
-  ["Share it out in the dressing room", "Podeli u svlačionici", "mates+5 sponsors+2", "They all use it wrongly. It works better that way.", "Svi ga koriste pogrešno. Tako radi bolje."],
-  ["Give it to the shelter", "Pokloni ga prihvatilištu", "fans+4 calm+3 sponsors+2", "The sponsor sends ninety more, without a camera.", "Sponzor šalje još devedeset, bez kamere."],
-  ["Build a tower", "Napravi kulu", "calm+4 fans+2", "It holds until somebody shuts a door in the next street.", "Stoji dok neko ne zatvori vrata u susednoj ulici."]
- ]},
- {"id":"agentBirthday","who":"agent","pause":260,"t":["The agent never celebrates", "Agent nikad ne slavi"],"x":["You find out by chance: today is {name}'s birthday. {name} is in a meeting until ten, with a cold sandwich.", "Slučajno saznaješ: tvom agentu je danas rođendan. {name} do deset sedi na sastanku, uz hladan sendvič."],"c":[
-  ["Burst in with a cake", "Upadni sa tortom", "agent+8 calm+2", "The other side in the meeting sings too. The contract is signed with cream.", "Peva i druga strana. Ugovor se potpisuje šlagom.", {"mem": 3}],
-  ["Send a message at one minute to midnight", "Pošalji poruku u minut do ponoći", "agent+3", "The answer comes in two seconds: \"You are the first. And the last.\"", "Odgovor stiže za dve sekunde: „Prvi si. I poslednji.“", {"mem": 1}],
-  ["Business is business", "Posao je posao", "agent-3", "{name} says the same, only more quietly.", "{name} kaže isto to, samo tiše.", {"mem": -1}]
- ]},
- {"id":"agentIdea1","who":"agent","needs":"fame>=10","pause":230,"t":["An idea with a helicopter", "Ideja sa helikopterom"],"x":["{name} wants to present you in a completely new way: \"You come down from the helicopter, there is fog, a wolf howls.\"", "{name} hoće da te predstavi na sasvim nov način: „Silaziš iz helikoptera, magla je, zavija vuk.“"],"c":[
-  ["Without the wolf", "Bez vuka", "agent+4 fame+0.6 money-0.3", "The fog comes too early. You land in a vegetable patch.", "Magla stiže prerano. Slećeš u povrtnjak.", {"next": "agentIdea2", "in": 2}],
-  ["\"I will come by bicycle\"", "„Doći ću biciklom“", "agent-1 fans+5 calm+2", "The picture goes round the world. {name} claims that it was the plan.", "Slika obilazi svet. {name} tvrdi da je to i bio plan.", {"next": "agentIdea2", "in": 2}],
-  ["Everything, wolf included", "Sve, i vuk", "agent+7 fame+1.2 money-0.6 calm-1", "It is a poodle. It howls beautifully.", "To je pudla. Divno zavija.", {"next": "agentIdea2", "in": 2, "mem": 1}]
- ]},
- {"id":"agentIdea2","who":"agent","step":true,"t":["Everybody is talking about it", "Svi pričaju o tome"],"x":["The presentation has become famous. {name} already has the next idea, and it contains a submarine.", "Predstavljanje je postalo čuveno. {name} već ima sledeću ideju, a u njoj je i podmornica."],"c":[
-  ["\"Now I would like to play football\"", "„Sada bih malo da igram fudbal“", "coach+4 calm+3 agent-1", "{name} notes: \"Football. Interesting. Original.\"", "{name} zapisuje: „Fudbal. Zanimljivo. Originalno.“"],
-  ["\"How deep?\"", "„Koliko duboko?“", "agent+5 fame+0.7 calm-1", "It is a pedal boat with a pipe. It does its best.", "To je pedalina sa cevi. Trudi se.", {"mem": 1}]
- ]},
- {"id":"stallHelp","who":null,"needs":"business","pause":190,"t":["Your best worker is ill", "Najbolji radnik je bolestan"],"x":["In your business somebody is missing today. The queue is long, and you have an apron.", "U tvojoj firmi danas neko fali. Red je dugačak, a ti imaš kecelju."],"c":[
-  ["Step in yourself", "Uskoči sam", "fans+6 energy-4 money+0.3", "You give everybody too much change. They come back.", "Svima vraćaš previše kusura. Dolaze ponovo."],
-  ["Call the goalkeeper, he is good with his hands", "Zovi golmana, on ima dobre ruke", "mates+4 money+0.2", "He drops nothing. He just does not like to let go of anything.", "Ništa mu ne ispada. Samo ne voli ništa da pusti iz ruku."],
-  ["Close for the day", "Zatvori na jedan dan", "money-0.2 calm+2", "A note hangs on the door: \"Back tomorrow. Maybe.\" It becomes the slogan.", "Na vratima visi papir: „Vraćamo se sutra. Možda.“ To postaje slogan."]
- ]},
- {"id":"competitor1","who":null,"needs":"business","pause":320,"t":["Competition across the street", "Konkurencija preko puta"],"x":["Directly opposite your business somebody has opened the same one. The sign says: \"Like over there, but with music\".", "Tačno preko puta tvoje firme neko je otvorio istu. Na tabli piše: „Kao preko puta, ali sa muzikom“."],"c":[
-  ["Go over and introduce yourself", "Pređi i upoznaj se", "calm+3 fans+2", "She is a former handball player. She has a handshake like a door.", "Bivša rukometašica. Stisak ruke joj je kao vrata.", {"next": "competitor2", "in": 8}],
-  ["Louder music", "Glasnija muzika", "fans+2 calm-3 money+0.2", "It escalates. By Friday there are two brass bands.", "Stvari se zaoštravaju. Do petka su tu dva duvačka orkestra.", {"next": "competitor2", "in": 8}]
- ]},
- {"id":"competitor2","who":null,"step":true,"t":["A proposal over the zebra crossing", "Predlog preko zebre"],"x":["The lady from across the street suggests working together. One door, two signs, one band.", "Gospođa preko puta predlaže saradnju. Jedna vrata, dve table, jedan orkestar."],"c":[
-  ["Agree", "Pristani", "money+1.4 calm+3", "It works. The street asks for quiet on Sundays and gets it.", "Uspeva. Ulica traži mir nedeljom i dobija ga.", {"chance": 0.75, "bad": "money-0.6 calm+1", "badText": ["The band wants a share too. They have good arguments, and trombones.", "I orkestar hoće udeo. Imaju dobre argumente, i trombone."]}],
-  ["Decide it on penalties", "Odlučite penalima", "fans+6 calm+3", "She throws. You shoot. In the end you both pay for ice cream for the street.", "Ona baca. Ti šutiraš. Na kraju oboje častite ulicu sladoledom."]
- ]},
- {"id":"flatTyre","who":null,"needs":"car","pause":180,"t":["On the hard shoulder", "Na zaustavnoj traci"],"x":["Your tyre is flat. Three cars stop at once, and everybody wants to help and to take a photo.", "Pukla ti je guma. Tri auta staju odmah i svi hoće da pomognu i da se slikaju."],"c":[
-  ["Change it together", "Promenite je zajedno", "fans+5 calm+1 energy-1", "Seven people, one tyre, a new record.", "Sedmoro ljudi, jedna guma, novi rekord."],
-  ["Hitch-hike to training", "Idi stopom na trening", "fans+6 coach-1 calm+3", "You arrive with a beekeeper. He leaves a jar of honey for the team.", "Stižeš sa pčelarom. Timu ostavlja teglu meda."],
-  ["Call the breakdown service", "Zovi pomoć na putu", "money-0.1 calm+1", "The man looks at the tyre, at you, and says: \"Offside.\"", "Čovek gleda u gumu, pa u tebe i kaže: „Ofsajd.“"]
- ]},
- {"id":"petTrouble1","who":null,"needs":"pet","pause":170,"t":["Your pet and the trophy", "Ljubimac i pehar"],"x":["Your pet has disappeared, and so has the small cup from the shelf. There are tracks. They lead under the bed.", "Ljubimca nema, a nema ni malog pehara sa police. Postoje tragovi. Vode pod krevet."],"c":[
-  ["Lie down in front of it and talk", "Lezi ispred i pričaj", "calm+4 family+2", "Little by little the cup appears. Then a nose.", "Malo-pomalo izviruje pehar. Pa njuška.", {"next": "petTrouble2", "in": 3}],
-  ["Leave it the cup", "Ostavi mu pehar", "calm+3 family+1", "It has earned it, in its way.", "Na svoj način ga je i zaslužio.", {"next": "petTrouble2", "in": 3}]
- ]},
- {"id":"petTrouble2","who":null,"step":true,"t":["Fame has four legs", "Slava ima četiri noge"],"x":["Your pet with the cup under the bed: the picture is everywhere. A children's magazine wants an interview. With him.", "Tvoj ljubimac sa peharom pod krevetom: slika je svuda. Dečji časopis traži intervju. Sa njim."],"c":[
-  ["He is ready", "Spreman je", "media+6 fans+6 fame+0.6", "He answers all questions with the same look. They print it eleven times.", "Na sva pitanja odgovara istim pogledom. Štampaju ga jedanaest puta."],
-  ["He needs peace and quiet", "Treba mu mir", "calm+4 family+2", "He sleeps on your training plan. He is of the same opinion.", "Spava na tvom planu treninga. Slaže se."]
- ]},
- {"id":"staffQuarrel","who":null,"needs":"staff","pause":210,"t":["Two opinions about soup", "Dva mišljenja o supi"],"x":["Two people who work for you are quarrelling: is soup a meal or a drink? Both are looking at you.", "Dvoje tvojih zaposlenih se svađa: da li je supa jelo ili piće? Oboje gledaju u tebe."],"c":[
-  ["A meal", "Jelo", "energy+3 calm-1", "One of them nods. The other one serves it to you in a glass.", "Jedno klima glavom. Drugo ti je služi u čaši."],
-  ["A drink", "Piće", "energy+3 calm-1", "One of them nods. The other one gives you a fork with it.", "Jedno klima glavom. Drugo ti uz nju daje viljušku."],
-  ["An attitude", "Stav", "calm+4 energy+2", "Silence. Then both write it down.", "Tišina. Onda oboje to zapisuju."]
- ]},
- {"id":"exhibitionPiece","who":null,"needs":"collection","pause":250,"t":["Your collection wants to go out", "Tvoja kolekcija želi u svet"],"x":["The town museum would like to borrow a piece of your collection. They promise to dust it with a special brush.", "Gradski muzej bi da pozajmi komad iz tvoje kolekcije. Obećavaju da će ga čistiti posebnom četkicom."],"c":[
-  ["Lend it", "Pozajmi ga", "fans+4 media+3 calm+2", "On the first Sunday the queue goes round the block. Two people even look at the paintings.", "Prve nedelje red se proteže oko celog bloka. Dvoje ljudi pogleda čak i slike."],
-  ["Come as a guide yourself", "Budi vodič", "fans+7 energy-3 calm+3", "\"And this,\" you say, \"is also very old.\" Applause.", "„A ovo“, kažeš, „takođe je veoma staro.“ Aplauz."],
-  ["It stays at home", "Ostaje kod kuće", "calm+2", "You dust it. Something falls off. It was not important.", "Brišeš prašinu. Nešto otpada. Nije bilo važno."]
- ]},
- {"id":"anthem1","who":null,"needs":"international","pause":330,"t":["The words of the anthem", "Reči himne"],"x":["On Friday you play for your country. The camera will come very close during the anthem, and you are unsure about line three.", "U petak igraš za reprezentaciju. Kamera će za vreme himne prići veoma blizu, a ti nisi siguran u treći stih."],"c":[
-  ["Learn it in the shower", "Uči je pod tušem", "calm+3 energy-1", "The whole hotel floor can do it now.", "Sada je zna ceo sprat hotela.", {"next": "anthem2", "in": 3}],
-  ["Move your lips wisely", "Mudro pomeraj usne", "calm-2 mates+2", "A lip-reader on television says: \"He is ordering fish.\"", "Stručnjak za čitanje sa usana kaže na televiziji: „Naručuje ribu.“", {"next": "anthem2", "in": 3}]
- ]},
- {"id":"anthem2","who":null,"step":true,"t":["A letter from the music school", "Pismo iz muzičke škole"],"x":["After the international match a music teacher writes to you. She has heard you, or at least seen you.", "Posle utakmice reprezentacije piše ti nastavnica muzike. Čula te je, ili makar videla."],"c":[
-  ["Take one lesson", "Uzmi jedan čas", "calm+4 money-0.05", "You have a voice, she says. It should only be told where to go.", "Imaš glas, kaže. Samo mu treba reći kuda da ide."],
-  ["Invite the school choir to the stadium", "Pozovi školski hor na stadion", "fans+7 calm+2", "Next time nobody has to move his lips. Sixty children do it for all.", "Sledeći put niko ne mora da mrda usnama. Šezdesetoro dece peva za sve."]
- ]},
- {"id":"retirementTalk","who":null,"needs":"age>=31","pause":250,"t":["What comes afterwards?", "Šta dolazi posle?"],"x":["A child asks you at an autograph session: \"What are you going to be when you grow up?\" You are over thirty.", "Na deljenju autograma dete te pita: „Šta ćeš biti kad porasteš?“ Imaš više od trideset."],"c":[
-  ["\"A coach\"", "„Trener“", "coach+4 calm+2", "Your coach was standing behind you. He gives you a whistle, \"to try\".", "Trener ti je stajao iza leđa. Daje ti pištaljku, „na probu“."],
-  ["\"A gardener\"", "„Baštovan“", "calm+5", "The child nods. \"Then you can stay on the grass.\"", "Dete klima glavom. „Onda možeš da ostaneš na travi.“"],
-  ["\"I am not going to grow up\"", "„Neću da porastem“", "fans+5 calm+3", "It gives you half of its biscuit.", "Daje ti pola svog keksa."]
- ]},
- {"id":"youngRival","who":"mate","needs":"age>=29","pause":230,"t":["The young one wants to know everything", "Mali hoće sve da zna"],"x":["{name} has a protégé of seventeen who plays in your position. He writes down what you eat, when you sleep and how you tie your laces.", "{name} štiti jednog sedamnaestogodišnjaka koji igra na tvojoj poziciji. Mali zapisuje šta jedeš, kad spavaš i kako vezuješ pertle."],"c":[
-  ["Show him everything", "Pokaži mu sve", "mates+7 coach+4 calm+3", "In three years he will have your place. He will also have your handwriting.", "Za tri godine imaće tvoje mesto. Imaće i tvoj rukopis.", {"mem": 2}],
-  ["Show him almost everything", "Pokaži mu skoro sve", "mates+3 calm+2", "You keep the trick with the shoulder to yourself. He finds out in April.", "Trik sa ramenom zadržavaš za sebe. Otkriva ga u aprilu."],
-  ["Tie your laces wrongly on purpose", "Namerno pogrešno veži pertle", "mates-2 calm+2 fans+1", "He falls over. He writes it down.", "Pada. Zapisuje i to."]
- ]},
- {"id":"oldKnee","who":null,"needs":"age>=30 season","pause":160,"t":["The knee forecasts the weather", "Koleno javlja vreme"],"x":["Your knee has been announcing rain since the morning. The weather service says sun. The coach asks you which boots he should have ready.", "Koleno od jutra najavljuje kišu. Prognoza kaže sunce. Trener te pita koje kopačke da spreme."],"c":[
-  ["Believe the knee", "Veruj kolenu", "coach+5 fans+2", "It pours from the tenth minute. Only your team stands on its feet.", "Lije od desetog minuta. Samo tvoj tim stoji na nogama.", {"chance": 0.7, "bad": "coach-2 mates+3", "badText": ["Blazing sun. Eleven men in long studs dance a kind of ballet.", "Prži sunce. Jedanaest ljudi sa dugim kramponima izvodi neku vrstu baleta."]}],
-  ["Believe the forecast", "Veruj prognozi", "coach+1 calm+1", "The knee is offended and does not speak to you for a week. It is a pleasant week.", "Koleno je uvređeno i nedelju dana ne govori sa tobom. Prijatna nedelja."],
-  ["Offer the knee to the weather service", "Ponudi koleno meteorolozima", "media+4 fans+4", "From now on it has three minutes after the news.", "Od sada ima tri minuta posle dnevnika."]
- ]},
- {"id":"statueKid","who":null,"needs":"seasons>=8 fame>=30","pause":400,"t":["Your number hangs under the roof", "Tvoj broj pod krovom"],"x":["The club would like to hang up your shirt number under the roof of the stadium when you stop, and never give it to anybody again.", "Klub želi da tvoj broj, kad jednom prestaneš da igraš, okači pod krov stadiona i da ga više nikome ne da."],"c":[
-  ["\"Give it to a young player instead\"", "„Radije ga dajte nekom mladom“", "fans+7 mates+4 calm+3", "It stays warm that way, you say. The president writes the sentence down.", "Tako ostaje topao, kažeš. Predsednik zapisuje rečenicu."],
-  ["Accept, deeply moved", "Prihvati, dirnut", "fans+5 fame+1 calm+1", "The ladder is too short. It hangs a little crooked, like you after ninety minutes.", "Merdevine su prekratke. Visi malo krivo, kao ti posle devedeset minuta."]
- ]}
+{
+"id": "adShoot1",
+"who": null,
+"needs": "sponsor",
+"pause": 170,
+"t": ["Take thirty-one", "Trideset prva klapa"],
+"x": ["You are filming an advertisement. You have to bite into something and say \"Mmm\". It is made of plastic.", "Snimaš reklamu. Treba da zagrizeš nešto i kažeš „Mmm“. Napravljeno je od plastike."],
+"c": [["Say it as if it were true", "Reci to kao da je istina", "sponsors+7 energy-4 calm-2", "The director cries. You have a plastic cherry between your teeth.", "Reditelj plače. Između zuba ti je plastična trešnja.", {"next": "adShoot2", "in": 3}], ["Improvise", "Improvizuj", "sponsors+5 fans+4 fame+0.3 calm-1", "\"Tastes like the crossbar,\" you say. They keep it.", "„Ima ukus prečke“, kažeš. To ostaje u reklami.", {"chance": 0.6, "on": "fame", "bad": "sponsors-5 calm-1", "badText": ["Silence on the set. The plastic is offended.", "Tišina na snimanju. Plastika je uvređena."], "next": "adShoot2", "badNext": "adShoot2", "in": 3}], ["Ask for the real thing", "Traži pravi proizvod", "calm+2 energy+4 sponsors-2", "It tastes of cardboard. You understand the plastic.", "Ima ukus kartona. Razumeš zašto je plastika."]]
+},
+{
+"id": "adShoot2",
+"who": null,
+"step": true,
+"t": ["You are hanging everywhere", "Visiš svuda"],
+"x": ["The poster is eleven metres high and hangs opposite your window. In the mornings you say \"Mmm\" to yourself.", "Plakat je visok jedanaest metara i visi naspram tvog prozora. Ujutru sam sebi kažeš „Mmm“."],
+"c": [["Draw a moustache on it at night", "Noću mu nacrtaj brkove", "fans+7 calm+2", "People like it. Now all the posters have one.", "Ljudima se sviđa. Sada brkove imaju svi plakati.", {"chance": 0.6, "bad": "sponsors-7 calm-2 fans+2", "badText": ["The sponsor also looks out of the window at night.", "I sponzor noću gleda kroz prozor."]}], ["Close the curtains", "Navuci zavese", "calm+3 fans-1", "You can still feel its gaze.", "I dalje osećaš njegov pogled."], ["Ask for a better photo", "Zatraži lepšu sliku", "sponsors+3 fame+0.3 calm-1", "On the new one you have three elbows. Nobody notices.", "Na novoj imaš tri lakta. Niko ne primećuje."]]
+},
+{
+"id": "productTest",
+"who": null,
+"needs": "sponsor",
+"pause": 200,
+"t": ["A box full of gifts", "Kutija puna poklona"],
+"x": ["The sponsor has sent you ninety pieces of his new product. You need one, at most.", "Sponzor ti je poslao devedeset komada novog proizvoda. Treba ti najviše jedan."],
+"c": [["Share it out in the dressing room", "Podeli u svlačionici", "mates+5 sponsors-2", "They all use it wrongly. It works better that way.", "Svi ga koriste pogrešno. Tako radi bolje."], ["Give it to the shelter", "Pokloni ga prihvatilištu", "fans+5 energy-5", "The sponsor sends ninety more, without a camera.", "Sponzor šalje još devedeset, bez kamere."], ["Build a tower", "Napravi kulu", "calm+4 sponsors-3", "It holds until somebody shuts a door in the next street.", "Stoji dok neko ne zatvori vrata u susednoj ulici."]]
+},
+{
+"id": "agentBirthday",
+"who": "agent",
+"pause": 260,
+"t": ["The agent never celebrates", "Agent nikad ne slavi"],
+"x": ["You find out by chance: today is {name}'s birthday. {name} is in a meeting until ten, with a cold sandwich.", "Slučajno saznaješ: tvom agentu je danas rođendan. {name} do deset sedi na sastanku, uz hladan sendvič."],
+"c": [["Burst in with a cake", "Upadni sa tortom", "agent+8 money-0.3 energy-3", "The other side in the meeting sings too. The contract is signed with cream.", "Peva i druga strana. Ugovor se potpisuje šlagom.", {"mem": 3, "chance": 0.75, "on": "agent", "bad": "agent+2 calm-2 money-0.3", "badText": ["{name} blows out the candles, and the only copy of the contract.", "{name} gasi svećice, i jedini primerak ugovora."]}], ["Send a message at one minute to midnight", "Pošalji poruku u minut do ponoći", "agent+3 energy-2", "The answer comes in two seconds: \"You are the first. And the last.\"", "Odgovor stiže za dve sekunde: „Prvi si. I poslednji.“", {"mem": 1}], ["Business is business", "Posao je posao", "energy+5 calm+1 agent-2", "{name} says the same, only more quietly.", "{name} kaže isto to, samo tiše.", {"mem": -1}]]
+},
+{
+"id": "agentIdea1",
+"who": "agent",
+"needs": "fame>=10",
+"pause": 230,
+"t": ["An idea with a helicopter", "Ideja sa helikopterom"],
+"x": ["{name} wants to present you in a completely new way: \"You come down from the helicopter, there is fog, a wolf howls.\"", "{name} hoće da te predstavi na sasvim nov način: „Silaziš iz helikoptera, magla je, zavija vuk.“"],
+"c": [["Without the wolf", "Bez vuka", "agent+4 fame+0.6 money-0.5", "The fog comes too early. You land in a vegetable patch.", "Magla stiže prerano. Slećeš u povrtnjak.", {"next": "agentIdea2", "in": 2}], ["\"I will come by bicycle\"", "„Doći ću biciklom“", "fans+6 calm+1 agent-4", "The picture goes round the world. {name} claims that it was the plan.", "Slika obilazi svet. {name} tvrdi da je to i bio plan.", {"next": "agentIdea2", "in": 2}], ["Everything, wolf included", "Sve, i vuk", "agent+7 fame+1.8 money-1 calm-2", "It is a poodle. It howls beautifully.", "To je pudla. Divno zavija.", {"mem": 1, "chance": 0.7, "on": "fame", "bad": "agent+3 money-1 fans-4", "badText": ["The poodle is afraid of the helicopter. The fog is afraid of you.", "Pudla se uplašila helikoptera. Magla tebe."], "next": "agentIdea2", "badNext": "agentIdea2", "in": 2}]]
+},
+{
+"id": "agentIdea2",
+"who": "agent",
+"step": true,
+"t": ["Everybody is talking about it", "Svi pričaju o tome"],
+"x": ["The presentation has become famous. {name} already has the next idea, and it contains a submarine.", "Predstavljanje je postalo čuveno. {name} već ima sledeću ideju, a u njoj je i podmornica."],
+"c": [["\"Now I would like to play football\"", "„Sada bih malo da igram fudbal“", "coach+5 calm+2 agent-4", "{name} notes: \"Football. Interesting. Original.\"", "{name} zapisuje: „Fudbal. Zanimljivo. Originalno.“"], ["\"How deep?\"", "„Koliko duboko?“", "agent+6 fame+0.7 calm-2 energy-3", "It is a pedal boat with a pipe. It does its best.", "To je pedalina sa cevi. Trudi se.", {"mem": 1, "chance": 0.7, "bad": "agent+1 calm-4", "badText": ["The pedal boat goes down properly. That was not agreed.", "Pedalina tone kako treba. To nije bio dogovor."]}]]
+},
+{
+"id": "stallHelp",
+"who": null,
+"needs": "business",
+"pause": 190,
+"t": ["Your best worker is ill", "Najbolji radnik je bolestan"],
+"x": ["In your business somebody is missing today. The queue is long, and you have an apron.", "U tvojoj firmi danas neko fali. Red je dugačak, a ti imaš kecelju."],
+"c": [["Step in yourself", "Uskoči sam", "fans+5 money+0.3 energy-9", "You give everybody too much change. They come back.", "Svima vraćaš previše kusura. Dolaze ponovo."], ["Call the goalkeeper, he is good with his hands", "Zovi golmana, on ima dobre ruke", "money+0.5 mates+2 coach-2", "He drops nothing. He just does not like to let go of anything.", "Ništa mu ne ispada. Samo ne voli ništa da pusti iz ruku."], ["Close for the day", "Zatvori na jedan dan", "calm+3 energy+3 money-0.3", "A note hangs on the door: \"Back tomorrow. Maybe.\" It becomes the slogan.", "Na vratima visi papir: „Vraćamo se sutra. Možda.“ To postaje slogan."]]
+},
+{
+"id": "competitor1",
+"who": null,
+"needs": "business",
+"pause": 320,
+"t": ["Competition across the street", "Konkurencija preko puta"],
+"x": ["Directly opposite your business somebody has opened the same one. The sign says: \"Like over there, but with music\".", "Tačno preko puta tvoje firme neko je otvorio istu. Na tabli piše: „Kao preko puta, ali sa muzikom“."],
+"c": [["Go over and introduce yourself", "Pređi i upoznaj se", "calm+2 fans+2 money-0.3", "She is a former handball player. She has a handshake like a door.", "Bivša rukometašica. Stisak ruke joj je kao vrata.", {"next": "competitor2", "in": 8}], ["Louder music", "Glasnija muzika", "money+1 fans+2 calm-1", "It escalates. By Friday there are two brass bands.", "Stvari se zaoštravaju. Do petka su tu dva duvačka orkestra.", {"chance": 0.6, "on": "fans", "bad": "money-0.3 calm-1 fans-1", "badText": ["The street signs a petition. Against both of you.", "Ulica potpisuje peticiju. Protiv oboje."], "next": "competitor2", "badNext": "competitor2", "in": 8}]]
+},
+{
+"id": "competitor2",
+"who": null,
+"step": true,
+"t": ["A proposal over the zebra crossing", "Predlog preko zebre"],
+"x": ["The lady from across the street suggests working together. One door, two signs, one band.", "Gospođa preko puta predlaže saradnju. Jedna vrata, dve table, jedan orkestar."],
+"c": [["Agree", "Pristani", "money+1.2 calm+1", "It works. The street asks for quiet on Sundays and gets it.", "Uspeva. Ulica traži mir nedeljom i dobija ga.", {"chance": 0.6, "on": "calm", "bad": "money-0.8 calm-1", "badText": ["The band wants a share too. They have good arguments, and trombones.", "I orkestar hoće udeo. Imaju dobre argumente, i trombone."]}], ["Decide it on penalties", "Odlučite penalima", "fans+6 money-0.3 energy-2", "She throws. You shoot. In the end you both pay for ice cream for the street.", "Ona baca. Ti šutiraš. Na kraju oboje častite ulicu sladoledom."]]
+},
+{
+"id": "flatTyre",
+"who": null,
+"needs": "car",
+"pause": 180,
+"t": ["On the hard shoulder", "Na zaustavnoj traci"],
+"x": ["Your tyre is flat. Three cars stop at once, and everybody wants to help and to take a photo.", "Pukla ti je guma. Tri auta staju odmah i svi hoće da pomognu i da se slikaju."],
+"c": [["Change it together", "Promenite je zajedno", "fans+6 energy-4 coach-1", "Seven people, one tyre, a new record.", "Sedmoro ljudi, jedna guma, novi rekord."], ["Hitch-hike to training", "Idi stopom na trening", "fans+5 mates+4 coach-2", "You arrive with a beekeeper. He leaves a jar of honey for the team.", "Stižeš sa pčelarom. Timu ostavlja teglu meda.", {"chance": 0.65, "on": "fame", "bad": "coach-6 calm-1", "badText": ["Nobody stops. The beekeeper waves from the other lane.", "Niko ne staje. Pčelar maše iz druge trake."]}], ["Call the breakdown service", "Zovi pomoć na putu", "coach+2 calm+1 money-0.15", "The man looks at the tyre, at you, and says: \"Offside.\"", "Čovek gleda u gumu, pa u tebe i kaže: „Ofsajd.“"]]
+},
+{
+"id": "petTrouble1",
+"who": null,
+"needs": "pet",
+"pause": 170,
+"t": ["Your pet and the trophy", "Ljubimac i pehar"],
+"x": ["Your pet has disappeared, and so has the small cup from the shelf. There are tracks. They lead under the bed.", "Ljubimca nema, a nema ni malog pehara sa police. Postoje tragovi. Vode pod krevet."],
+"c": [["Lie down in front of it and talk", "Lezi ispred i pričaj", "calm+3 family+1 energy-5", "Little by little the cup appears. Then a nose.", "Malo-pomalo izviruje pehar. Pa njuška.", {"next": "petTrouble2", "in": 3}], ["Leave it the cup", "Ostavi mu pehar", "energy+5 calm+1 family-1", "It has earned it, in its way.", "Na svoj način ga je i zaslužio.", {"next": "petTrouble2", "in": 3}]]
+},
+{
+"id": "petTrouble2",
+"who": null,
+"step": true,
+"t": ["Fame has four legs", "Slava ima četiri noge"],
+"x": ["Your pet with the cup under the bed: the picture is everywhere. A children's magazine wants an interview. With him.", "Tvoj ljubimac sa peharom pod krevetom: slika je svuda. Dečji časopis traži intervju. Sa njim."],
+"c": [["He is ready", "Spreman je", "media+7 fame+0.5 calm-1 energy-2", "He answers all questions with the same look. They print it eleven times.", "Na sva pitanja odgovara istim pogledom. Štampaju ga jedanaest puta.", {"chance": 0.7, "bad": "media-3 calm-2", "badText": ["Your pet answers the first question and eats the microphone.", "Ljubimac odgovara na prvo pitanje i jede mikrofon."]}], ["He needs peace and quiet", "Treba mu mir", "calm+3 family+2 media-3", "He sleeps on your training plan. He is of the same opinion.", "Spava na tvom planu treninga. Slaže se."]]
+},
+{
+"id": "staffQuarrel",
+"who": null,
+"needs": "staff",
+"pause": 210,
+"t": ["Two opinions about soup", "Dva mišljenja o supi"],
+"x": ["Two people who work for you are quarrelling: is soup a meal or a drink? Both are looking at you.", "Dvoje tvojih zaposlenih se svađa: da li je supa jelo ili piće? Oboje gledaju u tebe."],
+"c": [["A meal", "Jelo", "energy+7 calm+1 mates-1", "One of them nods. The other one serves it to you in a glass.", "Jedno klima glavom. Drugo ti je služi u čaši."], ["A drink", "Piće", "calm+2 energy-2", "One of them nods. The other one gives you a fork with it.", "Jedno klima glavom. Drugo ti uz nju daje viljušku."], ["An attitude", "Stav", "calm+3 money-0.2", "Silence. Then both write it down.", "Tišina. Onda oboje to zapisuju."]]
+},
+{
+"id": "exhibitionPiece",
+"who": null,
+"needs": "collection",
+"pause": 250,
+"t": ["Your collection wants to go out", "Tvoja kolekcija želi u svet"],
+"x": ["The town museum would like to borrow a piece of your collection. They promise to dust it with a special brush.", "Gradski muzej bi da pozajmi komad iz tvoje kolekcije. Obećavaju da će ga čistiti posebnom četkicom."],
+"c": [["Lend it", "Pozajmi ga", "media+5 fans+2 calm-1", "On the first Sunday the queue goes round the block. Two people even look at the paintings.", "Prve nedelje red se proteže oko celog bloka. Dvoje ljudi pogleda čak i slike.", {"chance": 0.75, "bad": "calm-5 media+1", "badText": ["It comes back with somebody's fingerprint. And a crumb.", "Vraća se sa nečijim otiskom. I mrvicom."]}], ["Come as a guide yourself", "Budi vodič", "fans+7 energy-9", "\"And this,\" you say, \"is also very old.\" Applause.", "„A ovo“, kažeš, „takođe je veoma staro.“ Aplauz."], ["It stays at home", "Ostaje kod kuće", "calm+3 media-1", "You dust it. Something falls off. It was not important.", "Brišeš prašinu. Nešto otpada. Nije bilo važno."]]
+},
+{
+"id": "anthem1",
+"who": null,
+"needs": "international",
+"pause": 330,
+"t": ["The words of the anthem", "Reči himne"],
+"x": ["On Friday you play for your country. The camera will come very close during the anthem, and you are unsure about line three.", "U petak igraš za reprezentaciju. Kamera će za vreme himne prići veoma blizu, a ti nisi siguran u treći stih."],
+"c": [["Learn it in the shower", "Uči je pod tušem", "calm+3 energy-5", "The whole hotel floor can do it now.", "Sada je zna ceo sprat hotela.", {"next": "anthem2", "in": 3}], ["Move your lips wisely", "Mudro pomeraj usne", "mates+4 energy+8", "Nobody notices. The goalkeeper only moves his lips as well.", "Niko ne primećuje. I golman samo pomera usne.", {"chance": 0.6, "on": "calm", "bad": "fans-3 media-2 calm-1", "badText": ["A lip reader says on television: \"He is ordering fish.\"", "Stručnjak za čitanje sa usana kaže na televiziji: „Naručuje ribu.“"], "next": "anthem2", "badNext": "anthem2", "in": 3}]]
+},
+{
+"id": "anthem2",
+"who": null,
+"step": true,
+"t": ["A letter from the music school", "Pismo iz muzičke škole"],
+"x": ["After the international match a music teacher writes to you. She has heard you, or at least seen you.", "Posle utakmice reprezentacije piše ti nastavnica muzike. Čula te je, ili makar videla."],
+"c": [["Take one lesson", "Uzmi jedan čas", "calm+4 energy-5 money-0.1", "You have a voice, she says. It should only be told where to go.", "Imaš glas, kaže. Samo mu treba reći kuda da ide."], ["Invite the school choir to the stadium", "Pozovi školski hor na stadion", "fans+7 energy-5 money-0.2", "Next time nobody has to move his lips. Sixty children do it for all.", "Sledeći put niko ne mora da mrda usnama. Šezdesetoro dece peva za sve."]]
+},
+{
+"id": "retirementTalk",
+"who": null,
+"needs": "age>=31",
+"pause": 250,
+"t": ["What comes afterwards?", "Šta dolazi posle?"],
+"x": ["A child asks you at an autograph session: \"What are you going to be when you grow up?\" You are over thirty.", "Na deljenju autograma dete te pita: „Šta ćeš biti kad porasteš?“ Imaš više od trideset."],
+"c": [["\"A coach\"", "„Trener“", "coach+5 mates-2", "Your coach was standing behind you. He gives you a whistle, \"to try\".", "Trener ti je stajao iza leđa. Daje ti pištaljku, „na probu“."], ["\"A gardener\"", "„Baštovan“", "calm+4 coach-2", "The child nods. \"Then you can stay on the grass.\"", "Dete klima glavom. „Onda možeš da ostaneš na travi.“"], ["\"I am not going to grow up\"", "„Neću da porastem“", "fans+6 coach-2", "It gives you half of its biscuit.", "Daje ti pola svog keksa."]]
+},
+{
+"id": "youngRival",
+"who": "mate",
+"needs": "age>=29",
+"pause": 230,
+"t": ["The young one wants to know everything", "Mali hoće sve da zna"],
+"x": ["{name} has a protégé of seventeen who plays in your position. He writes down what you eat, when you sleep and how you tie your laces.", "{name} štiti jednog sedamnaestogodišnjaka koji igra na tvojoj poziciji. Mali zapisuje šta jedeš, kad spavaš i kako vezuješ pertle."],
+"c": [["Show him everything", "Pokaži mu sve", "coach+5 mates+3 calm-3", "In three years he will have your place. He will also have your handwriting.", "Za tri godine imaće tvoje mesto. Imaće i tvoj rukopis.", {"mem": 2}], ["Show him almost everything", "Pokaži mu skoro sve", "mates+3 calm+1 coach-1", "You keep the trick with the shoulder to yourself. He finds out in April.", "Trik sa ramenom zadržavaš za sebe. Otkriva ga u aprilu."], ["Tie your laces wrongly on purpose", "Namerno pogrešno veži pertle", "calm+4 fans+2 mates-1", "He falls over. He writes it down.", "Pada. Zapisuje i to.", {"chance": 0.75, "bad": "mates-6 coach-3", "badText": ["{name} ties his laces in front of the whole team. And explains it.", "{name} mu veže pertle pred celim timom. I objašnjava zašto."]}]]
+},
+{
+"id": "oldKnee",
+"who": null,
+"needs": "age>=30 season",
+"pause": 160,
+"t": ["The knee forecasts the weather", "Koleno javlja vreme"],
+"x": ["Your knee has been announcing rain since the morning. The weather service says sun. The coach asks you which boots he should have ready.", "Koleno od jutra najavljuje kišu. Prognoza kaže sunce. Trener te pita koje kopačke da spreme."],
+"c": [["Believe the knee", "Veruj kolenu", "coach+7 fans+2", "It pours from the tenth minute. Only your team stands on its feet.", "Lije od desetog minuta. Samo tvoj tim stoji na nogama.", {"chance": 0.6, "bad": "coach-5 mates+2", "badText": ["Blazing sun. Eleven men in long studs dance a kind of ballet.", "Prži sunce. Jedanaest ljudi sa dugim kramponima izvodi neku vrstu baleta."]}], ["Believe the forecast", "Veruj prognozi", "coach+2 mates+1 energy-2", "The knee is offended and does not speak to you for a week. It is a pleasant week.", "Koleno je uvređeno i nedelju dana ne govori sa tobom. Prijatna nedelja."], ["Offer the knee to the weather service", "Ponudi koleno meteorolozima", "media+5 fans+3 coach-4", "From now on it has three minutes after the news.", "Od sada ima tri minuta posle dnevnika."]]
+},
+{
+"id": "statueKid",
+"who": null,
+"needs": "seasons>=8 fame>=30",
+"pause": 400,
+"t": ["Your number hangs under the roof", "Tvoj broj pod krovom"],
+"x": ["The club would like to hang up your shirt number under the roof of the stadium when you stop, and never give it to anybody again.", "Klub želi da tvoj broj, kad jednom prestaneš da igraš, okači pod krov stadiona i da ga više nikome ne da."],
+"c": [["\"Give it to a young player instead\"", "„Radije ga dajte nekom mladom“", "fans+6 mates+2 fame-0.8", "It stays warm that way, you say. The president writes the sentence down.", "Tako ostaje topao, kažeš. Predsednik zapisuje rečenicu."], ["Accept, deeply moved", "Prihvati, dirnut", "fame+1 fans+2 mates-3", "The ladder is too short. It hangs a little crooked, like you after ninety minutes.", "Merdevine su prekratke. Visi malo krivo, kao ti posle devedeset minuta."]]
+}
 ]

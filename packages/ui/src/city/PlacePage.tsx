@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { money } from '../career/words.ts';
 import { Icon } from '../Icon.tsx';
 import { format, translate, type MessageKey } from '../i18n/index.ts';
-import { hintOf, resultsOf } from '../life/words.ts';
+import { effectWords, resultsOf } from '../life/words.ts';
 import { Picture } from '../Picture.tsx';
 import type { Names } from '../world/names.ts';
 import { Page } from '../world/parts.tsx';
@@ -96,7 +96,7 @@ export function PlacePage({ career, names, place, onVisit, onGame, onBack }: Pro
                   {text(`visit.${visit.id}` as MessageKey)}
                   <small>
                     {problem === null || problem === 'done'
-                      ? hintOf(names.language, { effects: visit.effects })
+                      ? effectWords(names.language, visit.effects)
                       : text(`city.problem.${problem}`)}
                   </small>
                 </span>
