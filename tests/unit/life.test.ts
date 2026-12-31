@@ -504,6 +504,20 @@ describe('old saves', () => {
   });
 });
 
+describe('vehicles', () => {
+  it('lets a boy of sixteen buy a bicycle, but nothing with a motor', () => {
+    const career = startCareer(WORLD, 5, 60, LIFE);
+    const { life } = career;
+    expect(career.age).toBe(16);
+    life.state.money = 100_000;
+    const vehicles = LIFE.items.filter(({ category }) => category === 'vehicles');
+    for (const item of vehicles) {
+      if (item.kind === 'bicycle') expect(life.problemWith(item), item.id).toBeNull();
+      else expect(life.problemWith(item), item.id).toBe('age');
+    }
+  });
+});
+
 describe('pictures', () => {
   it('exist for every kind of thing', () => {
     const missing = LIFE.items

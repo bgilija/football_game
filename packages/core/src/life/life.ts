@@ -781,8 +781,9 @@ export class Life {
     const { state } = this;
     if (item.fame !== undefined && state.fame < item.fame) return 'fame';
     if (state.owned.some(({ id }) => id === item.id)) return 'owned';
-    const driven = item.category === 'vehicles' || item.category === 'businesses';
-    if (driven && this.#career.age < ADULT) return 'age';
+    // Everybody may ride a bicycle.
+    const motor = item.category === 'vehicles' && item.kind !== 'bicycle';
+    if ((motor || item.category === 'businesses') && this.#career.age < ADULT) return 'age';
     if (item.category === 'staff') {
       // Good people do not work for somebody who will not be able to pay them.
       const others = ownedOf(state, this.items, 'staff')

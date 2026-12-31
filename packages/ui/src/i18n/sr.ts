@@ -265,7 +265,7 @@ export const sr: Messages = {
   'edit.reset': 'Vrati staro',
   'position.keeper': 'Golman',
   'money.million': 'mil.',
-  'task.targets': 'Pogodi metu',
+  'task.targets': 'Pogodi obojeni deo gola',
   'task.slalom': 'Vodi loptu kroz kapije',
   'task.gates': 'Dodaj kroz kapiju',
   'hint.slalom': 'Trči između čunjeva',

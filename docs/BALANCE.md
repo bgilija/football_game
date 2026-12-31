@@ -28,7 +28,7 @@ these. A player who does nothing succeeds in 0-15%.
 | finalPass    | 97%     |
 | cross        | 69%     |
 | switchPlay   | 94%     |
-| oneTwo       | 79%     |
+| oneTwo       | 76%     |
 | counter      | 47%     |
 | penalty      | 80%     |
 | freeKick     | 12%     |

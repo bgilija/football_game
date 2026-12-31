@@ -1,6 +1,6 @@
-import { GATE_HALF, TARGET_RADIUS, type Course } from '@pk/core';
+import { GATE_HALF, type Course, type Mark } from '@pk/core';
 import type Phaser from 'phaser';
-import { HEIGHT_PIXELS_PER_METRE, PIXELS_PER_METRE, screenX, screenY } from '../projection.ts';
+import { screenX, screenY } from '../projection.ts';
 import { COLOR } from './palette.ts';
 
 const STATE_COLOR = { waiting: COLOR.gold, good: COLOR.white, bad: COLOR.red } as const;
@@ -17,7 +17,7 @@ export function drawCourse(
   for (const mark of course.marks) {
     const color = STATE_COLOR[mark.state];
     if (mark.z > 0) {
-      drawTarget(air, screenX(mark.y), screenY(mark.x, mark.z), color);
+      drawTarget(air, mark, color, clock % 0.8 < 0.4);
       continue;
     }
     const [sideX, sideY] = [-Math.sin(mark.heading), Math.cos(mark.heading)];
@@ -51,22 +51,36 @@ function drawCone(
   g.fillStyle(COLOR.chalk).fillRect(x - 2, y - 4, 5, 1);
 }
 
-/** Rings of coarse blocks, wider than high like everything in this view. */
-function drawTarget(g: Phaser.GameObjects.Graphics, x: number, y: number, color: number): void {
-  const wide = TARGET_RADIUS * PIXELS_PER_METRE;
-  const high = Math.min(wide, TARGET_RADIUS * HEIGHT_PIXELS_PER_METRE);
-  for (const [share, fill] of [
-    [1.15, COLOR.night],
-    [1, color],
-    [0.66, COLOR.red],
-    [0.33, COLOR.white],
+/** A part of the goal in colour. Its brighter end lies at the post, where a shot is worth most. */
+function drawTarget(
+  g: Phaser.GameObjects.Graphics,
+  mark: Mark,
+  color: number,
+  bright: boolean,
+): void {
+  const { x, y, z, halfY = 0, halfZ = 0 } = mark;
+  const [left, right] = [Math.round(screenX(y + halfY)), Math.round(screenX(y - halfY))];
+  const [top, bottom] = [Math.round(screenY(x, z + halfZ)), Math.round(screenY(x, z - halfZ))];
+  const [wide, tall] = [right - left, bottom - top];
+  g.fillStyle(color, bright ? 0.5 : 0.38).fillRect(left, top, wide, tall);
+  const post = Math.round(wide * 0.3);
+  g.fillStyle(color, 0.4).fillRect(y > 0 ? left : right - post, top, post, tall);
+  for (const [edge, grow] of [
+    [COLOR.night, 1],
+    [color, 0],
   ] as const) {
-    g.fillStyle(fill);
-    const reach = high * share;
-    for (let dy = -Math.ceil(reach); dy < reach; dy++) {
-      const half = wide * share * Math.sqrt(Math.max(0, 1 - ((dy + 0.5) / reach) ** 2));
-      const size = Math.round(half);
-      if (size > 0) g.fillRect(Math.round(x) - size, Math.round(y) + dy, size * 2, 1);
-    }
+    g.fillStyle(edge);
+    g.fillRect(left - grow, top - grow, wide + grow * 2, 1).fillRect(
+      left - grow,
+      bottom - 1 + grow,
+      wide + grow * 2,
+      1,
+    );
+    g.fillRect(left - grow, top - grow, 1, tall + grow * 2).fillRect(
+      right - 1 + grow,
+      top - grow,
+      1,
+      tall + grow * 2,
+    );
   }
 }

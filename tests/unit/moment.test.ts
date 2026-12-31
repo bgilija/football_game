@@ -339,6 +339,45 @@ describe('moment', () => {
     expect(received / tried).toBeGreaterThan(0.75);
   });
 
+  it('the teammate of a one-two keeps the ball until he is free or asked', () => {
+    const ask: Command = { type: 'call' };
+    const returns = (shadowed: boolean, call: boolean): number[] => {
+      const seconds: number[] = [];
+      for (let seed = 1; seed <= 30; seed++) {
+        const moment = new Moment(momentSetup('oneTwo', 'avg', seed));
+        until(moment, 'live');
+        const { state } = moment;
+        const { me, others } = state;
+        const mate = others.find(({ side }) => side === 'attack') ?? me;
+        const heading = Math.atan2(mate.y - state.ball.y, mate.x - state.ball.x);
+        moment.step([{ type: 'aim', heading, power: 0.35 }, { type: 'release' }]);
+        moment.step([{ type: 'contact', cx: 0, cy: 0.4 }]);
+        let got = 0;
+        for (let i = 0; i < 900 && state.phase !== 'over' && state.intended !== 0; i++) {
+          moment.step([{ type: 'move', x: 0, y: 0 }, ...(call && state.fed ? [ask] : [])]);
+          if (!state.fed) continue;
+          if (got === 0) got = state.worldSteps;
+          // An opponent who never leaves his side.
+          if (shadowed && others[0]) Object.assign(others[0], { x: me.x + 1.3, y: me.y });
+        }
+        if (got > 0 && state.intended === 0) seconds.push((state.worldSteps - got) / 120);
+      }
+      return seconds.sort((one, other) => one - other);
+    };
+    const middle = (values: readonly number[]): number =>
+      values[Math.floor(values.length / 2)] ?? NaN;
+    const [marked, open, asked] = [
+      returns(true, false),
+      returns(false, false),
+      returns(true, true),
+    ];
+    for (const seconds of [marked, open, asked]) expect(seconds.length).toBeGreaterThan(12);
+    expect(middle(marked)).toBeGreaterThan(1.8);
+    expect(marked.at(-1)).toBeLessThan(2.2);
+    expect(middle(open)).toBeLessThan(middle(marked));
+    expect(asked.at(-1)).toBeLessThan(0.3);
+  });
+
   it('sends a tapped ball away from the side that was hit', () => {
     const hit = (cx: number, cy: number): { vy: number; vz: number } => {
       const moment = toCircle(3, 'volley');

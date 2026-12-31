@@ -261,3 +261,9 @@ Newest last. Each entry: what, why, alternative.
 128. **The first game of every kind is free**, because nobody has money in his first week. After it the game is open in the Arcade,
      where it costs nothing and brings no prizes. A medal is paid once, and only for games in the city.
 129. **A game that was paid is saved before it begins.** Leaving it asks first and does not give the action back.
+130. **Targets are parts of the goal instead of a circle**, by the owner's wish (2026-12-31): first one half, then two different
+     quarters. Every hit is worth at least 0.75 and more near the post. The circle of 1.8 m was too hard with a thumb.
+131. **A teammate gives the ball back in a one-two when the played person is free**: 1.6 m of room and a pass that he expects to
+     arrive, for which he plays it ahead in his mind (`Moment.clone`). A double tap gets it at once, and after two seconds or just
+     before the offside line he plays it anyway. After one second he can be robbed. The marker watches the ball for a moment.
+132. **Bicycles have no age limit.** Everything with a motor still needs an age of 18.

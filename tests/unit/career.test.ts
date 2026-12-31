@@ -3,6 +3,7 @@ import { WORLD, WORLD_COUNTRIES } from '@pk/content/world';
 import {
   abilityOf,
   ATTRIBUTE_NAMES,
+  BAR_Z,
   BEST_TRAINING,
   Career,
   changeAbility,
@@ -15,13 +16,18 @@ import {
   evenAttributes,
   hashState,
   Match,
+  Moment,
   negotiate,
+  type Offer,
   PLAYABLE_POSITIONS,
+  POST_Y,
   readSave,
   SAVE_VERSION,
   scoreOf,
   squadAt,
   START_ABILITY,
+  targetQuality,
+  type Terms,
   topScorers,
   trainingValue,
   usualTerms,
@@ -29,8 +35,6 @@ import {
   withMe,
   World,
   WORST_TRAINING,
-  type Offer,
-  type Terms,
 } from '@pk/core';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -351,6 +355,28 @@ describe('old saves', () => {
 });
 
 describe('exercises', () => {
+  it('asks for half of the goal first and then for two different quarters', () => {
+    const person = { attributes: evenAttributes(50), foot: 'right' } as const;
+    for (let seed = 0; seed < 30; seed++) {
+      const marks = [0, 1, 2].map((round) => {
+        const moment = new Moment(drillSetup('targets', round, seed, person, 50));
+        const mark = moment.state.course?.marks[0];
+        if (!mark) throw new Error('no target');
+        return mark;
+      });
+      const areas = marks.map(({ halfY = 0, halfZ = 0 }) => halfY * halfZ * 4);
+      expect(areas[0]).toBeCloseTo(POST_Y * BAR_Z, 5);
+      expect(areas[1]).toBeCloseTo((POST_Y * BAR_Z) / 2, 5);
+      expect(`${marks[1]?.y} ${marks[1]?.z}`).not.toBe(`${marks[2]?.y} ${marks[2]?.z}`);
+      for (const mark of marks) {
+        const post = Math.sign(mark.y) * (POST_Y - 0.3);
+        expect(targetQuality(mark, post, mark.z)).toBeGreaterThan(0.9);
+        expect(targetQuality(mark, mark.y, mark.z)).toBeGreaterThanOrEqual(0.75);
+        expect(targetQuality(mark, -mark.y, mark.z)).toBeLessThan(0.4);
+      }
+    }
+  });
+
   it.each(DRILLS)('%s rewards a good player and can be done well', (drill) => {
     const average = (bot: 'weak' | 'top', level: number): number => {
       let sum = 0;

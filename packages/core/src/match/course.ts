@@ -10,8 +10,11 @@ export type CourseKind = 'targets' | 'slalom' | 'gates';
 export interface Mark {
   readonly x: number;
   readonly y: number;
-  /** Height of a target, 0 for a gate. */
+  /** Height of the middle of a target, 0 for a gate. */
   readonly z: number;
+  /** Half the width and height of a target. */
+  readonly halfY?: number;
+  readonly halfZ?: number;
   /** Direction in which a gate has to be passed. */
   readonly heading: number;
   state: 'waiting' | 'good' | 'bad';
@@ -25,9 +28,17 @@ export interface Course {
 
 /** Half of the opening between two cones, metres. */
 export const GATE_HALF = 1.2;
-export const TARGET_RADIUS = 0.9;
-/** Distance from the middle of a target at which a shot is worth nothing. */
-const TARGET_REACH = 2.4;
+/** Distance from the edge of a target at which a shot is worth nothing. */
+const TARGET_REACH = 2.5;
+/** What a shot into the target is worth at least. The rest depends on how near the corner it is. */
+const TARGET_HIT = 0.75;
+
+/** The part of the goal that has to be hit: a half, or its lower or upper quarter. */
+export interface TargetZone {
+  /** 1 for the left half as the shooter sees it. */
+  readonly side: -1 | 1;
+  readonly height: 'all' | 'low' | 'high';
+}
 const SLALOM_GATES = 5;
 const SLALOM_STEP = 5.5;
 
@@ -48,6 +59,7 @@ export function createCourse(
   kind: CourseKind,
   ball: { readonly x: number; readonly y: number },
   rng: Rng,
+  zone?: TargetZone,
 ): Course {
   const mark = (x: number, y: number, z = 0, heading = 0): Mark => ({
     x,
@@ -58,9 +70,14 @@ export function createCourse(
   });
   switch (kind) {
     case 'targets': {
-      const side = rng.pick([-1, 1]);
-      const y = side * rng.range(1.6, POST_Y - 0.85);
-      return { marks: [mark(GOAL_LINE, y, rng.range(0.75, BAR_Z - 0.7))], quality: 0 };
+      const { side, height } = zone ?? {
+        side: rng.pick([-1, 1] as const),
+        height: rng.pick(['low', 'high'] as const),
+      };
+      const halfZ = height === 'all' ? BAR_Z / 2 : BAR_Z / 4;
+      const z = height === 'high' ? BAR_Z - halfZ : halfZ;
+      const target = { ...mark(GOAL_LINE, (side * POST_Y) / 2, z), halfY: POST_Y / 2, halfZ };
+      return { marks: [target], quality: 0 };
     }
     case 'slalom': {
       const first = rng.pick([-1, 1]);
@@ -95,10 +112,20 @@ export function passedGate(
   return Math.abs((after.y - mark.y) * dx - (after.x - mark.x) * dy);
 }
 
-/** Closer to the middle is better, and a hit is always worth more than half. */
+/** Metres between a ball in the goal and the nearest edge of a target, 0 inside it. */
+export function besideTarget(
+  { y, z, halfY = 0, halfZ = 0 }: Mark,
+  atY: number,
+  atZ: number,
+): number {
+  return length(Math.max(0, Math.abs(atY - y) - halfY), Math.max(0, Math.abs(atZ - z) - halfZ));
+}
+
+/** Every hit counts, one near the post more. A shot that just misses is still worth something. */
 export function targetQuality(mark: Mark, y: number, z: number): number {
-  const away = length(y - mark.y, z - mark.z);
-  return clamp(1.1 - away / TARGET_REACH, 0, 1);
+  const away = besideTarget(mark, y, z);
+  if (away > 0) return 0.6 * clamp(1 - away / TARGET_REACH, 0, 1);
+  return TARGET_HIT + (1 - TARGET_HIT) * clamp(Math.abs(y) / (POST_Y - 0.4), 0, 1);
 }
 
 /** A pass has to arrive with a pace that a teammate can control. */

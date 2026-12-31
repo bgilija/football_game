@@ -410,7 +410,7 @@ export function createLayout(setup: MomentSetup): Layout {
   }
 
   if (setup.kind === 'targets' || setup.kind === 'slalom' || setup.kind === 'gates') {
-    const course = createCourse(setup.kind, ballAt, rng);
+    const course = createCourse(setup.kind, ballAt, rng, setup.target);
     // Nobody is in the goal: the keeper stands beside the pitch.
     const keeper = createKeeper(50, 0);
     keeper.y = PITCH_WIDTH;

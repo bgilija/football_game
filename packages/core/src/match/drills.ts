@@ -1,6 +1,7 @@
 import { clamp } from '../dmath.ts';
-import { mixSeed } from '../rng.ts';
+import { mixSeed, Rng } from '../rng.ts';
 import type { Attributes } from './attributes.ts';
+import type { TargetZone } from './course.ts';
 import type { MomentKind, Outcome } from './kinds.ts';
 import type { Moment, MomentSetup } from './moment.ts';
 
@@ -49,6 +50,19 @@ const WORTH: Readonly<Partial<Record<Outcome, number>>> = {
   blocked: 0.15,
 };
 
+/** First half of the goal, then two different quarters. */
+function targetOf(round: number, seed: number): TargetZone {
+  const rng = Rng.fromSeed(seed).fork('targets');
+  const side = rng.pick([-1, 1] as const);
+  if (round === 0) return { side, height: 'all' };
+  const quarters = rng.shuffle(
+    ([-1, 1] as const).flatMap((at) =>
+      (['low', 'high'] as const).map((height) => ({ side: at, height })),
+    ),
+  );
+  return quarters[round % quarters.length] ?? { side, height: 'low' };
+}
+
 /** One round of an exercise against people of the own level. */
 export function drillSetup(
   drill: Drill,
@@ -72,6 +86,7 @@ export function drillSetup(
     windX: 0,
     windY: 0,
     penaltyHistory: [],
+    ...(drill === 'targets' ? { target: targetOf(round, seed) } : {}),
   };
 }
 

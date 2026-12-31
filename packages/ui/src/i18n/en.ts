@@ -263,7 +263,7 @@ export const en = {
   'edit.reset': 'Original',
   'position.keeper': 'Goalkeeper',
   'money.million': 'M',
-  'task.targets': 'Hit the target',
+  'task.targets': 'Hit the coloured part of the goal',
   'task.slalom': 'Dribble through the gates',
   'task.gates': 'Pass through the gate',
   'hint.slalom': 'Run between the cones',

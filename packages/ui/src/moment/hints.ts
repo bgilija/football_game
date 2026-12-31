@@ -28,6 +28,7 @@ export function liveHint(moment: Moment): MessageKey {
   if (kind === 'getOpen') return 'hint.getOpen';
   if (kind === 'beatOffside') return 'hint.offside';
   if (objective === 'advance') return 'hint.feint';
+  if (kind === 'oneTwo' && moment.state.fed && !hasBall) return 'hint.getOpen';
   if (objective === 'feed' || kind === 'oneTwo') return 'hint.pass';
   return GOAL_LINE - me.x < 17 ? 'hint.shoot' : 'hint.run';
 }

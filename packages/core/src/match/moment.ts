@@ -55,13 +55,14 @@ import {
   type Attributes,
 } from './attributes.ts';
 import {
+  besideTarget,
   GATE_HALF,
   passedGate,
   passQuality,
   slalomQuality,
-  TARGET_RADIUS,
   targetQuality,
   type Course,
+  type TargetZone,
 } from './course.ts';
 import { isSuccess, MOMENT_KINDS, type MomentKind, type Outcome } from './kinds.ts';
 import { guidePass, type GuidedPass } from './guide.ts';
@@ -98,6 +99,8 @@ export interface MomentSetup {
   readonly spot?: { readonly distance: number; readonly side: number };
   /** Overrides the number of opponents besides the keeper. */
   readonly opponents?: number;
+  /** The part of the goal that an exercise asks for. Random unless given. */
+  readonly target?: TargetZone;
 }
 
 /**
@@ -141,7 +144,7 @@ export type MomentEvent =
 export interface Script {
   /** World step from which it counts. */
   readonly at: number;
-  readonly action: 'pass' | 'cross' | 'shoot' | 'run' | 'wait' | 'through';
+  readonly action: 'pass' | 'cross' | 'shoot' | 'run' | 'wait' | 'through' | 'return';
   readonly to: number;
   readonly x?: number;
   readonly y?: number;
@@ -257,6 +260,13 @@ const DEFENDING_REACH = 1.25;
 /** So does the teammate for whom a pass of the played person is meant. */
 const MATE_REACH = 1.3;
 const SLIDE_REACH = 1.6;
+/** Metres without an opponent at which he is free for the second pass of a one-two. */
+const FREE = 1.6;
+/** How long the teammate waits for that, in world steps. */
+const HOLD_STEPS = 2 * STEPS_PER_SECOND;
+/** The opponent in front of him at the start of a one-two, and how long he watches the ball. */
+const MARKER = 1;
+const WATCHING = Math.round(1.6 * STEPS_PER_SECOND);
 /** A loose ball that comes this near draws the played person to it, metres and seconds. */
 const DRAW_DISTANCE = 3.2;
 const DRAW_SECONDS = 0.9;
@@ -963,7 +973,7 @@ export class Moment {
       const lost = ball.grounded && length(ball.vx, ball.vy) < 1.5;
       const behind = ball.x > GOAL_LINE - 0.1 || ball.vx < 0;
       if (!behind && !lost) return;
-      const hit = length(ball.y - mark.y, ball.z - mark.z) < TARGET_RADIUS;
+      const hit = !lost && ball.vx > 0 && besideTarget(mark, ball.y, ball.z) === 0;
       course.quality = lost || ball.x < GOAL_LINE - 1 ? 0 : targetQuality(mark, ball.y, ball.z);
       this.#endCourse(mark, hit);
       return;
@@ -1226,6 +1236,13 @@ export class Moment {
     return chasers;
   }
 
+  /** After the first pass of a one-two his marker looks at the ball and loses him for a moment. */
+  get #watchesBall(): boolean {
+    const s = this.state;
+    if (this.setup.kind !== 'oneTwo' || s.lastKicker !== 0) return false;
+    return s.owner !== 0 && s.worldSteps - s.kickedAt < WATCHING;
+  }
+
   /** Opponents need a moment to see where a ball is going. */
   #surprised(side: Player['side']): boolean {
     const s = this.state;
@@ -1233,7 +1250,8 @@ export class Moment {
     if (this.#player(s.lastKicker).side === side) return false;
     const runner = s.intended === null ? null : this.#player(s.intended);
     // Turning and chasing a man who is already at full speed takes longer.
-    const late = runner && length(runner.vx, runner.vy) > 4 ? 85 : 40;
+    const running = runner !== null && length(runner.vx, runner.vy) > 4;
+    const late = running ? 85 : 40;
     // A good eye finds the ball that nobody expects.
     const trick = s.lastKicker === 0 ? disguise(this.setup.attributes.vision) : 1;
     return s.worldSteps - s.kickedAt < late * trick;
@@ -1249,6 +1267,10 @@ export class Moment {
     const waits = s.script !== null && s.owner !== null && s.owner !== 0;
     for (const [id, task] of tasks) {
       const player = this.#player(id);
+      if (id === MARKER && this.#watchesBall) {
+        player.effort = 0.25;
+        continue;
+      }
       if (waits && s.script?.action !== 'run' && distance(task, carrier) < 4) {
         player.targetX = player.x;
         player.targetY = player.y;
@@ -1302,10 +1324,6 @@ export class Moment {
   /** A teammate who was found by a good pass brings the attack to an end. */
   #finishMove(owner: Player, situation: Situation): void {
     const s = this.state;
-    if (this.setup.kind === 'oneTwo' && s.lastKicker === 0) {
-      this.#returnPass(owner);
-      return;
-    }
     const held = s.worldSteps - s.kickedAt;
     const good =
       shotChance(owner.x, owner.y) > 0.16 || pressureOn(owner, situation.defenders) > 0.6;
@@ -1331,14 +1349,51 @@ export class Moment {
     this.#kick(owner, [cos(heading) * speed, sin(heading) * speed, 0], [0, 0, 0], false, 0);
   }
 
-  /** First-time lay-off into the run of the played person. */
-  #returnPass(owner: Player): void {
-    const { me } = this.state;
-    const seconds = clamp(distance(owner, me) / 11, 0.3, 1);
+  /**
+   * The second pass of a one-two, into the run of the played person. The teammate keeps the ball
+   * until he is free, until he asks for it, or until it cannot wait any longer.
+   */
+  #returnPass(owner: Player, latest: number): void {
+    const s = this.state;
+    const { me } = s;
+    const defenders = this.#side('defence');
     const running = length(me.vx, me.vy) > 2;
-    const x = running ? me.x + me.vx * seconds : me.x + 3;
-    const y = running ? me.y + me.vy * seconds : me.y;
-    this.#pass(owner, 0, Math.min(x, GOAL_LINE - 5), y);
+    const flight = clamp(distance(owner, me) / 11, 0.3, 1);
+    // To his feet or some way into his run.
+    const places = [1, 0.6, 0.2].map((share) => ({
+      x: Math.min(me.x + (running ? me.vx * flight * share : 0), GOAL_LINE - 5),
+      y: me.y + (running ? me.vy * flight * share : 0),
+    }));
+    const room = Math.min(9, ...defenders.map((rival) => distance(rival, me)));
+    // Once he is behind the last line it would be offside, so the ball comes just before.
+    const line = Math.max(offsideLine(defenders, s.keeper.x), owner.x);
+    const leaving = me.x < line && me.x + me.vx * 0.25 > line;
+    const last = leaving || s.called > 0 || s.worldSteps >= latest;
+    const found = room > FREE || last ? places.find((at) => this.#arrives(owner, at)) : undefined;
+    const [into] = places;
+    if (into && (found || last)) {
+      s.script = null;
+      const { x, y } = found ?? into;
+      this.#pass(owner, 0, x, y);
+      return;
+    }
+    // He turns his back to the nearest opponent and waits.
+    owner.decideIn = 5;
+    this.#dribbleTo(owner, owner.x - 0.6, owner.y + (me.y - owner.y) * 0.05);
+    owner.effort = 0.2;
+  }
+
+  /** Whether a good teammate would expect this pass to arrive. He imagines it with other luck. */
+  #arrives(owner: Player, at: { readonly x: number; readonly y: number }): boolean {
+    const idea = this.clone((this.setup.luck ?? this.setup.seed) + 1);
+    const { state } = idea;
+    state.script = null;
+    idea.#pass(idea.#player(owner.id), 0, at.x, at.y);
+    for (let i = 0; i < 1.5 * STEPS_PER_SECOND && state.owner === null; i++) {
+      if (state.phase === 'over' || state.intended !== 0) return false;
+      idea.#stepWorld();
+    }
+    return state.owner === 0;
   }
 
   #act(owner: Player, action: BallAction): void {
@@ -1393,6 +1448,9 @@ export class Moment {
         s.script = null;
         return true;
       }
+      case 'return':
+        this.#returnPass(owner, script.at);
+        return true;
       case 'wait': {
         // Holds the ball until the played person is open, or asks for it.
         const seconds = distance(owner, me) / 14;
@@ -1644,8 +1702,10 @@ export class Moment {
 
   /** The scripted part of a moment is not cut short by a computer defender. */
   #leavesAlone(rival: Player): boolean {
-    const { script, owner } = this.state;
-    return rival.id !== 0 && script !== null && script.action !== 'run' && owner !== 0;
+    const { script, owner, worldSteps } = this.state;
+    if (rival.id === 0 || script === null || script.action === 'run' || owner === 0) return false;
+    // In a one-two the teammate can be robbed when he has to wait too long.
+    return script.action !== 'return' || worldSteps < script.at - HOLD_STEPS / 2;
   }
 
   /** A slide reaches the ball or the man. */
@@ -1909,7 +1969,10 @@ export class Moment {
       s.until = Math.max(s.until, s.liveSteps + SECOND_CHANCE * STEPS_PER_SECOND);
       this.#wake();
     }
-    if (kind === 'oneTwo') player.decideIn = 6;
+    if (kind === 'oneTwo' && s.lastKicker === 0) {
+      player.decideIn = 6;
+      s.script = { at: s.worldSteps + HOLD_STEPS, action: 'return', to: 0 };
+    }
   }
 
   /** Ball in the air or rolling, until something settles it. */
