@@ -42,3 +42,4 @@
   is offered on the title screen. Saved games can be taken along as files. The back button of the phone works.
 - Passing, receiving and cutting out passes are easier with a thumb: a rough pass finds the teammate, white corners show who gets
   the ball, and the played person no longer steps over a ball that comes close by.
+- New coloured pictures in all menus, in the shop, in the news and in the match log, easy to recognise without the text.

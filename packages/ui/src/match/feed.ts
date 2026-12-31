@@ -1,6 +1,6 @@
 import { isSuccess, type MatchEvent, type TeamSide } from '@pk/core';
 import { format, translate, type Language, type MessageKey } from '../i18n/index.ts';
-import type { IconName } from '../Icon.tsx';
+import type { PictureName } from '../Picture.tsx';
 import type { Fixture } from './fixture.ts';
 
 export type Tone = 'plain' | 'mine' | 'tried' | 'goal' | 'against' | 'card' | 'red' | 'phase';
@@ -8,7 +8,7 @@ export type Tone = 'plain' | 'mine' | 'tried' | 'goal' | 'against' | 'card' | 'r
 export interface FeedLine {
   readonly tone: Tone;
   /** A short sign in front of the text. It repeats what the text says. */
-  readonly icon: IconName | null;
+  readonly icon: PictureName | null;
   readonly text: string;
 }
 
@@ -45,7 +45,7 @@ export function describe(event: MatchEvent, fixture: Fixture, language: Language
     case 'chance': {
       const { side, player, miss } = event;
       const key = vary([`feed.${miss}.0`, `feed.${miss}.1`] as const);
-      return { tone: 'plain', icon: 'miss', text: say(key, { player: name(side, player) }) };
+      return { tone: 'plain', icon: 'wide', text: say(key, { player: name(side, player) }) };
     }
     case 'yellow':
     case 'secondYellow':
@@ -55,7 +55,11 @@ export function describe(event: MatchEvent, fixture: Fixture, language: Language
       const text = mine
         ? say(`feed.${type}.me`)
         : say(`feed.${type}`, { player: name(side, player) });
-      return { tone: type === 'yellow' ? 'card' : 'red', icon: 'card', text };
+      return {
+        tone: type === 'yellow' ? 'card' : 'red',
+        icon: type === 'yellow' ? 'booked' : 'banned',
+        text,
+      };
     }
     case 'substitution': {
       const { side, on, off, injury } = event;
@@ -70,7 +74,7 @@ export function describe(event: MatchEvent, fixture: Fixture, language: Language
     case 'moment':
       return {
         tone: isSuccess(event.outcome) ? 'mine' : 'tried',
-        icon: isSuccess(event.outcome) ? 'star' : 'miss',
+        icon: isSuccess(event.outcome) ? 'star' : 'failed',
         text: `${translate(language, `task.${event.kind}`)}: ${translate(language, `outcome.${event.outcome}`)}`,
       };
     case 'setPiece':

@@ -105,5 +105,5 @@ export function KindPicture({ kind, color }: { readonly kind: string; readonly c
   useEffect(() => {
     if (canvas.current) drawThing(canvas.current, kind, paintOf(color));
   }, [kind, color]);
-  return <canvas class="thing large" ref={canvas} aria-hidden="true" />;
+  return <canvas class="thing" ref={canvas} aria-hidden="true" />;
 }

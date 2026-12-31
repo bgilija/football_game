@@ -227,7 +227,7 @@ Newest last. Each entry: what, why, alternative.
 114. **Old saves get a life** with the opinions they had and a fifth of all wages as savings.
 115. **All 245 events were read by two independent readers**, who corrected 270 places, most of them too literal Serbian.
      The plan asks for a tenth. The first sample was not good enough to stop there.
-116. **Every kind of thing has a picture of 12 x 12 pixels** in `things.ts`, tinted with the colour of the thing. The first
+116. _(Size replaced by 124.)_ **Every kind of thing has a picture of 12 x 12 pixels** in `things.ts`, tinted with the colour of the thing. The first
      review found that a shop without pictures looks like a list of data.
 117. **The game comes to the phone in two ways before M13**, asked for by the owner: as a page that can be installed and as an
      APK, both made from every version of `main` and offered on one page of GitHub Pages. The workflow does not wait for the
@@ -247,3 +247,7 @@ Newest last. Each entry: what, why, alternative.
 123. **The played person gets a loose ball from 1.4 m** instead of 1 m, 1.25 m against a pass of the opponents, and makes part of
      the last steps by himself unless the thumb steers away. A first touch fails less often, and the ball stays near him. Before,
      the help ended as soon as the thumb moved, and even in the right place he often let the ball run through.
+124. **Menus and things have coloured pictures of 24 x 24 pixels**, by the owner's wish (2026-12-31): the plain signs of 9 x 9 could not
+     be recognised without the text. `brush.ts` draws shapes, adds light, shade and a dark edge; `icons.ts` holds the pictures of
+     the menus and `things.ts` those of the shop. Plain signs in the colour of the text remain only for buttons such as back, plus
+     and edit. Injuries are a plaster and not a red cross, because that emblem is protected by law.

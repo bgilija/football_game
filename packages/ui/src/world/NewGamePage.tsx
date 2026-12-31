@@ -1,7 +1,7 @@
 import { PEOPLE, WORLD, WORLD_COUNTRIES } from '@pk/content/world';
 import { PLAYABLE_POSITIONS, type CareerPerson, type Confederation } from '@pk/core';
 import { useState } from 'preact/hooks';
-import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { translate, type MessageKey } from '../i18n/index.ts';
 import { Crest } from '../match/Crest.tsx';
 import { FormationPicture } from '../match/MiniPitch.tsx';
@@ -79,7 +79,7 @@ export function NewGamePage({ names, onStart, onBack }: Props) {
             aria-label={text('new.random')}
             onClick={() => setName(randomName(nation))}
           >
-            <Icon name="change" size={22} />
+            <Picture name="dice" />
           </button>
         </div>
         <button type="button" class="wide" data-choose="nation" onClick={() => setStep('nation')}>

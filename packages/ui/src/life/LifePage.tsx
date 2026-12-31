@@ -1,7 +1,7 @@
 import type { Career } from '@pk/core';
 import { money } from '../career/words.ts';
-import { Icon, type IconName } from '../Icon.tsx';
 import { translate, type MessageKey } from '../i18n/index.ts';
+import { Picture } from '../Picture.tsx';
 import type { Names } from '../world/names.ts';
 import { Page } from '../world/parts.tsx';
 import { MyPicture } from './pictures.tsx';
@@ -16,16 +16,6 @@ export const LIFE_PAGES = [
   'paper',
 ] as const;
 export type LifePlace = (typeof LIFE_PAGES)[number];
-
-const ICONS: Readonly<Record<LifePlace, IconName>> = {
-  people: 'people',
-  money: 'coin',
-  shop: 'bag',
-  home: 'house',
-  wardrobe: 'shirt',
-  sponsors: 'megaphone',
-  paper: 'paper',
-};
 
 interface Props {
   readonly career: Career;
@@ -74,7 +64,7 @@ export function LifePage({ career, names, onOpen, onBack }: Props) {
       <div class="tiles">
         {LIFE_PAGES.map((place) => (
           <button key={place} type="button" data-go={place} onClick={() => onOpen(place)}>
-            <Icon name={ICONS[place]} size={36} />
+            <Picture name={place} size="tile" />
             {text(`life.${place}`)}
             {notes[place] && <small>{notes[place]}</small>}
           </button>

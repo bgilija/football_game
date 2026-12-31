@@ -172,6 +172,8 @@ tests, nothing happens apart from wages and relations.
 `ITEM_INFO`, `SPONSOR_INFO` and `STORY_WORDS` are for the screens in `packages/ui/src/life`. `life-schema.ts` describes the files
 for the tests. [CONTENT_GUIDE.md](CONTENT_GUIDE.md) shows how to write an event or an item.
 `packages/game/src/art/people.ts` and `room.ts` draw faces, clothes and the home, `letters.ts` the names on the boards.
+`brush.ts` is the pen for pictures of 24 x 24 pixels: `icons.ts` has those of the menus (`<Picture name>` in the UI), `things.ts`
+those of everything that can be bought. A new picture is a few lines of shapes there.
 
 ## On the screen
 

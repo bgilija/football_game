@@ -12,6 +12,7 @@ import {
 } from '@pk/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { decimal, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { MomentStage, type Play } from '../moment/MomentStage.tsx';
 import { MomentPreparer } from '../moment/prepare.ts';
@@ -248,7 +249,7 @@ export function LiveMatch(props: LiveProps) {
                   return (
                     <li key={events.length - index} class={tone}>
                       <time>{at.added > 0 ? `${at.minute}+${at.added}` : at.minute}'</time>
-                      <i>{icon && <Icon name={icon} />}</i>
+                      <i>{icon && <Picture name={icon} />}</i>
                       <span>{words}</span>
                     </li>
                   );

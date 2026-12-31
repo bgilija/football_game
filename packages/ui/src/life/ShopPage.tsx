@@ -2,8 +2,8 @@ import { itemsOf } from '@pk/content/life';
 import { CATEGORIES, WORN, type Career, type Category, type ItemData } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { money } from '../career/words.ts';
-import { Icon } from '../Icon.tsx';
 import { format, translate, type MessageKey } from '../i18n/index.ts';
+import { Picture } from '../Picture.tsx';
 import type { Names } from '../world/names.ts';
 import { Page, Tabs } from '../world/parts.tsx';
 import { KindPicture, Thing } from './pictures.tsx';
@@ -12,7 +12,7 @@ import { thingWords } from './words.ts';
 /** A picture that stands for the whole department. */
 const SIGNS: Readonly<Record<Category, readonly [kind: string, color: string]>> = {
   boots: ['boots', 'red'],
-  gear: ['shins', 'blue'],
+  gear: ['gloves', 'blue'],
   style: ['jacket', 'purple'],
   vehicles: ['car', 'orange'],
   property: ['house', 'white'],
@@ -63,7 +63,7 @@ function Purse({ career, names }: Pick<ShopProps, 'career' | 'names'>) {
   const { life } = career;
   return (
     <p class="purse">
-      <Icon name="coin" size={22} /> <b>{money(names.language, life.state.money)}</b>
+      <Picture name="coin" /> <b>{money(names.language, life.state.money)}</b>
       <small>
         {life.state.actions.done.includes('shopping')
           ? translate(names.language, 'shop.bargain')

@@ -1,5 +1,5 @@
 import type { Engagement, LifeState, News } from '@pk/core';
-import type { IconName } from '../Icon.tsx';
+import type { PictureName } from '../Picture.tsx';
 import { format, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import type { ClubName, Names } from '../world/names.ts';
 
@@ -28,7 +28,7 @@ export function newsLine(
   names: Names,
   news: News,
   life?: LifeState,
-): { readonly icon: IconName; readonly text: string } {
+): { readonly icon: PictureName; readonly text: string } {
   const { language } = names;
   const club = news.club === undefined ? '' : names.club(news.club).name;
   const weeks = String(news.weeks ?? 0);
@@ -40,9 +40,9 @@ export function newsLine(
     case 'renewal':
     case 'loan':
     case 'loanEnds':
-      return { icon: 'change', text: text(`news.${news.kind}`, { club }) };
+      return { icon: 'offers', text: text(`news.${news.kind}`, { club }) };
     case 'free':
-      return { icon: 'change', text: text('news.free') };
+      return { icon: 'offers', text: text('news.free') };
     case 'injury':
       return {
         icon: 'injury',
@@ -64,7 +64,7 @@ export function newsLine(
     case 'called':
       return { icon: 'star', text: text('news.called') };
     case 'banned':
-      return { icon: 'card', text: text('news.banned') };
+      return { icon: 'banned', text: text('news.banned') };
     case 'award':
       return {
         icon: 'star',
@@ -74,14 +74,17 @@ export function newsLine(
     case 'bank':
       return { icon: 'coin', text: text(`news.${news.kind}`) };
     case 'bootsWorn':
-      return { icon: 'bag', text: text('news.bootsWorn', { item: names.item(news.item ?? '') }) };
+      return {
+        icon: 'shopping',
+        text: text('news.bootsWorn', { item: names.item(news.item ?? '') }),
+      };
     case 'love':
       return {
-        icon: 'heart',
+        icon: 'partner',
         text: text('news.love', { name: life?.partner ? names.contact(life.partner) : '' }),
       };
     case 'alone':
-      return { icon: 'heart', text: text('news.alone') };
+      return { icon: 'partner', text: text('news.alone') };
     case 'newCoach':
       return {
         icon: 'people',
@@ -93,7 +96,7 @@ export function newsLine(
     case 'dealOver':
     case 'dealEnds':
       return {
-        icon: 'megaphone',
+        icon: 'sponsors',
         text: text(`news.${news.kind}`, { sponsor: names.sponsor(news.sponsor ?? '') }),
       };
   }

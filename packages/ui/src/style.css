@@ -542,6 +542,24 @@ button:focus-visible {
   margin: auto;
 }
 
+.picture {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+
+.picture.row {
+  width: 39px;
+  height: 39px;
+}
+
+.picture.tile {
+  width: 52px;
+  height: 52px;
+}
+
 .feed-title {
   display: flex;
   flex: none;
@@ -642,9 +660,9 @@ button:focus-visible {
 .feed li {
   display: grid;
   flex: none;
-  grid-template-columns: 44px 18px 1fr;
+  grid-template-columns: 44px 26px 1fr;
   gap: 4px;
-  align-items: baseline;
+  align-items: center;
   padding: 3px 8px;
   font-size: 19px;
   line-height: 1.15;
@@ -682,6 +700,11 @@ button:focus-visible {
   text-align: center;
 }
 
+.feed .picture {
+  display: block;
+  margin: -3px 0;
+}
+
 .feed .phase {
   display: grid;
   height: auto;
@@ -711,14 +734,6 @@ button:focus-visible {
 
 .feed .tried {
   color: #c9d3c4;
-}
-
-.feed .card i {
-  color: var(--gold);
-}
-
-.feed .red i {
-  color: #ff6b6b;
 }
 
 .live footer,
@@ -1079,9 +1094,10 @@ button.keep {
   background: var(--chalk);
 }
 
-.news .icon-picture {
-  display: inline;
-  margin-right: 4px;
+.news li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .next-match p {
@@ -1225,10 +1241,6 @@ button.keep {
   color: #9fb3a2;
 }
 
-.wide .icon-picture {
-  margin: 0;
-}
-
 .seasons tfoot {
   color: var(--gold);
 }
@@ -1249,7 +1261,6 @@ button.keep {
   background: #6b4d12;
 }
 
-.awards .icon-picture,
 .awards b,
 .hall b,
 .hall strong {
@@ -1417,12 +1428,6 @@ button.keep {
   background: var(--gold);
 }
 
-.event-card .icon-picture,
-.paper-strip .icon-picture {
-  flex: none;
-  margin: 0;
-}
-
 .paper-strip {
   font-size: 20px;
 }
@@ -1431,12 +1436,8 @@ button.keep {
   color: #8fc7e8;
 }
 
-.weather .icon-picture {
-  display: inline;
-}
-
 .choices.deeds button {
-  grid-template-columns: 34px 1fr auto;
+  grid-template-columns: 39px 1fr auto;
   min-height: 62px;
   padding: 6px 12px;
   line-height: 1.05;
@@ -1503,10 +1504,6 @@ button.keep {
   background: #ddd8bd;
 }
 
-.scene .icon-picture {
-  display: inline;
-}
-
 .scene .chosen {
   font-size: 19px;
   color: #9c2f45;
@@ -1546,8 +1543,7 @@ button.keep {
   align-items: center;
 }
 
-.changes .icon-picture,
-.memory .icon-picture {
+.changes .icon-picture {
   flex: none;
   margin: 0;
 }
@@ -1600,11 +1596,6 @@ button.keep {
   flex-direction: row;
   gap: 14px;
   min-height: 60px;
-}
-
-.tiles .icon-picture {
-  margin: 0;
-  color: var(--gold);
 }
 
 .relations {
@@ -1731,10 +1722,6 @@ button.keep {
   background: var(--night);
 }
 
-.purse .icon-picture {
-  margin: 0;
-}
-
 .purse b {
   flex: 1;
   font-size: 26px;
@@ -1759,9 +1746,10 @@ button.keep {
 }
 
 .choices.goods button {
-  grid-template-columns: 42px 1fr auto;
+  grid-template-columns: 52px 1fr auto;
+  gap: 8px;
   min-height: 60px;
-  padding: 6px 12px 6px 8px;
+  padding: 6px 8px 6px 4px;
   line-height: 1.05;
 }
 
@@ -1780,19 +1768,14 @@ button.keep {
 
 .thing {
   flex: none;
-  width: 42px;
-  height: 42px;
+  width: 52px;
+  height: 52px;
   image-rendering: pixelated;
 }
 
-.thing.large {
-  width: 56px;
-  height: 56px;
-}
-
 .goods .portrait {
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
 }
 
 .dialog.offer {
@@ -1803,8 +1786,8 @@ button.keep {
 .dialog.offer .thing,
 .dialog.offer .portrait {
   justify-self: center;
-  width: 84px;
-  height: 84px;
+  width: 104px;
+  height: 104px;
 }
 
 .dialog.offer button {
@@ -1954,6 +1937,36 @@ button.keep {
   flex: 1 1 auto;
   min-width: 0;
   padding: 0 6px;
+}
+
+.page[data-screen='season'] > footer button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  min-height: 66px;
+  padding-bottom: 4px;
+  line-height: 0.9;
+}
+
+.page > footer .badge {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  min-width: 14px;
+  padding: 1px 3px;
+  border: 3px solid var(--night);
+}
+
+.actions.week button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
 }
 
 .page h2 {
@@ -2256,12 +2269,6 @@ button.quiet:not(.result) {
 .winners time {
   grid-row: 1 / 3;
   align-self: center;
-  color: var(--gold);
-}
-
-.winners .icon-picture,
-.season-end .icon-picture {
-  display: inline;
   color: var(--gold);
 }
 

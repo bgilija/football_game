@@ -9,6 +9,7 @@
     "./picture": "./src/art/picture.ts",
     "./people": "./src/art/people.ts",
     "./room": "./src/art/room.ts",
+    "./icons": "./src/art/icons.ts",
     "./things": "./src/art/things.ts"
   },
   "dependencies": {

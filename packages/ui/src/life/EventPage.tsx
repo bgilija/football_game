@@ -2,6 +2,7 @@ import { EVENT_WORDS } from '@pk/content/life';
 import { strongestMemory, type Career } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { format, translate, type MessageKey } from '../i18n/index.ts';
 import type { Names } from '../world/names.ts';
 import { Page } from '../world/parts.tsx';
@@ -70,7 +71,7 @@ export function EventPage({ career, names, onAnswer, onBack }: Props) {
         <p class="tale">{say(words.text)}</p>
         {memory && !answer && (
           <p class="memory">
-            <Icon name="star" />
+            <Picture name="question" />
             <span>
               {format(names.language, 'event.remembers', {
                 what: memoryWords(names, memory, name),

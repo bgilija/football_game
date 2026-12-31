@@ -1,7 +1,7 @@
 import { ACTIONS, type Career, type LifeAction } from '@pk/core';
 import { useState } from 'preact/hooks';
-import { Icon, type IconName } from '../Icon.tsx';
 import { decimal, format, translate, type MessageKey } from '../i18n/index.ts';
+import { Picture } from '../Picture.tsx';
 import type { Names } from '../world/names.ts';
 import { Page } from '../world/parts.tsx';
 
@@ -13,18 +13,6 @@ interface Props {
   readonly onSuggest: () => void;
   readonly onBack: () => void;
 }
-
-export const ACTION_ICONS: Readonly<Record<LifeAction, IconName>> = {
-  training: 'ball',
-  rest: 'bolt',
-  mates: 'people',
-  family: 'house',
-  partner: 'heart',
-  sponsor: 'megaphone',
-  media: 'paper',
-  shopping: 'bag',
-  business: 'coin',
-};
 
 /** What to do with the free hours of the week, plan section 10.1. */
 export function WeekPage({ career, names, onAct, onTraining, onSuggest, onBack }: Props) {
@@ -110,7 +98,7 @@ export function WeekPage({ career, names, onAct, onTraining, onSuggest, onBack }
                   else onAct(action);
                 }}
               >
-                <Icon name={ACTION_ICONS[action]} size={27} />
+                <Picture name={action === 'sponsor' ? 'sponsors' : action} size="row" />
                 <span>
                   {text(`action.${name}`)}
                   <small>{blocked ? needs(action) : text(`action.${name}.about`)}</small>

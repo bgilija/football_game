@@ -3,7 +3,7 @@ import { Career, World, type LoadProblem, type SaveGame } from '@pk/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { giveFile } from '../app/files.ts';
 import { translate, type MessageKey } from '../i18n/index.ts';
-import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { Crest } from '../match/Crest.tsx';
 import type { Names } from './names.ts';
 import { Page } from './parts.tsx';
@@ -162,7 +162,7 @@ export function SlotsPage({ names, onOpen, onNew, onHall, onBack }: Props) {
         })}
       </ul>
       <button type="button" class="wide" data-go="hall" onClick={onHall}>
-        <Icon name="star" /> {text('hall.title')}
+        <Picture name="cup" /> {text('hall.title')}
       </button>
     </Page>
   );

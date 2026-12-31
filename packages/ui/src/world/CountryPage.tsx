@@ -2,6 +2,7 @@ import { WORLD_COUNTRIES } from '@pk/content/world';
 import { squadAt, topScorers, type Career } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { translate, type MessageKey } from '../i18n/index.ts';
 import { NameForm } from './editors.tsx';
 import type { Names } from './names.ts';
@@ -205,10 +206,10 @@ function Winners({
           <li key={year}>
             <time>{year + 1}</time>
             <span>
-              <Icon name="star" /> {names.club(champion).name}
+              <Picture name="star" /> {names.club(champion).name}
             </span>
             <span>
-              <Icon name="cup" /> {names.club(cup).name}
+              <Picture name="cup" /> {names.club(cup).name}
             </span>
           </li>
         );

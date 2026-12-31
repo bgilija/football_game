@@ -1,5 +1,5 @@
 import { clockOf, type Match, type Score, type TeamSide } from '@pk/core';
-import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { decimal, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { summary } from './feed.ts';
 import type { Fixture } from './fixture.ts';
@@ -96,7 +96,7 @@ export function MatchReport({
               return (
                 <li key={index} class={tone}>
                   <time>{at.added > 0 ? `${at.minute}+${at.added}` : at.minute}'</time>
-                  <i>{icon && <Icon name={icon} />}</i>
+                  <i>{icon && <Picture name={icon} />}</i>
                   <span>{words}</span>
                 </li>
               );

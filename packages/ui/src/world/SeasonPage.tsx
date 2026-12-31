@@ -7,7 +7,7 @@ import {
 } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { money, newsLine, teamsOf } from '../career/words.ts';
-import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { EVENT_WORDS } from '@pk/content/life';
 import { ContactPortrait } from '../life/pictures.tsx';
 import { storyLine } from '../life/words.ts';
@@ -96,16 +96,20 @@ export function SeasonPage(props: Props) {
       footer={
         <>
           <button type="button" data-go="week" disabled={blocked} onClick={props.onWeek}>
+            <Picture name="week" />
             {text('life.weekShort')}
             {left > 0 && !blocked && <b class="badge">{left}</b>}
           </button>
           <button type="button" data-go="life" onClick={props.onLife}>
+            <Picture name="life" />
             {text('life.title')}
           </button>
           <button type="button" data-go="country" onClick={() => onCountry(country, level)}>
+            <Picture name="cup" />
             {text('life.league')}
           </button>
           <button type="button" data-go="world" onClick={props.onWorld}>
+            <Picture name="world" />
             {text('world.title')}
           </button>
         </>
@@ -118,7 +122,8 @@ export function SeasonPage(props: Props) {
             const line = newsLine(names, news, life.state);
             return (
               <li key={index} data-news={news.kind}>
-                <Icon name={line.icon} /> {line.text}
+                <Picture name={line.icon} />
+                <span>{line.text}</span>
               </li>
             );
           })}
@@ -151,7 +156,7 @@ export function SeasonPage(props: Props) {
           {life.person ? (
             <ContactPortrait contact={life.person} relation={50} />
           ) : (
-            <Icon name="question" size={36} />
+            <Picture name="question" size="tile" />
           )}
           <span>
             {names.words(EVENT_WORDS.get(event.event)?.title)}
@@ -191,18 +196,24 @@ export function SeasonPage(props: Props) {
       {!blocked && !interrupted && (
         <div class="actions week">
           <button type="button" data-go="offers" onClick={props.onOffers}>
-            {text('offers.title')}
-            <small>{offers === 0 ? text('offers.few') : String(offers)}</small>
+            <Picture name="offers" size="row" />
+            <span>
+              {text('offers.title')}
+              <small>{offers === 0 ? text('offers.few') : String(offers)}</small>
+            </span>
           </button>
           <button type="button" data-go="money" onClick={props.onMoney}>
-            {text('life.money')}
-            <small>{money(names.language, life.state.money)}</small>
+            <Picture name="money" size="row" />
+            <span>
+              {text('life.money')}
+              <small>{money(names.language, life.state.money)}</small>
+            </span>
           </button>
         </div>
       )}
       {story && (
         <button type="button" class="wide paper-strip" data-go="paper" onClick={props.onPaper}>
-          <Icon name="paper" size={27} />
+          <Picture name="paper" size="row" />
           <span>{storyLine(names, career, story)}</span>
         </button>
       )}
@@ -297,7 +308,7 @@ function NextMatch(props: NextProps) {
       </div>
       {career.groundOf(engagement) === 'wet' && !out && (
         <p class="weather">
-          <Icon name="cloud" /> {text('ground.rain')}
+          <Picture name="rain" /> {text('ground.rain')}
         </p>
       )}
       <p class="role" data-role={role}>
@@ -403,10 +414,10 @@ function SeasonEnd({ career, names }: Pick<Props, 'career' | 'names'>) {
     <section class="season-end" data-place={place}>
       <h3>{text('season.end')}</h3>
       <p>
-        <Icon name="star" /> {text('season.champion')}: <b>{names.club(top).name}</b>
+        <Picture name="star" /> {text('season.champion')}: <b>{names.club(top).name}</b>
       </p>
       <p>
-        <Icon name="cup" /> {text('competition.cup')}: <b>{names.club(cup).name}</b>
+        <Picture name="cup" /> {text('competition.cup')}: <b>{names.club(cup).name}</b>
       </p>
       <p>
         {names.club(club).name}:{' '}

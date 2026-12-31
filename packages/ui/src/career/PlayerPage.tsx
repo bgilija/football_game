@@ -7,6 +7,7 @@ import {
 } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { Icon } from '../Icon.tsx';
+import { Picture } from '../Picture.tsx';
 import { decimal, format, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { Crest } from '../match/Crest.tsx';
 import { NameForm } from '../world/editors.tsx';
@@ -301,7 +302,7 @@ export function Awards({ career, names }: Pick<Props, 'career' | 'names'>) {
         const years = awards.filter((award) => award.kind === kind).map(({ year }) => year);
         return (
           <li key={kind}>
-            <Icon name={icon(kind)} />
+            <Picture name={icon(kind)} />
             <span>
               {translate(names.language, `award.${kind}`)}
               <small>{[...new Set(years)].join(', ')}</small>
