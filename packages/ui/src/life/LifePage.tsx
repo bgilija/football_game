@@ -9,6 +9,8 @@ import { MyPicture } from './pictures.tsx';
 export const LIFE_PAGES = [
   'city',
   'arcade',
+  'hobbies',
+  'journeys',
   'people',
   'money',
   'shop',
@@ -40,6 +42,8 @@ export function LifePage({ career, names, onOpen, onBack }: Props) {
   const { state } = life;
   const notes: Partial<Record<LifePlace, string>> = {
     people: text(moodKey(life.mood)),
+    hobbies: String(Object.keys(state.hobbies).length || ''),
+    journeys: life.onBreak ? text('journey.now') : '',
     money: money(names.language, state.money),
     sponsors: String(state.deals.length + state.dealOffers.length),
     wardrobe: `${text('life.style')} ${Math.round(life.comfort.style)}`,

@@ -15,7 +15,7 @@ import {
   type LifeData,
   type WorldData,
 } from '@pk/core';
-import { answerEvent, handleMoney, useActions, type LifeStyle } from './life.ts';
+import { answerEvent, enjoyLife, handleMoney, useActions, type LifeStyle } from './life.ts';
 
 /** Whoever leads a career without a screen: how well he plays and how he decides. */
 export interface CareerBot {
@@ -73,6 +73,7 @@ export function liveWeek(career: Career, bot: CareerBot): void {
     const rounded = Math.round(Math.min(BEST_TRAINING, Math.max(WORST_TRAINING, value)) * 100);
     career.train(rng.pick(DRILLS), rounded / 100);
   }
+  enjoyLife(career, bot.style, rng.fork('free time'));
   useActions(career, bot.style);
   handleMoney(career, bot.style, rng);
   answerEvent(career, rng);

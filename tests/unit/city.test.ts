@@ -1,4 +1,4 @@
-import { measureFun, startCareer } from '@pk/bots';
+import { CAREER_BOTS, liveWeek, measureFun, startCareer } from '@pk/bots';
 import { CITY_THEMES, cityTheme } from '@pk/content/cities';
 import { LIFE } from '@pk/content/life';
 import { WORLD, WORLD_COUNTRIES } from '@pk/content/world';
@@ -7,8 +7,10 @@ import {
   Bowling,
   bowlingScore,
   Bricks,
+  BREAK_ACTIONS,
   Career,
   Chess,
+  COMPANIONS,
   Cooking,
   Drone,
   Drumming,
@@ -20,14 +22,21 @@ import {
   Golf,
   GOLF_HOLES,
   hashState,
+  HOBBIES,
+  HOBBY_DATA,
+  JOURNEY_ACTIONS,
+  JOURNEY_LIST,
+  journeyEffects,
   Juggling,
   Karting,
+  levelOf,
   matesIn,
   medalOf,
   movesFrom,
   Photos,
   placeOfGame,
   PLACES,
+  pointsFor,
   Pool,
   PUZZLES,
   Quiz,
@@ -35,6 +44,7 @@ import {
   readSave,
   Rng,
   Rowing,
+  SESSION,
   VISITS,
   visitsOf,
   World,
@@ -42,6 +52,8 @@ import {
   type Aim,
   type VisitData,
 } from '@pk/core';
+import { Brush } from '../../packages/game/src/art/brush.ts';
+import { POSTCARDS } from '@pk/game/postcards';
 import { citySpots } from '@pk/game/city';
 import { throwFrom } from '@pk/game/throw';
 import { describe, expect, it } from 'vitest';
@@ -82,6 +94,10 @@ describe('the city', () => {
       ...PLACES.map((place) => `place.${place}`),
       ...FISH.map(({ name }) => `fish.${name}`),
       ...FUN_GAMES.flatMap((game) => [`fun.${game}`, `fun.${game}.how`]),
+      ...HOBBIES.flatMap((hobby) => [`hobby.${hobby}`, `hobby.perk.${HOBBY_DATA[hobby].perk.of}`]),
+      ...[0, 1, 2, 3, 4, 5].map((rank) => `hobby.rank.${rank}`),
+      ...JOURNEY_LIST.flatMap(({ id, part }) => [`journey.${id}`, `journey.part.${part}`]),
+      ...COMPANIONS.map((companion) => `journey.with.${companion}`),
     ] as MessageKey[];
     for (const { messages } of Object.values(languages)) {
       for (const key of keys) expect(messages[key], key).toBeTruthy();
@@ -159,6 +175,176 @@ describe('the city', () => {
     );
     if (!saved.ok) throw new Error(saved.problem);
     expect(saved.game.career.life.city).toEqual(again.life.state.city);
+  });
+});
+
+/** The first week of the break after a season. */
+function toBreak(career: Career): Career {
+  while (!career.life.onBreak) liveWeek(career, CAREER_BOTS.avg);
+  career.life.state.event = null;
+  return career;
+}
+
+describe('free time', () => {
+  it('has enough to do, plan section 10.8', () => {
+    expect(FUN_GAMES.length).toBeGreaterThanOrEqual(16);
+    expect(HOBBIES.length).toBeGreaterThanOrEqual(10);
+    expect(JOURNEY_LIST.length).toBeGreaterThanOrEqual(25);
+    expect(VISITS.length + HOBBIES.length + JOURNEY_LIST.length).toBeGreaterThanOrEqual(90);
+    // Every game can be found somewhere.
+    for (const game of FUN_GAMES) {
+      expect(
+        VISITS.some((each) => each.game === game),
+        game,
+      ).toBe(true);
+    }
+  });
+
+  it('a hobby has fifty levels, quick ones first', () => {
+    expect(levelOf(undefined)).toBe(0);
+    expect(levelOf(0)).toBe(1);
+    expect(levelOf(pointsFor(50))).toBe(50);
+    expect(levelOf(1e9)).toBe(50);
+    for (let level = 2; level <= 50; level++) {
+      expect(levelOf(pointsFor(level))).toBe(level);
+      expect(levelOf(pointsFor(level) - 0.01)).toBe(level - 1);
+    }
+    // About a month for the first title, and four years of every week for the last one.
+    expect(pointsFor(5) / SESSION).toBeLessThan(3);
+    expect(pointsFor(50) / SESSION).toBeGreaterThan(150);
+    expect(pointsFor(50) / SESSION).toBeLessThan(250);
+  });
+
+  it('a hobby takes an action once a week, and gives more with every level', () => {
+    const career = start();
+    const { life } = career;
+    const before = life.comfort.energy;
+    expect(life.hobbyCost('cooking')).toBe(0);
+    expect(life.practise('cooking')).toBe(4);
+    expect(life.hobbyProblem('cooking')).toBe('done');
+    expect(life.practise('cooking')).toBeNull();
+    expect(life.hobbyCost('cooking')).toBeGreaterThan(0);
+    life.state.hobbies.cooking = pointsFor(50);
+    expect(life.comfort.energy - before).toBeCloseTo(HOBBY_DATA.cooking.perk.most, 5);
+    life.state.hobbies.yoga = pointsFor(50);
+    expect(life.comfort.safety).toBeGreaterThan(0.07);
+    expect(books(career)).toBe(life.state.money);
+  });
+
+  it('tells about a new title', () => {
+    const career = start();
+    const { life } = career;
+    life.state.money = 1000;
+    life.state.hobbies.guitar = pointsFor(12) - 1;
+    career.state.news = [];
+    expect(life.practise('guitar')).toBe(12);
+    expect(career.state.news).toEqual([{ kind: 'hobby', item: 'guitar', weeks: 12 }]);
+  });
+
+  it('gives five actions in each of the six weeks between two seasons', () => {
+    const career = toBreak(start());
+    const weeks: number[] = [];
+    while (career.life.onBreak) {
+      // A week with two matches stays short.
+      if (career.engagements().length < 2) weeks.push(career.life.state.actions.left);
+      liveWeek(career, CAREER_BOTS.avg);
+    }
+    expect(weeks.length).toBeGreaterThanOrEqual(5);
+    expect(weeks.length).toBeLessThanOrEqual(6);
+    expect(new Set(weeks)).toEqual(new Set([BREAK_ACTIONS]));
+    expect(career.life.state.actions.left).toBeLessThan(BREAK_ACTIONS);
+  });
+
+  it('a journey is only for the break, and leaves a card in the album', () => {
+    const early = start();
+    const [journey] = JOURNEY_LIST;
+    if (!journey) throw new Error('no journeys');
+    early.life.state.money = 1e6;
+    expect(early.life.journeyProblem(journey, 'alone')).toBe('season');
+    expect(early.life.travel(journey.id, 'alone')).toBeNull();
+    const career = toBreak(start());
+    const { life } = career;
+    life.state.money = 0;
+    life.state.book = {};
+    expect(life.journeyProblem(journey, 'family')).toBe('money');
+    life.state.money = 1e6;
+    life.state.book = { gifts: 1e6 };
+    life.state.partner = null;
+    life.state.wear = 20;
+    expect(life.journeyProblem(journey, 'partner')).toBe('single');
+    const family = life.state.relations.family;
+    expect(life.travel(journey.id, 'family')).not.toBeNull();
+    expect(life.state.actions.left).toBe(BREAK_ACTIONS - JOURNEY_ACTIONS);
+    expect(life.state.album).toEqual([{ id: journey.id, week: career.now, with: 'family' }]);
+    expect(life.state.wear).toBeLessThan(15);
+    expect(life.state.relations.family).toBeGreaterThan(family);
+    expect(life.journeyProblem(journey, 'alone')).toBe('done');
+    expect(books(career)).toBe(life.state.money);
+  });
+
+  it('meets somebody on about every second journey', () => {
+    const met = new Set<string>();
+    let count = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const career = toBreak(startCareer(WORLD, seed, serbia, LIFE));
+      career.life.state.money = 1e6;
+      if (career.life.travel('kotor', 'alone')?.met) count++;
+      const { event } = career.life.state;
+      if (event) met.add(event.event);
+    }
+    expect(count).toBeGreaterThan(10);
+    expect(count).toBeLessThan(30);
+    expect(met.size).toBeGreaterThan(4);
+    for (const id of met) expect(id).toMatch(/^trip/);
+  });
+
+  it('every journey is worth something else', () => {
+    const worth = JOURNEY_LIST.flatMap(({ kind }) =>
+      COMPANIONS.map((companion) => JSON.stringify(journeyEffects(kind, companion))),
+    );
+    expect(new Set(worth).size).toBe(20);
+  });
+
+  it('ideas follow what he likes, and a third of them are new', () => {
+    const career = start();
+    const { life } = career;
+    let [fresh, liked, all] = [0, 0, 0];
+    life.state.city.visits = { park: 8 };
+    life.state.city.tried = VISITS.filter((_, i) => i % 2 === 0).map(({ id }) => id);
+    for (let week = 0; week < 150; week++) {
+      const ideas = life.proposals;
+      expect(ideas).toHaveLength(3);
+      expect(life.proposals).toEqual(ideas);
+      all += ideas.length;
+      fresh += ideas.filter((idea) => idea.fresh).length;
+      liked += ideas.filter(({ id }) => id.startsWith('park.')).length;
+      liveWeek(career, CAREER_BOTS.weak);
+      if (career.state.retired) break;
+    }
+    expect(fresh / all).toBeGreaterThanOrEqual(0.3);
+    expect(liked / all).toBeGreaterThan(0.2);
+  });
+
+  it('every place has a picture of its own', () => {
+    const seen = new Set<string>();
+    for (const { id } of JOURNEY_LIST) {
+      const brush = new Brush(70, 46);
+      POSTCARDS[id](brush);
+      const colors: unknown[] = [];
+      brush.stamp(
+        {
+          fillStyle: '',
+          fillRect() {
+            colors.push(this.fillStyle);
+          },
+        },
+        0,
+        0,
+      );
+      expect(new Set(colors).size, id).toBeGreaterThan(6);
+      seen.add(hashState(colors));
+    }
+    expect(seen.size).toBe(JOURNEY_LIST.length);
   });
 });
 

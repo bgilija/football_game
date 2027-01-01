@@ -10,6 +10,7 @@
     "./people": "./src/art/people.ts",
     "./room": "./src/art/room.ts",
     "./icons": "./src/art/icons.ts",
+    "./postcards": "./src/art/postcards.ts",
     "./things": "./src/art/things.ts",
     "./city": "./src/city/city.ts",
     "./fun": "./src/fun/FunStage.ts",

@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { FunName } from '@pk/core';
-import { nextWeek, saved, screen, startGame } from '../support/career.ts';
+import { CAREER_BOTS, liveWeek, startCareer } from '@pk/bots';
+import { LIFE } from '@pk/content/life';
+import { WORLD, WORLD_COUNTRIES } from '@pk/content/world';
+import { writeSave, type FunName } from '@pk/core';
+import { nextWeek, putSave, saved, screen, startGame } from '../support/career.ts';
 import { FunThumb } from '../support/fun.ts';
 
 const back = (page: Page): Promise<void> => page.locator('.page > header button').tap();
@@ -115,4 +118,51 @@ test('a game that was paid can be left only after a question', async ({ page }) 
   await page.locator('[data-answer="yes"]').tap();
   await expect(screen(page, 'city')).toBeVisible();
   await expect(page.locator('[data-actions]')).toHaveAttribute('data-actions', '2');
+});
+
+/** A saved career in the break between two seasons, with some money. */
+function inTheBreak(): string {
+  const serbia = WORLD_COUNTRIES.findIndex(({ code }) => code === 'RS');
+  const career = startCareer(WORLD, 5, serbia, LIFE);
+  while (!career.life.onBreak) liveWeek(career, CAREER_BOTS.avg);
+  const { life } = career.state;
+  life.event = null;
+  life.book = { ...life.book, gifts: (life.book.gifts ?? 0) + 50_000 };
+  life.money += 50_000;
+  return writeSave({ world: career.world.state, career: career.state, match: null }, 1);
+}
+
+test('hobbies grow, and a journey brings a postcard', async ({ page }) => {
+  await page.goto('/');
+  await putSave(page, inTheBreak());
+  await page.locator('.title .play').tap();
+  await page.locator('[data-slot="2"]').tap();
+  await page.locator('[data-go="week"]').first().tap();
+  await expect(page.locator('[data-actions]')).toHaveAttribute('data-actions', '5');
+  await expect(page.locator('[data-idea]')).toHaveCount(3);
+  await page.locator('[data-go="hobbies"]').tap();
+  const stars = page.locator('[data-hobby="stars"]');
+  const before = Number(await stars.getAttribute('data-level'));
+  await stars.tap();
+  await expect(stars).toBeDisabled();
+  expect(Number(await stars.getAttribute('data-level'))).toBeGreaterThanOrEqual(before);
+  await expect(page.locator('[data-actions]')).toHaveAttribute('data-actions', '4');
+  await back(page);
+  await page.locator('[data-go="journeys"]').tap();
+  await expect(page.locator('[data-journey]')).toHaveCount(31);
+  await page.locator('[data-journey="kotor"]').tap();
+  await page.locator('[data-with="family"]').tap();
+  await expect(page.locator('[data-card="kotor"]')).toBeVisible();
+  const meeting = page.locator('[data-meeting]');
+  if (await meeting.count()) {
+    await meeting.tap();
+    await page.locator('[data-choice]').first().tap();
+    await page.locator('[data-continue]').tap();
+    await page.locator('[data-go="life"]').tap();
+    await page.locator('[data-go="journeys"]').tap();
+  } else await page.locator('[data-continue]').tap();
+  await expect(page.locator('[data-journey="kotor"]')).toHaveClass('been');
+  // Only one journey a week.
+  await page.locator('[data-journey="rome"]').tap();
+  await expect(page.locator('[data-with="alone"]')).toBeDisabled();
 });

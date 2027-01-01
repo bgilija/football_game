@@ -1,0 +1,74 @@
+[
+{
+"id": "tripCoach",
+"who": null,
+"needs": "journey",
+"pause": 400,
+"t": ["He sits in row 14", "Sedi u četrnaestom redu"],
+"x": ["In the plane you recognise the man who taught you to stop a ball. He is eighty now and has the window.", "U avionu prepoznaješ čoveka koji te je naučio da zaustaviš loptu. Sada ima osamdeset godina i sedi do prozora."],
+"c": [["Talk with him all the way", "Pričaj sa njim celim putem", "calm+4 energy-5", "He still says: \"The other foot.\"", "I dalje kaže: „Druga noga.“"], ["Give him your better seat", "Ustupi mu svoje bolje mesto", "fans+3 energy-4 calm+1", "He sleeps with your shirt as a pillow.", "Spava sa tvojim dresom umesto jastuka."], ["Take a picture for the boys from back then", "Slikaj vas za drugare iz tog vremena", "mates+4 energy-1", "By the time you land the picture has four hundred comments.", "Dok sletite, slika ima četiristo komentara."]]
+},
+{
+"id": "tripKids",
+"who": null,
+"needs": "journey",
+"pause": 300,
+"t": ["Five against five, without shoes", "Pet na pet, bosi"],
+"x": ["Behind the hotel children play with a ball made of rags. One of them points at you and at the empty place in goal.", "Iza hotela deca igraju loptom od krpa. Jedno pokazuje na tebe i na prazno mesto na golu."],
+"c": [["Take off your shoes", "Izuj se", "fans+6 energy-7", "You lose 9:8. They ask whether you have ever tried a club.", "Gubite 9:8. Pitaju da li si se ikad oprobao u nekom klubu."], ["Buy them three real balls", "Kupi im tri prave lopte", "fans+5 money-0.2", "They play with the one of rags. The new ones are for Sundays.", "Igraju onom od krpa. Nove su za nedelju."], ["Watch from the shade", "Gledaj iz hlada", "calm+3 energy+2 fans-1", "Number seven is better than you were.", "Sedmica je bolja nego što si ti bio."]]
+},
+{
+"id": "tripStar",
+"who": null,
+"needs": "journey",
+"pause": 300,
+"t": ["Somebody else with sunglasses", "Još neko sa naočarima"],
+"x": ["At breakfast a man sits alone, with a hat and sunglasses. Everybody in the world has one of his songs on the phone.", "Za doručkom sam sedi čovek sa šeširom i naočarima. Ceo svet ima neku njegovu pesmu u telefonu."],
+"c": [["Ask whether the chair is free", "Pitaj da li je stolica slobodna", "fame+0.9 calm+1 energy-2", "He asks for your autograph. For his mother.", "Traži ti autogram. Za mamu.", {"chance": 0.65, "on": "fame", "bad": "calm-2 media+1", "badText": ["\"No,\" he says, and puts his hat on it.", "„Ne“, kaže i stavlja šešir na nju."]}], ["Send him a coffee", "Pošalji mu kafu", "media+3 money-0.05", "He raises the cup. Somebody has taken a picture of that.", "Podiže šolju. Neko je to slikao."], ["Leave him in peace", "Pusti ga na miru", "calm+2 media-1", "You both eat in silence, like two normal people.", "Obojica jedete u tišini, kao dvoje običnih ljudi."]]
+},
+{
+"id": "tripLost",
+"who": null,
+"needs": "journey",
+"pause": 300,
+"t": ["Your suitcase is in another country", "Kofer ti je u drugoj državi"],
+"x": ["You have what you are wearing. At the next belt a supporter unpacks a bag full of shirts with your name.", "Imaš ono što je na tebi. Na susednoj traci navijač otvara torbu punu dresova sa tvojim imenom."],
+"c": [["Borrow one from him", "Pozajmi jedan od njega", "fans+6 calm-1 energy-1", "You walk around for a week as your own supporter.", "Nedelju dana šetaš kao sopstveni navijač."], ["Buy something at the market", "Kupi nešto na pijaci", "calm+4 money-0.2", "A shirt with pineapples. You keep it for ever.", "Košulja sa ananasima. Čuvaš je zauvek."], ["Call the agent", "Zovi agenta", "agent+3 energy+1 calm-1", "The suitcase arrives before dinner. Nobody knows how.", "Kofer stiže pre večere. Niko ne zna kako."]]
+},
+{
+"id": "tripRival",
+"who": null,
+"needs": "journey",
+"pause": 300,
+"t": ["He has the sunbed beside yours", "Ležaljka pored tvoje"],
+"x": ["It is the defender who has kicked you four times this season. He nods. His feet are in the sand.", "To je štoper koji te je ove sezone četiri puta udario. Klima glavom. Stopala su mu u pesku."],
+"c": [["Challenge him to beach football", "Izazovi ga na fudbal na pesku", "fans+4 calm+2 energy-6", "In the second half he helps you up. That is new.", "U drugom poluvremenu ti pomaže da ustaneš. To je novo.", {"chance": 0.7, "bad": "calm-2 energy-9", "badText": ["He kicks you a fifth time. Out of habit.", "Udara te i peti put. Iz navike."]}], ["Talk about the children and the weather", "Pričajte o deci i vremenu", "calm+2 media+1 energy-1", "He grows tomatoes. Who would have thought.", "Gaji paradajz. Ko bi rekao."], ["Move to the other end of the beach", "Premesti se na drugi kraj plaže", "energy+5 calm+1 media-1", "He waves. You wave.", "Maše. Mašeš."]]
+},
+{
+"id": "tripStorm",
+"who": null,
+"needs": "journey",
+"pause": 300,
+"t": ["All flights are cancelled", "Svi letovi su otkazani"],
+"x": ["It is midnight, there is snow on the runway and four hundred people sit on their bags. A little girl cries.", "Ponoć je, na pisti je sneg, a četiristo ljudi sedi na torbama. Jedna devojčica plače."],
+"c": [["Start a tournament with a paper ball", "Napravi turnir sa loptom od papira", "fans+7 energy-8", "Gate 7 wins the cup. The cup is a coffee can.", "Pobeđuje izlaz 7. Pehar je konzerva od kafe."], ["Buy hot chocolate for everybody", "Kupi svima toplu čokoladu", "fans+5 media+1 money-0.3", "The pilot takes two.", "Pilot uzima dve."], ["Find a quiet corner and sleep", "Nađi miran ćošak i spavaj", "energy+5 calm+1 fans-2", "Somebody has covered you with a coat.", "Neko te je pokrio kaputom."]]
+},
+{
+"id": "tripScout",
+"who": null,
+"needs": "journey",
+"pause": 400,
+"t": ["A card under the plate", "Vizitkarta ispod tanjira"],
+"x": ["The woman at the next table looks for talents for a big club. She says she is on holiday too. Nobody believes that.", "Žena za susednim stolom traži talente za veliki klub. Kaže da je i ona na odmoru. Niko joj ne veruje."],
+"c": [["Talk about football until dessert", "Pričaj o fudbalu do deserta", "fame+0.7 agent-2 energy-2", "She draws your run on a napkin. She keeps the napkin.", "Crta tvoj protrčavaj na salveti. Salvetu zadržava."], ["Give her the number of your agent", "Daj joj broj svog agenta", "agent+4 calm-1", "He rings you before she has paid.", "Zove te pre nego što je platila."], ["Say that you are on holiday", "Reci da si na odmoru", "calm+2 coach+1 agent-1", "She laughs and orders two ice creams.", "Smeje se i naručuje dva sladoleda."]]
+},
+{
+"id": "tripGuide",
+"who": null,
+"needs": "journey",
+"pause": 300,
+"t": ["The guide has lost the way", "Vodič je zalutao"],
+"x": ["Twelve tourists, one map, and the map is upside down. The sun sets in an hour.", "Dvanaest turista, jedna mapa, i to naopako. Sunce zalazi za sat vremena."],
+"c": [["Lead the group yourself", "Vodi grupu sam", "fans+8 energy-5", "You find the bus, and on the way a waterfall that is in no book.", "Nalaziš autobus, a usput i vodopad kojeg nema ni u jednoj knjizi.", {"chance": 0.7, "on": "calm", "bad": "fans-1 calm-2 energy-8", "badText": ["You find the same tree four times.", "Četiri puta nalaziš isto drvo."]}], ["Turn the map round without a word", "Ćutke okreni mapu", "calm+2 fans+1 energy-1", "He thanks you with his eyes.", "Zahvaljuje ti očima."], ["Keep them in good spirits", "Drži im raspoloženje", "fans+4 energy-4", "At the third song somebody comes to look for you.", "Na trećoj pesmi neko dolazi da vas traži."]]
+}
+]

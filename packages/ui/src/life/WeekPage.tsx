@@ -1,9 +1,10 @@
-import { ACTIONS, type Career, type LifeAction } from '@pk/core';
+import { ACTIONS, type Career, type HobbyName, type LifeAction, type Proposal } from '@pk/core';
 import { useState } from 'preact/hooks';
 import { decimal, format, translate, type MessageKey } from '../i18n/index.ts';
 import { Picture } from '../Picture.tsx';
 import type { Names } from '../world/names.ts';
 import { Page } from '../world/parts.tsx';
+import { HobbyPicture } from './HobbiesPage.tsx';
 
 interface Props {
   readonly career: Career;
@@ -12,11 +13,20 @@ interface Props {
   readonly onTraining: () => void;
   readonly onSuggest: () => void;
   readonly onCity: () => void;
+  readonly onHobbies: () => void;
+  readonly onJourneys: () => void;
+  /** Something for this week that he may like. */
+  readonly onProposal: (proposal: Proposal) => void;
   readonly onBack: () => void;
 }
 
+/** Where an idea leads to. */
+const placeKey = ({ kind, id }: Proposal): MessageKey =>
+  kind === 'hobby' ? 'life.hobbies' : (`place.${id.split('.')[0]}` as MessageKey);
+
 /** What to do with the free hours of the week, plan section 10.1. */
-export function WeekPage({ career, names, onAct, onTraining, onSuggest, onCity, onBack }: Props) {
+export function WeekPage(props: Props) {
+  const { career, names, onAct, onTraining, onSuggest, onCity, onProposal, onBack } = props;
   const [asking, setAsking] = useState(false);
   const text = (key: MessageKey): string => translate(names.language, key);
   const { life } = career;
@@ -56,11 +66,50 @@ export function WeekPage({ career, names, onAct, onTraining, onSuggest, onCity, 
           {format(names.language, 'life.actions', { count: String(actions.left) })}
         </b>
         <br />
-        {text('life.about')}
+        {text(life.onBreak ? 'life.about.break' : 'life.about')}
       </p>
       <button type="button" class="wide go-out" data-go="city" onClick={onCity}>
         <Picture name="city" size="row" /> {text('city.go')}
       </button>
+      <div class="tiles two">
+        <button type="button" data-go="hobbies" onClick={props.onHobbies}>
+          <Picture name="hobbies" size="row" /> {text('life.hobbies')}
+        </button>
+        <button type="button" data-go="journeys" onClick={props.onJourneys}>
+          <Picture name="journeys" size="row" /> {text('life.journeys')}
+          {life.onBreak && <small>{text('journey.now')}</small>}
+        </button>
+      </div>
+      {actions.left > 0 && (
+        <section class="ideas">
+          <h3>{text('life.ideas')}</h3>
+          <ul class="choices visits">
+            {life.proposals.map((proposal) => {
+              const hobby = proposal.kind === 'hobby' ? proposal.id.slice(6) : null;
+              return (
+                <li key={proposal.id}>
+                  <button
+                    type="button"
+                    data-idea={proposal.id}
+                    onClick={() => onProposal(proposal)}
+                  >
+                    {hobby ? (
+                      <HobbyPicture hobby={hobby as HobbyName} />
+                    ) : (
+                      <Picture name="city" size="row" />
+                    )}
+                    <span>
+                      {text((hobby ? `hobby.${hobby}` : `visit.${proposal.id}`) as MessageKey)}
+                      <small>{text(placeKey(proposal))}</small>
+                    </span>
+                    {proposal.fresh && <b>{text('life.fresh')}</b>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {asking && (
         <section class="next-match" data-asking>
           <h3>{text('likes.question')}</h3>

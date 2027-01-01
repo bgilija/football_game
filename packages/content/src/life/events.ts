@@ -3,8 +3,10 @@ import business from './events/business.json' with { type: 'json' };
 import charity from './events/charity.json' with { type: 'json' };
 import family from './events/family.json' with { type: 'json' };
 import friends from './events/friends.json' with { type: 'json' };
+import hobbies from './events/hobbies.json' with { type: 'json' };
 import home from './events/home.json' with { type: 'json' };
 import injury from './events/injury.json' with { type: 'json' };
+import journeys from './events/journeys.json' with { type: 'json' };
 import locker from './events/locker.json' with { type: 'json' };
 import luck from './events/luck.json' with { type: 'json' };
 import media from './events/media.json' with { type: 'json' };
@@ -56,8 +58,10 @@ const files = {
   charity,
   family,
   friends,
+  hobbies,
   home,
   injury,
+  journeys,
   locker,
   luck,
   media,

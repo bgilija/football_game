@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M8 (city and fun). Part 1 of 4 is finished.
+**Current milestone:** M8 (city and fun). Parts 1 and 2 of 4 are finished.
 
 | Milestone | State       |
 | --------- | ----------- |
@@ -20,13 +20,15 @@
 M8, plan sections 10.8 to 10.10, in four parts:
 
 1. Done: map with 18 places and 12 styles, 29 visits, four small games (karting, bowling, fishing, juggling), medals and the Arcade.
-2. In progress. Done: all 16 games. Left: at least 10 hobbies, at least 25 journeys, visits up to 90 activities, and five actions in
-   each of the six weeks between seasons. Proposals from what he likes (`life.state.city.visits` already counts it).
+2. Done: all 16 games, 12 hobbies with 23 events, 31 journeys with an album and 8 meetings, 55 visits (98 activities together), five
+   actions in each of the six weeks between seasons, and three ideas for every week.
 3. At least 14 ways to earn, with levels and managers.
 4. The casino with its switch, the bot `gambler`, `gates/m8.ts` and the review.
 
 A new game needs rules in `core/src/fun`, a view in `game/src/fun`, a line in `FunStage.ts`, `medals.ts` and `life/city.ts`, a bot in
-`bots/src/fun.ts`, a hand in `tests/support/fun.ts`, and words. The bots of whole careers do not visit the city yet.
+`bots/src/fun.ts`, a hand in `tests/support/fun.ts`, and words. The bots of whole careers travel and have
+hobbies, but they do not go into the city yet. A new hobby is a row in `life/hobbies.ts`, a picture in `art/postcards.ts` and words. A new
+journey is a row in `life/journeys.ts`, a postcard and a name.
 
 ## Known bugs
 
@@ -43,5 +45,6 @@ None.
 - M4 waits for the owner's opinion: length of a match, difficulty over a whole match, and the rating.
 - The owner played the phone version on 2026-12-31: passing, receiving and cutting out passes were too hard. Changed with
   decisions 122 and 123, which wait for a second opinion.
-- The first part of M8 waits for the owner's opinion: whether the four games are fun, how hard the medals are, and the controls.
+- The first two parts of M8 wait for the owner's opinion: whether the 16 games are fun, how hard the medals are, the controls, and how fast
+  hobbies grow.
 - M6 and M7 wait for the owner's opinion: exercises, speed of progress, how often events come, and whether money feels right.

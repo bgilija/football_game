@@ -1,5 +1,7 @@
 export * from './city.ts';
 export * from './effects.ts';
+export * from './hobbies.ts';
+export * from './journeys.ts';
 export * from './life.ts';
 export * from './money.ts';
 export * from './people.ts';

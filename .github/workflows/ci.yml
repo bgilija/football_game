@@ -24,14 +24,31 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14
+  shots:
+    # Apart from the tests, so that both are ready in half of the time.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - run: npm run shots
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: shots
-          path: |
-            artifacts/shots
-            test-results
+          path: artifacts/shots
           if-no-files-found: ignore
           retention-days: 14
   webkit:

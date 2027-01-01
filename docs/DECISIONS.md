@@ -287,3 +287,16 @@ Newest last. Each entry: what, why, alternative.
      The questions avoid names of clubs, competitions and living persons, as the rest of the game does.
 140. **The other man in futsal is slower than the played person** and sees what happens 0.22 s later. He plays honestly with the same
      ball and the same walls.
+141. **Twelve hobbies with levels 1 to 50** (`life/hobbies.ts`). An afternoon is worth 10 points and can be had once a week for each hobby.
+     Level 5 takes two afternoons and level 50 about 190, so that one of them can be completed in four years. Each gives something
+     small all the time, which grows with the level: energy, calm, fewer injuries or a relation. There are titles at 5, 12, 22, 35 and
+     50, and 23 events that only happen to somebody who is good enough. Nothing is lost when he stops.
+142. **The six weeks after a season have five actions** (phases 42 to 47 of his country). The four weeks before the next season are usual ones.
+143. **Journeys take three actions, and only one fits into a week.** There are 31 places, alone or with partner, family or teammates, which changes
+     the price and what it is good for. The first card from a place goes into the album in colour, the others stay grey. On every
+     second journey he meets somebody: 8 events, which come at once and only when nothing else waits for an answer.
+144. **Three ideas for the week** stand above the usual actions. Places and hobbies that he likes come more often, but one of the three is
+     always something that he has never done, as long as there is such a thing. Plan section 10.8 asks for 30%. The button that fills
+     the week stays as it was, for people who only care about football.
+145. **Places and sights on postcards are real**, because names of cities and countries belong to nobody. Statues and churches that stand for a
+     religion were left out.

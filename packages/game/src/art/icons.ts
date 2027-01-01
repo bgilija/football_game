@@ -383,6 +383,32 @@ const ICONS = {
     }
   },
   /** Tall houses and a tree. */
+  /** A palette and a note: whatever one does for its own sake. */
+  hobbies(b) {
+    b.oval(0xd9a566, 10, 14, 9.4, 7.6);
+    b.oval(null, 14, 18, 1.9, 1.7);
+    b.oval(INK.red, 5.4, 11.4, 1.9, 1.8);
+    b.oval(INK.gold, 10, 9.6, 1.9, 1.8);
+    b.oval(INK.blue, 4.8, 16, 1.9, 1.8);
+    b.oval(INK.green, 9, 18, 1.9, 1.8);
+    b.line(INK.purple, 17, 11, 17, 2, 1.8);
+    b.line(INK.purple, 17, 2.6, 22, 4, 2);
+    b.oval(INK.purple, 15.4, 11.4, 2.6, 2);
+  },
+  /** A plane above a postcard. */
+  journeys(b) {
+    b.box(INK.white, 1, 10, 19, 13);
+    b.box(INK.sky, 2, 11, 10, 7);
+    b.box(INK.sand, 2, 18, 10, 4);
+    b.oval(INK.gold, 9, 13.6, 1.8, 1.8);
+    b.box(INK.red, 15, 11, 4, 4);
+    b.box(INK.grey, 14, 17, 5, 1);
+    b.box(INK.grey, 14, 20, 5, 1);
+    b.line(INK.blue, 6, 8, 20, 3, 3);
+    b.shape(INK.blue, 11, 6, 9, 0, 12, 0, 16, 5);
+    b.shape(INK.blue, 12, 6, 15, 11, 18, 10, 17, 4);
+    b.shape(INK.blue, 6, 8, 3, 4, 6, 4, 8, 7);
+  },
   city(b) {
     b.box(INK.steel, 2, 8, 7, 16);
     b.box(INK.sea, 8, 1, 8, 23);

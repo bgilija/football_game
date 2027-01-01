@@ -205,7 +205,9 @@ function live(bot: CareerBotName, seed: number, careers: number): LifeSample[] {
       CAREER_BOTS[bot],
       note,
     );
-    return { saved: savedPercent(state), weeksToDebt: sprees, repeat, events: [...last.keys()] };
+    // Meetings on a journey come and go within one week, but he remembers them.
+    const events = Object.keys(state.life.seen);
+    return { saved: savedPercent(state), weeksToDebt: sprees, repeat, events };
   });
 }
 

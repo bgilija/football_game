@@ -182,6 +182,11 @@ effects, and `Life.finishGame` writes down results and pays medals. `core/src/fu
 by 1/120 s, `state` is plain data, and `result` ends it. `game/src/fun/FunStage.ts` connects rules, picture (`*-view.ts`), fingers and
 sound, and `ui/src/city` holds the pages. `game/src/city` draws the map: `buildings.ts` the places, `themes.ts` the 12 looks.
 
+`life/hobbies.ts` and `life/journeys.ts` are tables with a few small functions; `Life.practise` and `Life.travel` use them. What hobbies give
+all the time is added in `Life.comfort` and at the end of a week. `Life.proposals` finds the ideas for the week: every one gets its luck
+from the seed, the week and its name, so the list stays the same until something of it is done. `game/src/art/postcards.ts` has the
+31 cards and the pictures of the hobbies.
+
 ## On the screen
 
 `packages/game/src/moment`: `gestures.ts` turns fingers into commands and is unit tested,

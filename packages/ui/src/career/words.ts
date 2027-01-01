@@ -1,7 +1,11 @@
-import type { Engagement, LifeState, News } from '@pk/core';
+import { rankOf, type Engagement, type LifeState, type News } from '@pk/core';
 import type { PictureName } from '../Picture.tsx';
 import { format, translate, type Language, type MessageKey } from '../i18n/index.ts';
 import type { ClubName, Names } from '../world/names.ts';
+
+/** What people call somebody at a level of a hobby: amateur, master and so on. */
+export const rankWords = (language: Language, level: number): string =>
+  translate(language, `hobby.rank.${rankOf(level)}` as MessageKey);
 
 /** Euros in a short form: 17.200 or 4,2 mil. */
 export function money(language: Language, euros: number): string {
@@ -85,6 +89,14 @@ export function newsLine(
       };
     case 'alone':
       return { icon: 'partner', text: text('news.alone') };
+    case 'hobby':
+      return {
+        icon: 'hobbies',
+        text: text('news.hobby', {
+          hobby: translate(language, `hobby.${news.item ?? 'guitar'}` as MessageKey),
+          rank: rankWords(language, news.weeks ?? 1),
+        }),
+      };
     case 'newCoach':
       return {
         icon: 'people',

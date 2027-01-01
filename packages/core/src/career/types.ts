@@ -130,6 +130,7 @@ export type NewsKind =
   | 'love'
   | 'alone'
   | 'newCoach'
+  | 'hobby'
   | 'dealOffer'
   | 'dealWarning'
   | 'dealFine'

@@ -2,12 +2,12 @@ import type { Career, Engagement } from '../career/career.ts';
 import type { Performance } from '../career/performance.ts';
 import { squadAt } from '../career/squads.ts';
 import type { News } from '../career/types.ts';
-import { clamp } from '../dmath.ts';
+import { clamp, log } from '../dmath.ts';
 import { isBetter, medalOf } from '../fun/medals.ts';
 import type { FunName } from '../fun/types.ts';
 import type { Attributes } from '../match/attributes.ts';
 import { isMastered } from '../match/drills.ts';
-import { mixSeed, Rng } from '../rng.ts';
+import { mixSeed, Rng, seedFromText } from '../rng.ts';
 import type { Tie } from '../world/types.ts';
 import { WEEKS } from '../world/calendar.ts';
 import type { World } from '../world/world.ts';
@@ -15,13 +15,37 @@ import {
   newCity,
   placeData,
   PRIZES,
+  PROPOSALS,
   VISITS,
   type Lock,
   type PlaceName,
+  type Proposal,
   type VisitData,
   type VisitProblem,
 } from './city.ts';
 import { holds, type Facts } from './effects.ts';
+import {
+  HOBBIES,
+  HOBBY_DATA,
+  levelOf,
+  rankOf,
+  BEST_LEVEL,
+  SESSION,
+  type HobbyName,
+  type PerkKind,
+} from './hobbies.ts';
+import {
+  JOURNEY_ACTIONS,
+  JOURNEY_LIST,
+  JOURNEY_REST,
+  journeyEffects,
+  MEETING_CHANCE,
+  NEW_CARD,
+  priceWith,
+  type Companion,
+  type JourneyData,
+  type JourneyName,
+} from './journeys.ts';
 import { closeStatement, enter, isRegular, taxOn, usualIncome } from './money.ts';
 import { befriend, coachId, fadeOf, feel, meet, moodOf, remember } from './people.ts';
 import {
@@ -44,6 +68,7 @@ import {
   type Catalogue,
   type Comfort,
 } from './things.ts';
+import { RELATIONS } from './types.ts';
 import type {
   ChoiceData,
   Contact,
@@ -58,11 +83,23 @@ import type {
   Relation,
 } from './types.ts';
 
-const LUCK = { event: 70, answer: 71, week: 72, match: 73, love: 74 } as const;
+const LUCK = {
+  event: 70,
+  answer: 71,
+  week: 72,
+  match: 73,
+  love: 74,
+  meeting: 75,
+  ideas: 76,
+} as const;
 
 /** Actions of a usual week, and of one with two matches, plan section 10.1. */
 export const WEEK_ACTIONS = 3;
 export const BUSY_ACTIONS = 2;
+/** Between two seasons there is time for life, plan section 10.8. */
+export const BREAK_ACTIONS = 5;
+/** Phases of a season without a club, six weeks long. After them he prepares for the next one. */
+const BREAK_PHASES = [42, 47] as const;
 /** Chance that something happens in a week without a chain that goes on. */
 const EVENT_CHANCE = 0.55;
 export const REST_ENERGY = 15;
@@ -154,6 +191,8 @@ export function createLife(world: World, nation: number, club: number): LifeStat
     drought: 0,
     joined: now,
     city: newCity(),
+    hobbies: {},
+    album: [],
   };
 }
 
@@ -207,8 +246,23 @@ export class Life {
     return Rng.fromSeed(mixSeed(this.#career.world.state.seed, ...labels, this.#now));
   }
 
+  /** What his home, his things and his hobbies do for him. */
   get comfort(): Comfort {
-    return comfortOf(this.state, this.items);
+    const things = comfortOf(this.state, this.items);
+    return {
+      ...things,
+      energy: things.energy + this.#perk('energy'),
+      calm: things.calm + this.#perk('calm'),
+      safety: Math.min(0.5, things.safety + this.#perk('safety') / 100),
+    };
+  }
+
+  /** What all his hobbies together do for one thing. It grows with their levels. */
+  #perk(of: PerkKind): number {
+    return HOBBIES.reduce((sum, hobby) => {
+      const { perk } = HOBBY_DATA[hobby];
+      return perk.of === of ? sum + (perk.most * this.hobbyLevel(hobby)) / BEST_LEVEL : sum;
+    }, 0);
   }
 
   get wage(): number {
@@ -533,9 +587,15 @@ export class Life {
         ? 1
         : 0;
     const flags = Object.fromEntries(state.flags.map((flag) => [`flag:${flag}`, 1]));
+    const hobbies = Object.fromEntries(
+      HOBBIES.map((hobby) => [`hobby:${hobby}`, this.hobbyLevel(hobby)]),
+    );
     return {
       ...state.relations,
       ...flags,
+      ...hobbies,
+      journey: this.#journeyDone ? 1 : 0,
+      journeys: state.album.length,
       age: career.age,
       fame: state.fame,
       energy: state.strain,
@@ -716,6 +776,7 @@ export class Life {
   problemOf(visit: VisitData): VisitProblem | null {
     const { state } = this;
     if (this.lockOf(visit.place)) return 'locked';
+    if (visit.summer && !this.onBreak) return 'season';
     if (visit.couple && !state.partner) return 'single';
     if (state.fame < visit.fame) return 'fame';
     if (state.city.done.includes(visit.id)) return 'done';
@@ -732,6 +793,7 @@ export class Life {
     const { city, actions } = state;
     actions.left--;
     city.done.push(id);
+    this.#try(id);
     city.visits[visit.place] = (city.visits[visit.place] ?? 0) + 1;
     enter(state, 'spent', -this.costOf(visit));
     this.#feel(visit.effects);
@@ -765,6 +827,147 @@ export class Life {
     enter(state, 'gifts', prize);
     this.#calm(1);
     return { record: better, prize };
+  }
+
+  #try(id: string): void {
+    const { tried } = this.state.city;
+    if (!tried.includes(id)) tried.push(id);
+  }
+
+  /**
+   * A few ideas for the week. Places where he often goes come more often, but one of the three is
+   * always something that he has never done, as long as there is such a thing.
+   */
+  get proposals(): Proposal[] {
+    const { state } = this;
+    const { tried, visits } = state.city;
+    const seed = mixSeed(this.#career.world.state.seed, LUCK.ideas, this.#now);
+    const all = [
+      ...VISITS.filter((visit) => this.problemOf(visit) === null).map(({ id, place }) => ({
+        kind: 'visit' as const,
+        id,
+        liked: visits[place] ?? 0,
+      })),
+      ...HOBBIES.filter((hobby) => this.hobbyProblem(hobby) === null).map((hobby) => ({
+        kind: 'hobby' as const,
+        id: `hobby.${hobby}`,
+        liked: this.hobbyLevel(hobby) / 2,
+      })),
+    ].map(({ kind, id, liked }) => {
+      // The same idea has the same luck all week, so that the list does not jump.
+      const luck = Rng.fromSeed(mixSeed(seed, seedFromText(id))).range(0.001, 1);
+      const fresh = !tried.includes(id);
+      return { kind, id, fresh, order: -log(luck) / (1 + Math.min(8, liked)) };
+    });
+    const sorted = all.sort((a, b) => a.order - b.order);
+    const first = sorted.find(({ fresh }) => fresh);
+    const known = sorted.filter((each) => each !== first);
+    const rest = [...known.filter(({ fresh }) => !fresh), ...known.filter(({ fresh }) => fresh)];
+    return [...(first ? [first] : []), ...rest]
+      .slice(0, PROPOSALS)
+      .map(({ kind, id, fresh }) => ({ kind, id, fresh }));
+  }
+
+  // Hobbies -----------------------------------------------------------------------------
+
+  /** 0 for something that he has never tried, 50 for a legend. */
+  hobbyLevel(hobby: HobbyName): number {
+    return levelOf(this.state.hobbies[hobby]);
+  }
+
+  hobbyCost(hobby: HobbyName): number {
+    const { share, least } = HOBBY_DATA[hobby];
+    if (this.state.hobbies[hobby] === undefined) return 0;
+    return Math.round(Math.max(least, this.income * share) * this.town.prices);
+  }
+
+  hobbyProblem(hobby: HobbyName): VisitProblem | null {
+    const { state } = this;
+    if (state.city.done.includes(`hobby.${hobby}`)) return 'done';
+    if (state.actions.left <= 0) return 'time';
+    const cost = this.hobbyCost(hobby);
+    return cost > 0 && state.money < cost ? 'money' : null;
+  }
+
+  /** An afternoon with a hobby. Returns the level after it, or null when it cannot be. */
+  practise(hobby: HobbyName): number | null {
+    if (this.hobbyProblem(hobby) !== null) return null;
+    const { state } = this;
+    const before = this.hobbyLevel(hobby);
+    enter(state, 'spent', -this.hobbyCost(hobby));
+    state.actions.left--;
+    state.city.done.push(`hobby.${hobby}`);
+    this.#try(`hobby.${hobby}`);
+    state.hobbies[hobby] = (state.hobbies[hobby] ?? 0) + SESSION;
+    this.#feel(HOBBY_DATA[hobby].effects);
+    const level = this.hobbyLevel(hobby);
+    if (rankOf(level) > rankOf(before)) {
+      this.#calm(2);
+      this.#career.tell({ kind: 'hobby', item: hobby, weeks: level });
+    }
+    return level;
+  }
+
+  // Journeys ----------------------------------------------------------------------------
+
+  /** The six weeks between two seasons. */
+  get onBreak(): boolean {
+    const phase = this.#career.world.phase(this.#career.country);
+    return phase >= BREAK_PHASES[0] && phase <= BREAK_PHASES[1];
+  }
+
+  get #journeyDone(): boolean {
+    return this.state.city.done.includes('journey');
+  }
+
+  journeyCost({ share, least }: JourneyData, companion: Companion): number {
+    const price = Math.max(least, this.income * share) * priceWith(companion);
+    // As in a catalogue: no odd euros.
+    const step = price < 1000 ? 5 : price < 10_000 ? 50 : 500;
+    return Math.round(price / step) * step;
+  }
+
+  journeyProblem(journey: JourneyData, companion: Companion): VisitProblem | null {
+    const { state } = this;
+    if (!this.onBreak) return 'season';
+    if (this.#journeyDone) return 'done';
+    if (companion === 'partner' && !state.partner) return 'single';
+    if (state.actions.left < JOURNEY_ACTIONS) return 'time';
+    return state.money < this.journeyCost(journey, companion) ? 'money' : null;
+  }
+
+  /** Goes away for some days. Returns whether he met somebody there, or null. */
+  travel(id: JourneyName, companion: Companion): { readonly met: boolean } | null {
+    const journey = JOURNEY_LIST.find((each) => each.id === id);
+    if (!journey || this.journeyProblem(journey, companion) !== null) return null;
+    const { state } = this;
+    enter(state, 'spent', -this.journeyCost(journey, companion));
+    state.actions.left -= JOURNEY_ACTIONS;
+    state.city.done.push('journey');
+    this.#feel(journeyEffects(journey.kind, companion));
+    this.#tire(-JOURNEY_REST);
+    if (!state.album.some((card) => card.id === id)) this.#calm(NEW_CARD);
+    state.album.push({ id, week: this.#now, with: companion });
+    return { met: this.#meetSomebody() };
+  }
+
+  /** Events that need a journey happen only on one. */
+  #meetSomebody(): boolean {
+    const { state } = this;
+    const rng = this.#rng(LUCK.meeting);
+    // Whatever waits for an answer at home comes first.
+    if (state.event || !rng.chance(MEETING_CHANCE)) return false;
+    const now = this.#now;
+    const fitting = this.#ready.filter(({ id, needs, pause }) => {
+      const seen = state.seen[id];
+      const rested = seen === undefined || now - seen >= pause;
+      return rested && needs.some(({ fact }) => fact === 'journey');
+    });
+    if (fitting.length === 0) return false;
+    const event = rng.pick(fitting);
+    state.event = { event: event.id, mate: 0 };
+    state.seen[event.id] = now;
+    return true;
   }
 
   // Shopping ----------------------------------------------------------------------------
@@ -1048,6 +1251,9 @@ export class Life {
     drift('agent', state.agent, 0.014);
     drift('sponsors', null, 0.024);
     drift('media', null, 0.034);
+    for (const relation of RELATIONS) {
+      if (relation !== 'partner' || state.partner) this.#shift(relation, this.#perk(relation));
+    }
     this.#shift('family', comfort.family * 0.05 + (state.support - 1) * 0.25);
     if (state.partner) {
       drift('partner', state.partner, 0.045);
@@ -1155,7 +1361,8 @@ export class Life {
     const career = this.#career;
     const { world, club } = career;
     const matches = career.engagements().length;
-    state.actions = { left: matches >= 2 ? BUSY_ACTIONS : WEEK_ACTIONS, done: [] };
+    const left = matches >= 2 ? BUSY_ACTIONS : this.onBreak ? BREAK_ACTIONS : WEEK_ACTIONS;
+    state.actions = { left, done: [] };
     state.city.done = [];
     const coach = coachId(world.state.seed, club, world.season(career.country));
     if (coach !== state.coach.id) {

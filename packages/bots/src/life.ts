@@ -1,4 +1,13 @@
-import { CATEGORIES, type Career, type ItemData, type LifeAction, type Rng } from '@pk/core';
+import {
+  CATEGORIES,
+  COMPANIONS,
+  HOBBIES,
+  JOURNEY_LIST,
+  type Career,
+  type ItemData,
+  type LifeAction,
+  type Rng,
+} from '@pk/core';
 
 /** How somebody handles money and people. */
 export type LifeStyle = 'moderate' | 'spender' | 'saver' | 'neglect';
@@ -14,6 +23,29 @@ export function answerEvent(career: Career, rng: Rng): void {
   if (!event) return;
   const choices = career.life.event(event.event)?.choices.length ?? 1;
   career.life.answer(rng.int(0, choices - 1));
+}
+
+/** What a journey may cost at most, as a share of what he has saved. */
+const JOURNEY_SHARE = 0.25;
+/** Chance to spend an afternoon of the week with a hobby. */
+const HOBBY_CHANCE = 0.4;
+
+/** Everybody needs a holiday, and most people like something besides football. */
+export function enjoyLife(career: Career, style: LifeStyle, rng: Rng): void {
+  const { life } = career;
+  const { state } = life;
+  if (style === 'neglect') return;
+  if (life.onBreak && rng.chance(0.4)) {
+    const journey = rng.pick(JOURNEY_LIST);
+    const companion = rng.pick(COMPANIONS);
+    const cheap = life.journeyCost(journey, companion) < state.money * JOURNEY_SHARE;
+    if (cheap) life.travel(journey.id, companion);
+  }
+  if (!rng.chance(HOBBY_CHANCE)) return;
+  // Most of them have two that they love, and try others from time to time.
+  const first = career.world.state.seed % HOBBIES.length;
+  const loved = HOBBIES[(first + rng.int(0, 1) * 5) % HOBBIES.length] ?? 'guitar';
+  life.practise(rng.chance(0.2) ? rng.pick(HOBBIES) : loved);
 }
 
 /** Uses what is left of the week. Whoever neglects people only trains and rests. */

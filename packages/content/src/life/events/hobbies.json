@@ -1,0 +1,209 @@
+[
+{
+"id": "guitarBus",
+"who": null,
+"needs": "hobby:guitar>=5",
+"pause": 200,
+"t": ["A guitar on the bus", "Gitara u autobusu"],
+"x": ["Four hours to the away match. The guitar case lies above your seat, and everybody has seen it.", "Četiri sata do gostovanja. Kofer sa gitarom leži iznad tvog sedišta i svi su ga videli."],
+"c": [["Play the club song", "Zasviraj klupsku pesmu", "mates+7 energy-4", "The whole bus sings. The driver misses an exit.", "Ceo autobus peva. Vozač promašuje izlaz.", {"chance": 0.7, "on": "calm", "bad": "mates+2 calm-3 energy-4", "badText": ["A string breaks in the second verse. It is a short concert.", "U drugoj strofi puca žica. Kratak koncert."]}], ["Teach the youngest three chords", "Nauči najmlađeg tri akorda", "mates+4 energy-2", "He plays them for three hours. All three.", "Svira ih tri sata. Sva tri."], ["Leave it in the case", "Ostavi je u koferu", "energy+4 mates-1", "You sleep. Somebody hums the song in your ear.", "Spavaš. Neko ti pevuši pesmu na uvo."]]
+},
+{
+"id": "guitarSong",
+"who": null,
+"needs": "hobby:guitar>=22",
+"pause": 200,
+"t": ["Your song", "Tvoja pesma"],
+"x": ["A children's hospital asks whether you would record a song for them. You have one in the drawer.", "Dečja bolnica pita da li bi za njih snimio pesmu. Jednu imaš u fioci."],
+"c": [["Record it with the whole team", "Snimi je sa celom ekipom", "mates+5 fans+3 energy-9", "The goalkeeper has the best voice. Nobody had known.", "Golman ima najbolji glas. Niko nije znao."], ["Sing it alone", "Otpevaj je sam", "fans+8 calm-2 energy-3", "People hum it at the bakery.", "Ljudi je pevuše u pekari.", {"chance": 0.65, "on": "calm", "bad": "fans+1 calm-4 energy-3", "badText": ["The critics are friendly. \"He should play football,\" they write.", "Kritičari su ljubazni. „Neka igra fudbal“, pišu."]}], ["Give them the song, without your voice", "Daj im pesmu bez svog glasa", "fans+3 calm+1 energy-2", "A choir of nurses sings it, and it is beautiful.", "Peva je hor medicinskih sestara i prelepo je."]]
+},
+{
+"id": "cookCanteen",
+"who": null,
+"needs": "hobby:cooking>=6",
+"pause": 200,
+"t": ["The cook is ill", "Kuvar je bolestan"],
+"x": ["Thirty hungry men stand in the canteen, and there is nobody in the kitchen. You know how to hold a pan.", "Trideset gladnih ljudi stoji u kantini, a u kuhinji nema nikoga. Ti znaš da držiš tiganj."],
+"c": [["Cook for everybody", "Kuvaj za sve", "mates+8 energy-7", "Nobody speaks for ten minutes. That is the best review.", "Deset minuta niko ne govori. To je najbolja kritika.", {"chance": 0.7, "on": "calm", "bad": "mates-1 energy-7 calm-1", "badText": ["You took the sugar for salt. They eat bread.", "Pomešao si šećer i so. Jedu hleb."]}], ["Make sandwiches with the coach", "Pravi sendviče sa trenerom", "coach+4 energy-3", "He cuts tomatoes as he talks about tactics: in straight lines.", "Seče paradajz kao što priča o taktici: u pravim linijama."], ["Order something, you pay", "Poruči nešto, ti plaćaš", "mates+4 money-0.2", "Thirty boxes arrive. One of them is a birthday cake for somebody else.", "Stiže trideset kutija. U jednoj je torta za nečiji rođendan."]]
+},
+{
+"id": "cookShow",
+"who": null,
+"needs": "hobby:cooking>=20 fame>=15",
+"pause": 200,
+"t": ["Live from the studio kitchen", "Uživo iz kuhinje studija"],
+"x": ["A cooking show wants you as a guest. The dish is your grandmother's, and she will watch.", "Kulinarska emisija te zove u goste. Jelo je bakino, a ona gleda."],
+"c": [["Cook it exactly as she does", "Kuvaj tačno kao ona", "family+6 energy-5 media+1", "She calls at once: \"A little more salt.\" She is proud.", "Zove odmah: „Još malo soli.“ Ponosna je."], ["Add your own idea", "Dodaj svoju ideju", "fame+1.1 media+3 family-3 energy-5", "The presenter asks for the recipe. Your grandmother asks for an explanation.", "Voditeljka traži recept. Baka traži objašnjenje."], ["Say no and cook for her at home", "Odbij i kuvaj joj kod kuće", "family+5 media-2", "You burn the onion, and she says nothing.", "Zagoriš luk, a ona ćuti."]]
+},
+{
+"id": "paintWall",
+"who": null,
+"needs": "hobby:painting>=6",
+"pause": 200,
+"t": ["An empty wall", "Prazan zid"],
+"x": ["The caretaker of the stadium has a white wall and a bad conscience. \"Could you paint something on it?\"", "Domar stadiona ima beo zid i lošu savest. „Da li bi mogao nešto da naslikaš?“"],
+"c": [["The supporters", "Navijače", "fans+6 energy-5", "They look for themselves on the wall every Saturday.", "Svake subote traže sebe na zidu."], ["The coach, very large", "Trenera, veoma velikog", "coach+6 mates-1 energy-5", "He walks past it slowly, and often.", "Prolazi pored njega polako i često.", {"chance": 0.7, "on": "coach", "bad": "coach-3 mates+4 energy-5", "badText": ["The ears came out a little big. The team loves it.", "Uši su ispale malo velike. Ekipa ga obožava."]}], ["Let children from the school do it", "Neka ga slikaju deca iz škole", "fans+3 calm+2 energy-2", "Everybody on the picture has the same number: yours.", "Svi na slici imaju isti broj: tvoj."]]
+},
+{
+"id": "paintSale",
+"who": null,
+"needs": "hobby:painting>=22",
+"pause": 200,
+"t": ["Somebody wants to buy it", "Neko hoće da je kupi"],
+"x": ["A gallery has seen your picture of the sea. They would like to show it, and sell it.", "Galerija je videla tvoju sliku mora. Hteli bi da je izlože i prodaju."],
+"c": [["Sell it", "Prodaj je", "money+0.8 calm-1", "It hangs in the waiting room of a dentist now. People are calmer.", "Sada visi u čekaonici kod zubara. Ljudi su mirniji."], ["Give the money to the animal shelter", "Novac daj azilu za životinje", "fans+5 media+1 energy-3", "Twenty dogs get new beds. One of them has your name.", "Dvadeset pasa dobija nove krevete. Jedan nosi tvoje ime."], ["Hang it at home", "Okači je kod kuće", "calm+3 family+2 media-2", "It is a little crooked, and it stays that way.", "Malo je kriva i takva ostaje."]]
+},
+{
+"id": "langTalk",
+"who": null,
+"needs": "hobby:languages>=8",
+"pause": 200,
+"t": ["Questions in another language", "Pitanja na drugom jeziku"],
+"x": ["After the match a foreign reporter asks you something. The interpreter is stuck in traffic.", "Posle meča te strani novinar nešto pita. Prevodilac je u gužvi."],
+"c": [["Answer yourself", "Odgovori sam", "media+8 calm-1", "You even make a joke. He laughs in the right place.", "Čak se i našališ. Smeje se na pravom mestu.", {"chance": 0.7, "on": "calm", "bad": "media+2 calm-2 fans+1", "badText": ["You have said that you are a very good sandwich. The clip travels round the world.", "Rekao si da si veoma dobar sendvič. Snimak obilazi svet."]}], ["Use hands and feet", "Objasni rukama i nogama", "fans+4 energy-2", "He has understood every goal.", "Razumeo je svaki gol."], ["Wait for the interpreter", "Sačekaj prevodioca", "calm+2 media+1 energy-1", "You wait together and look at pictures of his children.", "Čekate zajedno i gledate slike njegove dece."]]
+},
+{
+"id": "langMate",
+"who": "mate",
+"needs": "hobby:languages>=15 !youth",
+"pause": 200,
+"t": ["He is alone at the table", "Sam je za stolom"],
+"x": ["A new man has come from far away. {name} waves at him, but nobody speaks his language. You know some of it.", "Novi je stigao izdaleka. {name} mu maše, ali niko ne govori njegov jezik. Ti ga pomalo znaš."],
+"c": [["Translate for him all week", "Prevodi mu cele nedelje", "mates+8 energy-10", "By Friday he knows all the jokes, and also the bad ones.", "Do petka zna sve viceve, i one loše."], ["Teach the team ten words", "Nauči ekipu deset reči", "mates+5 coach-1 energy-2", "In training everybody shouts \"bread\" when they want the ball.", "Na treningu svi viču „hleb“ kad hoće loptu."], ["Write him a small dictionary", "Napiši mu mali rečnik", "mates+3 calm+1 energy-3", "He carries it in his sock.", "Nosi ga u čarapi."]]
+},
+{
+"id": "yogaTeam",
+"who": null,
+"needs": "hobby:yoga>=8",
+"pause": 200,
+"t": ["The coach stands on one leg", "Trener stoji na jednoj nozi"],
+"x": ["He has seen you stretch and wants to know how that works. The whole team is watching.", "Video je kako se istežeš i hoće da zna kako to ide. Gleda cela ekipa."],
+"c": [["Lead the whole training", "Vodi ceo trening", "coach+6 mates+1 energy-6", "Twenty-five trees sway on the grass. One falls.", "Dvadeset pet stabala se njiše na travi. Jedno pada.", {"chance": 0.7, "on": "mates", "bad": "coach+1 mates-2 energy-6", "badText": ["At the \"sleeping tortoise\" they laugh until training is over.", "Kod „uspavane kornjače“ smeju se do kraja treninga."]}], ["Show it only to him", "Pokaži samo njemu", "coach+4 mates-2", "He breathes in. He forgets to breathe out.", "Udahne. Zaboravi da izdahne."], ["Say that it is a secret", "Reci da je to tajna", "calm+2 mates+1 coach-1", "From now on they watch you while you tie your laces.", "Od sada te gledaju i dok vezuješ pertle."]]
+},
+{
+"id": "codeGame",
+"who": null,
+"needs": "hobby:coding>=10",
+"pause": 200,
+"t": ["Version 1.0", "Verzija 1.0"],
+"x": ["Your first game is ready. A hedgehog collects footballs. It took you longer than the whole last season.", "Tvoja prva igra je gotova. Jež skuplja fudbalske lopte. Trajalo je duže od cele prošle sezone."],
+"c": [["Put it on the internet for free", "Stavi je besplatno na internet", "fans+6 calm-1 energy-2", "A boy from the other end of the world writes: \"Level 7 is mean.\"", "Dečak sa drugog kraja sveta piše: „Sedmi nivo je zao.“"], ["Sell it for a small price", "Prodaj je za sitnu cenu", "money+0.9 fans-1 energy-2", "Somebody buys it eleven times.", "Neko je kupuje jedanaest puta.", {"chance": 0.7, "bad": "calm-2 fans+2", "badText": ["The hedgehog gets stuck in a wall. Everybody gets the money back.", "Jež se zaglavi u zidu. Svi dobijaju novac nazad."]}], ["Let the team test it first", "Neka je prvo isproba ekipa", "mates+5 energy-4", "They find forty mistakes and a new record.", "Nalaze četrdeset grešaka i novi rekord."]]
+},
+{
+"id": "codeClub",
+"who": null,
+"needs": "hobby:coding>=25",
+"pause": 200,
+"t": ["A program for the club", "Program za klub"],
+"x": ["The analyst has too many numbers and too few hours. \"You know how to do such things?\"", "Analitičar ima previše brojeva i premalo sati. „Ti znaš takve stvari?“"],
+"c": [["Write it in the evenings", "Piši ga uveče", "coach+6 energy-9", "It shows the coach what he has always said. He loves it.", "Pokazuje treneru ono što je uvek govorio. Obožava ga."], ["Show him how it is done", "Pokaži mu kako se radi", "coach+3 mates+1 energy-3", "A week later he sends you a program that says good morning.", "Posle nedelju dana ti šalje program koji kaže dobro jutro."], ["You have one evening off, and you want to keep it", "Imaš jedno slobodno veče i čuvaš ga", "calm+2 energy+3 coach-1", "He nods and sharpens his pencil.", "Klima glavom i oštri olovku."]]
+},
+{
+"id": "gardenPumpkin",
+"who": null,
+"needs": "hobby:garden>=8",
+"pause": 200,
+"t": ["The pumpkin does not fit through the door", "Bundeva ne prolazi kroz vrata"],
+"x": ["Nobody knows what you have given it. The village fair is on Sunday, and the neighbour has one as well.", "Niko ne zna čime si je hranio. U nedelju je seoski vašar, a i komšija ima jednu."],
+"c": [["Take part in the contest", "Prijavi je na takmičenje", "fans+5 family+2 energy-5", "First prize: a wheelbarrow. You drive the pumpkin home in it.", "Prva nagrada: kolica. Njima voziš bundevu kući.", {"chance": 0.6, "bad": "family+2 calm-2 energy-5", "badText": ["Second place. The neighbour shakes your hand very slowly.", "Drugo mesto. Komšija ti veoma polako steže ruku."]}], ["Make soup for the whole street", "Skuvaj supu za celu ulicu", "family+3 fans+2 energy-5", "It lasts until Wednesday.", "Traje do srede."], ["Carve a face into it", "Izrezbari joj lice", "family+4 calm-1", "It looks like the referee of last Saturday.", "Liči na sudiju od prošle subote."]]
+},
+{
+"id": "gardenTree",
+"who": null,
+"needs": "hobby:garden>=20",
+"pause": 200,
+"t": ["A tree for the training ground", "Drvo za trening centar"],
+"x": ["The old lime tree behind the goal has to go. The groundsman looks at you, because he has heard about your garden.", "Stara lipa iza gola mora da se seče. Domar te gleda, jer je čuo za tvoju baštu."],
+"c": [["Plant a new one with the children of the club", "Zasadi novu sa decom iz kluba", "fans+5 energy-5", "It is as tall as the smallest of them. They will grow together.", "Visoka je kao najmanji od njih. Rašće zajedno."], ["Try to save the old one", "Pokušaj da spaseš staru", "calm+4 fans+2 energy-7", "In April it has leaves again.", "U aprilu ponovo ima lišće.", {"chance": 0.55, "bad": "calm-1 fans+2 energy-7", "badText": ["It was too late. You make a bench out of it.", "Bilo je kasno. Praviš klupu od nje."]}], ["Ask the coach what he wants there", "Pitaj trenera šta bi on tu", "coach+3 calm-1", "He wants shade. Exactly on his side.", "Hoće hlad. Baš na svojoj strani."]]
+},
+{
+"id": "starsNight",
+"who": null,
+"needs": "hobby:stars>=6",
+"pause": 200,
+"t": ["Tonight it comes very near", "Noćas prolazi sasvim blizu"],
+"x": ["A comet, once in four hundred years, at three in the morning. Training is at nine.", "Kometa, jednom u četiristo godina, u tri ujutru. Trening je u devet."],
+"c": [["Wake everybody at home", "Probudi sve kod kuće", "family+6 energy-8", "You stand in the garden in blankets. Nobody says a word.", "Stojite u bašti umotani u ćebad. Niko ne govori."], ["Look at it alone", "Gledaj je sam", "calm+4 energy-6", "It has a tail like a good free kick.", "Ima rep kao dobar slobodan udarac.", {"chance": 0.75, "bad": "energy-6 calm-1", "badText": ["A cloud, exactly there. The next one comes in the year 2427.", "Oblak, baš tamo. Sledeća dolazi 2427. godine."]}], ["Sleep and watch the recording", "Spavaj i pogledaj snimak", "energy+3 coach+1 calm-1", "On the screen it is a small white dot.", "Na ekranu je mala bela tačka."]]
+},
+{
+"id": "starsName",
+"who": null,
+"needs": "hobby:stars>=25",
+"pause": 200,
+"t": ["A small planet", "Mala planeta"],
+"x": ["The observatory has found a stone between Mars and Jupiter. You helped with your pictures, so you may name it.", "Opservatorija je našla kamen između Marsa i Jupitera. Pomogao si svojim snimcima, pa smeš da mu daš ime."],
+"c": [["After your mother", "Po mami", "family+7 media-1 energy-2", "She tells it at the market, at the hairdresser's and in the tram.", "Priča o tome na pijaci, kod frizera i u tramvaju."], ["After the club", "Po klubu", "fans+5 coach+1 energy-2", "It circles round the Sun without a win so far.", "Kruži oko Sunca, za sada bez pobede."], ["After the kit man", "Po ekonomu", "mates+6 fans-1 energy-2", "He asks whether one can wash there.", "Pita da li tamo može da se pere."]]
+},
+{
+"id": "woodChair",
+"who": null,
+"needs": "hobby:woodwork>=7",
+"pause": 200,
+"t": ["A chair with three legs", "Stolica sa tri noge"],
+"x": ["It was meant to have four. Your family has come for lunch, and there is one seat too few.", "Trebalo je da ima četiri. Porodica je došla na ručak, a fali jedno mesto."],
+"c": [["Sit on it yourself", "Sedi ti na nju", "family+5 calm-1 energy-1", "You eat with one foot as the fourth leg. Good for the calf.", "Jedeš sa stopalom umesto četvrte noge. Dobro za list."], ["Say that it is modern", "Reci da je moderna", "family+4 calm+1", "Your uncle orders two.", "Ujak naručuje dve.", {"chance": 0.65, "on": "family", "bad": "family+1 calm-3", "badText": ["It falls over while you are explaining.", "Pada dok objašnjavaš."]}], ["Saw the fourth leg quickly", "Brzo isteši četvrtu nogu", "family+4 energy-5", "The soup is cold, but everybody sits.", "Supa je hladna, ali svi sede."]]
+},
+{
+"id": "woodBoat",
+"who": null,
+"needs": "hobby:woodwork>=24",
+"pause": 200,
+"t": ["A boat in the living room", "Čamac u dnevnoj sobi"],
+"x": ["It is ready and beautiful. It is also wider than the door.", "Gotov je i lep. I širi od vrata."],
+"c": [["Take out the window", "Skini prozor", "family+5 money-0.3 energy-5", "The whole street helps. It floats.", "Pomaže cela ulica. Pluta."], ["Call the whole team", "Zovi celu ekipu", "mates+7 family-1 energy-7", "The defence lifts, the attack gives orders.", "Odbrana diže, napad komanduje."], ["Leave it there as a sofa", "Ostavi ga kao kauč", "calm+3 family-2", "You watch films in it. Sometimes you row.", "U njemu gledate filmove. Ponekad veslaš."]]
+},
+{
+"id": "writeColumn",
+"who": null,
+"needs": "hobby:writing>=8",
+"pause": 200,
+"t": ["Every second Friday", "Svakog drugog petka"],
+"x": ["The local paper has read your stories and offers you a column. You may write about what you like.", "Lokalne novine su čitale tvoje priče i nude ti kolumnu. Piši o čemu hoćeš."],
+"c": [["Write honestly about football", "Piši iskreno o fudbalu", "media+7 coach-2 energy-3", "They print it on page one. The coach has underlined something.", "Štampaju je na prvoj strani. Trener je nešto podvukao."], ["Write about your neighbours", "Piši o komšijama", "media+4 fans+2 energy-5", "Mrs Rose asks for a longer role.", "Gospođa Ruža traži veću ulogu.", {"chance": 0.75, "bad": "media+2 calm-2 energy-3", "badText": ["The man from the second floor has recognised himself, and his drill.", "Čovek sa drugog sprata prepoznao je sebe i svoju bušilicu."]}], ["Keep it for the drawer", "Zadrži za fioku", "calm+3 media-1", "The drawer is an honest reader.", "Fioka je iskren čitalac."]]
+},
+{
+"id": "writeBook",
+"who": null,
+"needs": "hobby:writing>=28",
+"pause": 200,
+"t": ["Three hundred pages", "Trista strana"],
+"x": ["Your book is finished. It is about a goalkeeper who is afraid of pigeons. The team wants to know who is meant.", "Tvoja knjiga je gotova. Govori o golmanu koji se boji golubova. Ekipa hoće da zna na koga misliš."],
+"c": [["Read from it in the dressing room", "Čitaj iz nje u svlačionici", "mates+6 energy-3", "The goalkeeper laughs the loudest. Then he looks out of the window.", "Golman se smeje najglasnije. Onda pogleda kroz prozor.", {"chance": 0.7, "on": "mates", "bad": "mates-3 media+3 energy-3", "badText": ["The goalkeeper does not laugh.", "Golman se ne smeje."]}], ["Say that everything is made up", "Reci da je sve izmišljeno", "media+4 calm-1", "The papers write: \"Everything?\"", "Novine pišu: „Sve?“"], ["Dedicate it to the library of your school", "Pokloni je biblioteci svoje škole", "fans+4 family+1 energy-4", "It has been borrowed ever since.", "Od tada je stalno pozajmljena."]]
+},
+{
+"id": "danceParty",
+"who": "partner",
+"needs": "hobby:dancing>=8",
+"pause": 200,
+"t": ["They need one more couple", "Fali im još jedan par"],
+"x": ["{name} has put you both down for a dance contest. The music begins in an hour.", "{name} vas je prijavio na takmičenje u plesu. Muzika počinje za sat."],
+"c": [["Dance as if nobody watched", "Pleši kao da niko ne gleda", "partner+8 energy-9", "You get a cup with two small golden feet.", "Dobijate pehar sa dva mala zlatna stopala.", {"chance": 0.65, "on": "partner", "bad": "partner+2 calm-1 energy-9", "badText": ["You go left, the other half of the couple goes right.", "Ti ideš levo, druga polovina para desno."]}], ["Dance only the slow one", "Pleši samo sporu", "partner+5 energy-4", "It is enough for both of you.", "Dovoljno je za oboje."], ["Clap from the first row", "Tapši iz prvog reda", "calm+1 energy+2 partner-1", "You have the best rhythm of all who sit.", "Imaš najbolji ritam od svih koji sede."]]
+},
+{
+"id": "danceGoal",
+"who": null,
+"needs": "hobby:dancing>=18",
+"pause": 200,
+"t": ["A dance after the goal", "Ples posle gola"],
+"x": ["The supporters have a wish: the next time you score, you should show them something.", "Navijači imaju želju: kad sledeći put daš gol, da im nešto pokažeš."],
+"c": [["Work on it in the evening", "Uvežbaj ga uveče", "fans+7 coach-1 energy-6", "Schoolyards learn it by Monday.", "Do ponedeljka ga znaju sva školska dvorišta."], ["Teach the defenders", "Nauči odbranu", "mates+6 energy-6 coach-1", "It looks like a fire drill. A happy one.", "Liči na vežbu evakuacije. Srećnu."], ["Promise a bow, no more", "Obećaj naklon i ništa više", "coach+3 fans+1 calm-1", "The coach claps twice. That is a lot.", "Trener tapše dvaput. To je mnogo."]]
+},
+{
+"id": "magicCoin",
+"who": null,
+"needs": "hobby:magic>=6",
+"pause": 200,
+"t": ["The captain's coin", "Kapitenov novčić"],
+"x": ["Before the toss the referee gives you his coin for a moment. Your fingers begin to itch.", "Pre žreba ti sudija na trenutak daje svoj novčić. Prsti te zasvrbe."],
+"c": [["Let it disappear", "Učini da nestane", "fans+7 calm-1 energy-1", "It comes out of his own ear. Even the linesmen laugh.", "Izlazi mu iz uva. Smeju se i pomoćnici.", {"chance": 0.65, "on": "calm", "bad": "fans+1 coach-3 calm-1", "badText": ["It really has disappeared. The match starts late.", "Stvarno je nestao. Utakmica kasni."]}], ["Show it to the mascot child", "Pokaži trik detetu pored sebe", "fans+4 calm-1", "The child forgets to walk on to the pitch.", "Dete zaboravlja da istrči na teren."], ["Give it back", "Vrati ga", "coach+2 calm+1 fans-1", "Heads. You have the ball.", "Glava. Tvoja je lopta."]]
+},
+{
+"id": "magicShow",
+"who": null,
+"needs": "hobby:magic>=22",
+"pause": 200,
+"t": ["An evening of wonders", "Veče čuda"],
+"x": ["The theatre asks you for a show. The hall has four hundred seats, and a saw.", "Pozorište te zove da izvedeš predstavu. Sala ima četiristo mesta i jednu testeru."],
+"c": [["Do the one with the saw", "Izvedi onu sa testerom", "fans+5 fame+0.6 calm-2 energy-6", "The agent volunteers and comes out in one piece.", "Agent se javlja i izlazi u jednom komadu.", {"chance": 0.7, "on": "calm", "bad": "fans+2 agent-3 calm-2 energy-6", "badText": ["The box does not open. You hear him telephone.", "Kutija se ne otvara. Čuješ ga kako telefonira."]}], ["Only cards and coins", "Samo karte i novčići", "fans+5 energy-4", "In the last row somebody whispers: \"How?\"", "U poslednjem redu neko šapuće: „Kako?“"], ["Give the tickets to the school", "Poklanjaš karte školi", "fans+6 money-0.4 energy-4", "The teacher is the loudest of all.", "Učiteljica je najglasnija od svih."]]
+}
+]

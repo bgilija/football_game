@@ -57,7 +57,8 @@ pairs of English and Serbian.
 ```
 
 - `who`: `coach`, `mate`, `partner`, `agent` or `null`. The event comes only when there is such a person, whose face is shown.
-- `needs`: all of these have to be true. The facts are listed in `Life.facts`: `injured`, `!pet`, `age>=18`, `flag:vice`.
+- `needs`: all of these have to be true. The facts are listed in `Life.facts`: `injured`, `!pet`, `age>=18`, `flag:vice`,
+  `hobby:guitar>=5` (the level). An event that needs `journey` comes only on a journey.
 - `pause`: weeks before it can come again, 40 if missing, at least 30. 9999 means once in a career.
 - `c`: two to four choices with label, effects and result. Effects are `coach mates fans partner family agent sponsors media
 energy fame calm` in points, and `money` in weekly wages. 2 is little, 8 is a lot.

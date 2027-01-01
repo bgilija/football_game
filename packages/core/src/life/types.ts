@@ -1,5 +1,7 @@
 import type { Attributes } from '../match/attributes.ts';
 import type { CityState } from './city.ts';
+import type { HobbyName } from './hobbies.ts';
+import type { Postcard } from './journeys.ts';
 
 /** Everybody whose opinion of him counts, plan section 10.2. All values are 0-100. */
 export const RELATIONS = [
@@ -372,4 +374,8 @@ export interface LifeState {
   /** Week in which he came to the club. */
   joined: number;
   city: CityState;
+  /** Points in everything that he learns in his free time. */
+  hobbies: Partial<Record<HobbyName, number>>;
+  /** Cards from his journeys, the newest last. */
+  album: Postcard[];
 }

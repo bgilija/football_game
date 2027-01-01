@@ -125,10 +125,12 @@ something nice from time to time. Shares are in percent of everything earned aft
 | staff                          | 8       |
 | homes and vehicles             | 8       |
 | family                         | 4       |
-| saved at the end (plan: 15-35) | 30      |
+| saved at the end (plan: 15-35) | 23      |
 
 - Somebody who suddenly buys everything he can, at the age of 18, 20, 23, 26 or 29, owes money after 6 weeks (median of 200
   cases, plan: 4-10). The middle half needs 5 to 11 weeks.
+- Since he also has hobbies and goes on journeys (a quarter of his savings at most), he saves 23% instead of 27%. By the age of 24 he
+  has postcards from 11 to 19 places, and the two hobbies that he loves are at level 27 to 31 (8 careers).
 - An event comes in about 56% of the weeks. The shortest time before the same one came again was 40 weeks.
 - Fame reaches about 20 at the age of 20 and 40 to 55 at the best age of an average player.
 - At the end of a season he starts a match with 5 to 12 points of energy less, depending on his home and his rest.

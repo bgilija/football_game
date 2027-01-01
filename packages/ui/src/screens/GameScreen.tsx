@@ -8,6 +8,7 @@ import {
   createWorld,
   mixSeed,
   performanceIn,
+  VISITS,
   World,
   type Category,
   type Confederation,
@@ -32,7 +33,9 @@ import { HallPage, RetiredPage } from '../career/RetiredPage.tsx';
 import { TrainingPage } from '../career/TrainingPage.tsx';
 import { translate, type Language, type MessageKey } from '../i18n/index.ts';
 import { EventPage } from '../life/EventPage.tsx';
+import { HobbiesPage } from '../life/HobbiesPage.tsx';
 import { HomePage, WardrobePage } from '../life/HomePage.tsx';
+import { JourneysPage } from '../life/JourneysPage.tsx';
 import { LifePage, type LifePlace } from '../life/LifePage.tsx';
 import { MoneyPage } from '../life/MoneyPage.tsx';
 import { PaperPage } from '../life/PaperPage.tsx';
@@ -416,6 +419,15 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
             save();
           }}
           onCity={() => open({ page: 'city' })}
+          onHobbies={() => open({ page: 'hobbies' })}
+          onJourneys={() => open({ page: 'journeys' })}
+          onProposal={({ kind, id }) => {
+            if (kind === 'hobby') open({ page: 'hobbies' });
+            else {
+              const place = VISITS.find((visit) => visit.id === id)?.place;
+              if (place) open({ page: 'place', place });
+            }
+          }}
           onBack={close}
         />
       );
@@ -457,6 +469,32 @@ function Season({ names, game, onPack, onSave, onBack }: SeasonProps) {
             const seed = mixSeed(world.state.seed, 91, career.now);
             setPath([...path.slice(0, -1), { page: 'fun', game, entered: true, seed }]);
           }}
+          onBack={close}
+        />
+      );
+    case 'hobbies':
+      return (
+        <HobbiesPage
+          career={career}
+          names={names}
+          onPractise={(hobby) => {
+            career.life.practise(hobby);
+            save();
+          }}
+          onBack={close}
+        />
+      );
+    case 'journeys':
+      return (
+        <JourneysPage
+          career={career}
+          names={names}
+          onTravel={(journey, companion) => {
+            const gone = career.life.travel(journey, companion);
+            save();
+            return gone;
+          }}
+          onEvent={() => setPath([{ page: 'season' }, { page: 'event' }])}
           onBack={close}
         />
       );

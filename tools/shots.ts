@@ -7,7 +7,7 @@ import { WORLD, WORLD_COUNTRIES } from '@pk/content/world';
 import { ALL_KINDS, FUN_GAMES, FUN_INFO, MOMENT_KINDS, writeSave, type MomentKind } from '@pk/core';
 import { languages } from '@pk/ui';
 import { build, preview } from 'vite';
-import { goOn } from '../tests/support/career.ts';
+import { goOn, putSave } from '../tests/support/career.ts';
 import { playWholeMatch } from '../tests/support/match.ts';
 import { Thumb } from '../tests/support/thumb.ts';
 
@@ -203,20 +203,7 @@ async function saveSeason(page: Page, suffix: string): Promise<void> {
 /** Life of a man of about 25, played by a bot, because a boy has nothing to show yet. */
 async function saveLife(page: Page, suffix: string, game: string): Promise<void> {
   await page.goto('http://localhost:4174/');
-  await page.evaluate(async (text) => {
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('pixel-career', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('files');
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(new Error('no database'));
-    });
-    await new Promise<void>((resolve) => {
-      const transaction = database.transaction('files', 'readwrite');
-      transaction.objectStore('files').put(text, 'slot-2');
-      transaction.oncomplete = () => resolve();
-    });
-    database.close();
-  }, game);
+  await putSave(page, game);
   let count = 0;
   const save = async (name: string): Promise<void> => {
     await page.waitForTimeout(150);
@@ -234,8 +221,20 @@ async function saveLife(page: Page, suffix: string, game: string): Promise<void>
   await save('answer');
   await tap('[data-continue]');
   await tap('[data-go="week"]');
-  await tap('[data-action="family"]');
   await save('week');
+  await back();
+  await tap('[data-go="week"]');
+  await tap('[data-go="hobbies"]');
+  await save('hobbies');
+  await back();
+  await tap('[data-go="journeys"]');
+  await save('journeys');
+  await tap('[data-journey="santorini"]');
+  await save('companions');
+  await tap('[data-with="alone"]');
+  await save('journey');
+  await tap('.page > header button');
+  await back();
   await back();
   await tap('[data-go="life"]');
   await save('hub');
@@ -301,8 +300,10 @@ function grownUp(): string {
   for (const game of FUN_GAMES.slice(3)) {
     life.state.city.games[game] = { best: FUN_INFO[game].medals[1], prize: 2, played: 3 };
   }
-  const ready = (): boolean => life.person !== null && life.state.dealOffers.length > 0;
+  const ready = (): boolean => life.onBreak && life.state.dealOffers.length > 0;
   for (let week = 0; week < 450 || !ready(); week++) liveWeek(career, CAREER_BOTS.avg);
+  // Something with a person, so that a face is shown.
+  if (!life.person) life.state.event = { event: 'karaoke', mate: 0 };
   return writeSave({ world: career.world.state, career: career.state, match: null }, Date.now());
 }
 

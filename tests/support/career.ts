@@ -61,3 +61,21 @@ export async function nextWeek(page: Page): Promise<void> {
   const before = await title.textContent();
   for (let i = 0; i < 12 && (await title.textContent()) === before; i++) await goOn(page);
 }
+
+/** Puts a saved career into the second slot. */
+export async function putSave(page: Page, save: string): Promise<void> {
+  await page.evaluate(async (text) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('pixel-career', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('files');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(new Error('no database'));
+    });
+    await new Promise<void>((resolve) => {
+      const transaction = database.transaction('files', 'readwrite');
+      transaction.objectStore('files').put(text, 'slot-2');
+      transaction.oncomplete = () => resolve();
+    });
+    database.close();
+  }, save);
+}
