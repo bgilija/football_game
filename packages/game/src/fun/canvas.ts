@@ -84,7 +84,7 @@ const DIGITS: Readonly<Record<string, string>> = {
   x: '...#.#.#.#.#...',
 };
 
-/** Large figures of pixels with a dark edge. */
+/** Large figures of pixels with a dark edge, or without one. */
 export function figures(
   screen: Screen,
   text: string,
@@ -93,13 +93,15 @@ export function figures(
   size: number,
   color: number,
   alpha = 1,
+  edge: number | null = 0x14251c,
 ): void {
   const left = Math.round(x - ((text.length * 4 - 1) * size) / 2);
   const top = Math.round(y);
   for (const [paint, grow] of [
-    [0x14251c, size],
+    [edge, size],
     [color, 0],
   ] as const) {
+    if (paint === null) continue;
     [...text].forEach((sign, at) => {
       [...(DIGITS[sign] ?? '')].forEach((dot, i) => {
         if (dot !== '#') return;

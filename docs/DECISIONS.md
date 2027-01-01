@@ -271,3 +271,10 @@ Newest last. Each entry: what, why, alternative.
      events, 297 of 693 answers had no disadvantage and only 37 a risk. Now every answer has a price, 23% may go wrong, and the
      chance depends on fame, calm or a relation. The hint says whom an answer is about and that it is risky, but not who will like
      it. A test refuses events that break these rules. Reactions by character and more late consequences may follow.
+134. **Six more games: one hoop, pool, mini golf, brick breaker, pancakes and drums.** The first three share one hand, pulling back and
+     letting go (`pull.ts`), because it is exact with a thumb and can be taken back. The line of a throw shows only its first half
+     second, and the line of a shot ends at the first ball.
+135. **A game can be played in more than one place.** Golf is open from the first week as mini golf in the park, and again on the golf
+     course with sponsors, which needs fame and a larger town. Drums are a machine in the arcade hall.
+136. **Bricks are worth more the longer the ball stays in play**, up to four points, and the last two bricks of a wall do not have to be
+     found. Without it an exact hand did not get more points than an average one, because the time was the only limit.

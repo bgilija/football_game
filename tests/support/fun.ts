@@ -1,5 +1,5 @@
 import { expect, type CDPSession, type Page } from '@playwright/test';
-import type { FunName } from '@pk/core';
+import { BASKET_GRAVITY, BASKET_SPEED, HALL, HANDS, HOOP_HEIGHT, type FunName } from '@pk/core';
 
 /** Plays the small games by real touches. It reads where things are from attributes only. */
 export class FunThumb {
@@ -127,6 +127,121 @@ export class FunThumb {
         await this.#page.waitForTimeout(120);
       }
       await this.#page.waitForTimeout(20);
+    }
+  }
+
+  /** Pulls back and lets go, as the throwing games want it. */
+  async #pull(angle: number, power: number, during?: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    const [x, y] = [width / 2, height * 0.55];
+    const long = Math.min(170, width * 0.42) * power;
+    await this.touch('touchStart', x, y);
+    for (const share of [0.4, 0.8, 1]) {
+      const [dx, dy] = [Math.cos(angle) * long * share, Math.sin(angle) * long * share];
+      await this.touch('touchMove', x - dx, y + dy);
+      await this.#page.waitForTimeout(20);
+    }
+    await during?.();
+    await this.touch('touchEnd');
+    await this.#page
+      .locator('.fun-stage:not([data-phase="aim"])')
+      .waitFor({ timeout: 1000 })
+      .catch(() => {});
+  }
+
+  async #ready(): Promise<boolean> {
+    await this.#page
+      .locator('.fun-stage[data-phase="aim"], [data-result]')
+      .first()
+      .waitFor({ timeout: 20_000 });
+    return !(await this.#over());
+  }
+
+  async #spots(name: string): Promise<[x: number, y: number][]> {
+    const text = await this.#read(name);
+    return text.split(';').map((each) => {
+      const [x = 0, y = 0] = each.split(',').map(Number);
+      return [x, y];
+    });
+  }
+
+  async basketball(during: () => Promise<void>): Promise<void> {
+    for (let ball = 0; await this.#ready(); ball++) {
+      const far = Number(await this.#read('distance'));
+      const angle = 1.05;
+      const up = HOOP_HEIGHT - HANDS;
+      const room = 2 * Math.cos(angle) ** 2 * (far * Math.tan(angle) - up);
+      const speed = Math.sqrt((BASKET_GRAVITY * far * far) / room);
+      await this.#pull(angle, speed / BASKET_SPEED, ball === 1 ? during : undefined);
+    }
+  }
+
+  async pool(during: () => Promise<void>): Promise<void> {
+    for (let shot = 0; await this.#ready(); shot++) {
+      const [white = [0, 0], ...others] = await this.#spots('balls');
+      const [x, y] = others[shot % others.length] ?? [0.5, 1];
+      const angle = Math.atan2(y - white[1], x - white[0]);
+      await this.#pull(angle, 0.75, shot === 1 ? during : undefined);
+    }
+  }
+
+  async golf(during: () => Promise<void>): Promise<void> {
+    for (let stroke = 0; await this.#ready(); stroke++) {
+      const [ball = [0, 0], cup = [0, 0]] = await this.#spots('balls');
+      const [dx, dy] = [cup[0] - ball[0], cup[1] - ball[1]];
+      // Straight at first, then a little to one side and to the other to get around walls.
+      const aside = [0, 0.35, -0.35, 0.9, -0.9][stroke % 5] ?? 0;
+      const power = Math.min(1, 0.22 + Math.hypot(dx, dy) * 0.07);
+      await this.#pull(Math.atan2(dy, dx) + aside, power, stroke === 0 ? during : undefined);
+    }
+  }
+
+  async bricks(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    const unit = Math.min((width * 0.94) / HALL.width, (height * 0.82) / HALL.height);
+    await this.touch('touchStart', width / 2, height * 0.9);
+    let moves = 0;
+    while (!(await this.#over())) {
+      const [[x] = [HALL.width / 2]] = await this.#spots('ball');
+      const aside = ((moves % 50) / 50 - 0.5) * 1.2;
+      await this.touch('touchMove', width / 2 + (x + aside - HALL.width / 2) * unit, height * 0.9);
+      await this.#page.waitForTimeout(25);
+      if (++moves === 250) await during();
+    }
+    await this.touch('touchEnd');
+  }
+
+  async cooking(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    let touches = 0;
+    while (!(await this.#over())) {
+      const pans = (await this.#read('pans')).split(';');
+      const due = pans.findIndex((brown) => brown === '' || Number(brown) > 0.66);
+      if (due >= 0) {
+        const x = width * (due % 2 === 0 ? 0.28 : 0.72);
+        await this.touch('touchStart', x, height * (due < 2 ? 0.33 : 0.59));
+        await this.touch('touchEnd');
+        if (++touches === 14) await during();
+        await this.#page.waitForTimeout(60);
+      }
+      await this.#page.waitForTimeout(25);
+    }
+  }
+
+  async drums(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    let struck = 0;
+    while (!(await this.#over())) {
+      const notes = await this.#spots('notes');
+      const due = notes.find(([left]) => left < 4 && left > -14);
+      if (!due) {
+        await this.#page.waitForTimeout(8);
+        continue;
+      }
+      await this.touch('touchStart', (width * (due[1] + 0.5)) / 4, height * 0.8);
+      await this.touch('touchEnd');
+      if (++struck === 20) await during();
+      await this.#page.waitForTimeout(16);
     }
   }
 }

@@ -148,6 +148,68 @@ export class FunSound {
         this.#tone('sine', 130, 60, 0.12, 0.4);
         this.#tone('triangle', 300, 190, 0.3, 0.12, 0.1);
         return;
+      case 'throw':
+        this.#burst(1400, 0.1, 0.12);
+        return;
+      case 'ring':
+        this.#tone('square', 310, 240, 0.18, 0.08);
+        this.#burst(700, 0.08, 0.25);
+        return;
+      case 'bounce':
+        this.#tone('sine', 150, 70, 0.12, 0.4);
+        return;
+      case 'basket':
+        this.#burst(3200, 0.2, 0.25);
+        this.#rise(event.clean ? [659, 784, 1047] : [587, 740]);
+        return;
+      case 'cue':
+        this.#burst(1900, 0.05, 0.4);
+        return;
+      case 'click':
+        this.#tone('triangle', 1700, 1200, 0.04, 0.2);
+        return;
+      case 'cushion':
+        this.#tone('sine', 220, 120, 0.09, 0.25);
+        return;
+      case 'potted':
+      case 'holed':
+        this.#tone('sine', 240, 90, 0.25, 0.35);
+        this.#rise([659, 880]);
+        return;
+      case 'foul':
+        this.#tone('triangle', 260, 130, 0.45, 0.2);
+        return;
+      case 'putt':
+        this.#burst(1100, 0.06, 0.45);
+        return;
+      case 'brick':
+        this.#tone('square', 520 + Math.random() * 240, 880, 0.06, 0.06);
+        return;
+      case 'pour':
+        this.#burst(3800, 0.5, 0.12);
+        return;
+      case 'ready':
+        this.#tone('sine', 1320, 1320, 0.12, 0.08);
+        return;
+      case 'turn':
+        this.#burst(2400, 0.12, 0.2);
+        return;
+      case 'served':
+        this.#rise([784, 1047]);
+        return;
+      case 'plate':
+        this.#tone('triangle', 520, 420, 0.12, 0.15);
+        return;
+      case 'burnt':
+        this.#burst(600, 0.6, 0.3);
+        this.#tone('sawtooth', 200, 110, 0.35, 0.06);
+        return;
+      case 'beat':
+        this.#tone('triangle', 110, 104, 0.22, 0.14);
+        return;
+      case 'drum':
+        this.#drum(event.drum);
+        return;
       case 'over':
         return;
     }
@@ -157,6 +219,16 @@ export class FunSound {
     void this.#context?.close();
     this.#context = null;
     this.#motor = null;
+  }
+
+  /** Bass drum, snare, hi-hat and cymbal. */
+  #drum(which: number): void {
+    if (which === 0) this.#tone('sine', 150, 42, 0.22, 0.9);
+    else if (which === 1) {
+      this.#burst(1800, 0.14, 0.6);
+      this.#tone('triangle', 220, 150, 0.08, 0.3);
+    } else if (which === 2) this.#burst(7000, 0.05, 0.5);
+    else this.#burst(5200, 0.6, 0.35);
   }
 
   #rise(notes: readonly number[]): void {

@@ -74,6 +74,7 @@ type Row = readonly [
 const ROWS: readonly Row[] = [
   ['park.juggling', 0, 0, 'fans+2 calm+1'],
   ['park.walk', 0, 0, 'family+3 calm+1'],
+  ['park.minigolf', 0.01, 5, 'family+2 calm+2'],
   ['gym.weights', 0.01, 5, 'coach+3 energy-6'],
   ['gym.yoga', 0.01, 5, 'calm+2 energy+3'],
   ['spa.massage', 0.05, 25, 'energy+11 calm+1'],
@@ -81,9 +82,11 @@ const ROWS: readonly Row[] = [
   ['restaurant.dinner', 0.05, 30, 'partner+7 calm+1', { couple: true }],
   ['restaurant.lunch', 0.04, 25, 'family+6 calm+1'],
   ['restaurant.agent', 0.05, 30, 'agent+5 sponsors+2'],
+  ['restaurant.pancakes', 0.02, 10, 'family+4 partner+2'],
   ['cinema.film', 0.015, 8, 'calm+3'],
   ['cinema.premiere', 0.04, 40, 'media+5 fame+0.2 calm-1', { fame: 20 }],
   ['arcade.evening', 0.015, 10, 'mates+4 calm+1'],
+  ['arcade.drums', 0.015, 8, 'calm+2 mates+2'],
   ['mall.gifts', 0.05, 30, 'family+3 partner+4'],
   ['mall.signing', 0, 0, 'fans+4 fame+0.2 energy-3', { fame: 8 }],
   ['beach.fishing', 0.01, 5, 'calm+2 family+1'],
@@ -96,6 +99,7 @@ const ROWS: readonly Row[] = [
   ['museum.support', 0.08, 60, 'media+4 fans+2'],
   ['concert.show', 0.05, 30, 'calm+4 mates+2 energy-4'],
   ['concert.date', 0.07, 50, 'partner+6 calm+2 energy-4', { couple: true }],
+  ['arena.hoops', 0.01, 5, 'mates+4 energy-3'],
   ['arena.basketball', 0.03, 15, 'mates+3 media+2'],
   ['auction.charity', 0.1, 100, 'sponsors+3 media+4'],
   ['charity.visit', 0, 0, 'fans+4 media+1 calm+1'],
@@ -108,6 +112,13 @@ const GAME_VISITS: Readonly<Record<string, FunName>> = {
   'beach.fishing': 'fishing',
   'karting.race': 'karting',
   'bowling.match': 'bowling',
+  'arena.hoops': 'basketball',
+  'billiards.evening': 'pool',
+  'park.minigolf': 'golf',
+  'golf.round': 'golf',
+  'arcade.evening': 'bricks',
+  'restaurant.pancakes': 'cooking',
+  'arcade.drums': 'drums',
 };
 
 export const VISITS: readonly VisitData[] = ROWS.map(([id, share, least, effects, more = {}]) => ({

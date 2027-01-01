@@ -804,6 +804,7 @@ export const en = {
   'place.airport': 'Airport',
   'visit.park.juggling': 'Keepy-uppy for the crowd',
   'visit.park.walk': 'A walk with the family',
+  'visit.park.minigolf': 'Mini golf',
   'visit.gym.weights': 'Lift weights',
   'visit.gym.yoga': 'Yoga class',
   'visit.spa.massage': 'Massage',
@@ -811,9 +812,11 @@ export const en = {
   'visit.restaurant.dinner': 'Dinner for two',
   'visit.restaurant.lunch': 'Family lunch',
   'visit.restaurant.agent': 'Dinner with the agent',
+  'visit.restaurant.pancakes': 'Fry pancakes with the cook',
   'visit.cinema.film': 'Watch a film',
   'visit.cinema.premiere': 'Red carpet premiere',
   'visit.arcade.evening': 'Evening at the machines',
+  'visit.arcade.drums': 'Play the drum machine',
   'visit.mall.gifts': 'Buy presents',
   'visit.mall.signing': 'Sign autographs',
   'visit.beach.fishing': 'Go fishing',
@@ -826,6 +829,7 @@ export const en = {
   'visit.museum.support': 'Pay for an exhibition',
   'visit.concert.show': 'Go with friends',
   'visit.concert.date': 'Best seats for two',
+  'visit.arena.hoops': 'Shoot hoops with teammates',
   'visit.arena.basketball': 'Watch basketball',
   'visit.auction.charity': 'Bid for a good cause',
   'visit.charity.visit': 'Visit children in hospital',
@@ -835,6 +839,12 @@ export const en = {
   'fun.bowling': 'Bowling',
   'fun.fishing': 'Fishing',
   'fun.juggling': 'Keepy-uppy',
+  'fun.basketball': 'One hoop',
+  'fun.pool': 'Pool',
+  'fun.golf': 'Mini golf',
+  'fun.bricks': 'Brick breaker',
+  'fun.cooking': 'Pancakes',
+  'fun.drums': 'Drums',
   'fun.karting.how':
     'Slide a finger left or right to steer. Brake before sharp curves, and drive over the blue arrows.',
   'fun.bowling.how':
@@ -843,6 +853,17 @@ export const en = {
     'Hold and let go to cast near a shadow. Tap when the float dips. Then hold to reel, and let go before the line turns red.',
   'fun.juggling.how':
     'Tap the ball when it is low enough. Tap its left side to send it right. Foot, knee and head in turn give more points.',
+  'fun.basketball.how':
+    'Pull your finger back and let go. A clean shot is worth 3, and hits in a row give more.',
+  'fun.pool.how':
+    'Pull your finger back and let go. 6 balls, 8 shots. What you save at the end counts too, and a white ball in a pocket costs points.',
+  'fun.golf.how':
+    'Pull your finger back and let go. 3 holes with as few strokes as you can. Use the walls and stay out of the water.',
+  'fun.bricks.how':
+    'Move the paddle with your finger. Its ends send the ball aside. Catch what falls from bricks with a dot. Keep the ball and every brick is worth more.',
+  'fun.cooking.how':
+    'Tap a pan to pour, again to turn and again to serve, each time while the mark is on gold. Good ones in a row give more.',
+  'fun.drums.how': 'Tap a lane when the note reaches the circle. The closer, the better.',
   'fun.start': 'Start',
   'fun.again': 'Once more',
   'fun.goals': 'Medals',
@@ -855,6 +876,9 @@ export const en = {
   'fun.medal.gold': 'Gold medal!',
   'fun.unlocked': 'Now also in the Arcade under Life',
   'fun.points': 'points',
+  'fun.strokes': 'Strokes: {count}',
+  'fun.shots': 'Shots: {count}',
+  'fun.hole': 'Hole {hole}',
   'fun.frame': 'Frame {frame}',
   'fun.leave': 'Leave the game?',
   'fun.leave.about': 'The action is already used',

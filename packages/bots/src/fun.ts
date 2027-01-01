@@ -1,9 +1,14 @@
 import {
+  Basketball,
   Bowling,
+  Bricks,
+  Cooking,
   dmath,
+  Drumming,
   Fishing,
   FISH,
   FUN_INFO,
+  Golf,
   HEAD_HEIGHT,
   HEAD_PIN,
   Juggling,
@@ -12,10 +17,12 @@ import {
   KART_SPEED,
   Karting,
   medalOf,
+  Pool,
   Rng,
   STEPS_PER_SECOND,
   type FunName,
 } from '@pk/core';
+import { breakBricks, drum, fryPancakes, playGolf, potBalls, throwBaskets } from './fun-hall.ts';
 
 /** How well somebody plays with a thumb. */
 export interface FunHand {
@@ -49,6 +56,18 @@ export function playFun(game: FunName, hand: FunHand, seed: number): number {
       return fish(new Fishing(seed), hand, rng);
     case 'juggling':
       return juggle(new Juggling(seed), hand, rng);
+    case 'basketball':
+      return throwBaskets(new Basketball(seed), hand, rng);
+    case 'pool':
+      return potBalls(new Pool(seed), hand, rng);
+    case 'golf':
+      return playGolf(new Golf(seed), hand, rng);
+    case 'bricks':
+      return breakBricks(new Bricks(seed), hand, rng);
+    case 'cooking':
+      return fryPancakes(new Cooking(seed), hand, rng);
+    case 'drums':
+      return drum(new Drumming(seed), hand, rng);
   }
 }
 

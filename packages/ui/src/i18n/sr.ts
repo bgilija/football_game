@@ -806,6 +806,7 @@ export const sr: Messages = {
   'place.airport': 'Aerodrom',
   'visit.park.juggling': 'Tehniciranje pred publikom',
   'visit.park.walk': 'Šetnja sa porodicom',
+  'visit.park.minigolf': 'Mini golf',
   'visit.gym.weights': 'Dizanje tegova',
   'visit.gym.yoga': 'Čas joge',
   'visit.spa.massage': 'Masaža',
@@ -813,9 +814,11 @@ export const sr: Messages = {
   'visit.restaurant.dinner': 'Večera udvoje',
   'visit.restaurant.lunch': 'Porodični ručak',
   'visit.restaurant.agent': 'Večera sa agentom',
+  'visit.restaurant.pancakes': 'Peci palačinke sa kuvarom',
   'visit.cinema.film': 'Pogledaj film',
   'visit.cinema.premiere': 'Premijera na crvenom tepihu',
   'visit.arcade.evening': 'Veče uz automate',
+  'visit.arcade.drums': 'Sviraj na automatu sa bubnjevima',
   'visit.mall.gifts': 'Kupi poklone',
   'visit.mall.signing': 'Deli autograme',
   'visit.beach.fishing': 'Idi na pecanje',
@@ -828,6 +831,7 @@ export const sr: Messages = {
   'visit.museum.support': 'Plati jednu izložbu',
   'visit.concert.show': 'Idi sa društvom',
   'visit.concert.date': 'Najbolja mesta za dvoje',
+  'visit.arena.hoops': 'Basket sa saigračima',
   'visit.arena.basketball': 'Gledaj košarku',
   'visit.auction.charity': 'Licitiraj u dobrotvorne svrhe',
   'visit.charity.visit': 'Poseti decu u bolnici',
@@ -837,6 +841,12 @@ export const sr: Messages = {
   'fun.bowling': 'Kuglanje',
   'fun.fishing': 'Pecanje',
   'fun.juggling': 'Tehniciranje',
+  'fun.basketball': 'Basket na jedan koš',
+  'fun.pool': 'Bilijar',
+  'fun.golf': 'Mini golf',
+  'fun.bricks': 'Rušenje cigli',
+  'fun.cooking': 'Palačinke',
+  'fun.drums': 'Bubnjevi',
   'fun.karting.how':
     'Prevlači prst levo i desno da skrećeš. Koči pre oštrih krivina i pređi preko plavih strelica.',
   'fun.bowling.how':
@@ -845,6 +855,17 @@ export const sr: Messages = {
     'Drži i pusti da zabaciš blizu senke. Tapni kad plovak potone. Zatim drži da motaš i pusti pre nego što struna pocrveni.',
   'fun.juggling.how':
     'Tapni loptu kad je dovoljno nisko. Tapni je sleva da ode udesno. Naizmenično noga, koleno i glava daju više poena.',
+  'fun.basketball.how':
+    'Povuci prst unazad i pusti. Čist koš vredi 3 poena, a pogoci zaredom donose više.',
+  'fun.pool.how':
+    'Povuci prst unazad i pusti. 6 kugli, 8 udaraca. Ušteđeni udarci na kraju vrede poene, a bela u rupi ih oduzima.',
+  'fun.golf.how':
+    'Povuci prst unazad i pusti. 3 rupe sa što manje udaraca. Iskoristi zidove i čuvaj se vode.',
+  'fun.bricks.how':
+    'Pomeraj reket prstom. Krajevi šalju lopticu u stranu. Hvataj ono što padne iz cigli sa tačkom. Dok ne izgubiš lopticu, cigle vrede sve više.',
+  'fun.cooking.how':
+    'Tapni tiganj da sipaš, pa da okreneš, pa da služiš, svaki put dok je oznaka na zlatnom. Dobre zaredom daju više.',
+  'fun.drums.how': 'Tapni stazu kad nota stigne do kruga. Što tačnije, to bolje.',
   'fun.start': 'Kreni',
   'fun.again': 'Još jednom',
   'fun.goals': 'Medalje',
@@ -857,6 +878,9 @@ export const sr: Messages = {
   'fun.medal.gold': 'Zlatna medalja!',
   'fun.unlocked': 'Sada je i u Arkadi, u meniju Život',
   'fun.points': 'poena',
+  'fun.strokes': 'Udaraca: {count}',
+  'fun.shots': 'Udaraca: {count}',
+  'fun.hole': 'Rupa {hole}',
   'fun.frame': 'Runda {frame}',
   'fun.leave': 'Napustiti igru?',
   'fun.leave.about': 'Akcija je već potrošena',

@@ -1,7 +1,7 @@
 import { cityTheme, type CityTheme } from '@pk/content/cities';
 import { WORLD_CLUBS } from '@pk/content/world';
 import { FUN_INFO, mixSeed, type Career, type FunName } from '@pk/core';
-import { decimal, translate, type Language } from '../i18n/index.ts';
+import { decimal, format, translate, type Language } from '../i18n/index.ts';
 
 export const themeOf = (career: Career): CityTheme => cityTheme(career.country);
 
@@ -17,6 +17,8 @@ export function resultWords(language: Language, game: FunName, result: number): 
       return `${decimal(language, result, 2)} s`;
     case 'grams':
       return `${decimal(language, result / 1000, 1)} kg`;
+    case 'strokes':
+      return format(language, 'fun.strokes', { count: String(result) });
     case 'points':
       return `${result} ${translate(language, 'fun.points')}`;
   }

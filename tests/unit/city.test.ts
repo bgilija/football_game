@@ -3,25 +3,33 @@ import { CITY_THEMES, cityTheme } from '@pk/content/cities';
 import { LIFE } from '@pk/content/life';
 import { WORLD, WORLD_COUNTRIES } from '@pk/content/world';
 import {
+  Basketball,
   Bowling,
   bowlingScore,
+  Bricks,
   Career,
+  Cooking,
+  Drumming,
   Fishing,
   FISH,
   frameGoesOn,
   FUN_GAMES,
+  Golf,
+  GOLF_HOLES,
   hashState,
   Juggling,
   Karting,
   medalOf,
   placeOfGame,
   PLACES,
+  Pool,
   readSave,
   Rng,
   VISITS,
   visitsOf,
   World,
   writeSave,
+  type Aim,
   type VisitData,
 } from '@pk/core';
 import { citySpots } from '@pk/game/city';
@@ -168,7 +176,28 @@ describe('small games', () => {
         fishing.step(hold);
         juggling.step(rng.chance(0.05) ? { x: rng.range(-2, 2), y: rng.range(0, 5) } : null);
       }
-      for (const game of [kart, fishing, juggling]) {
+      const [bricks, cooking, drums] = [new Bricks(seed), new Cooking(seed), new Drumming(seed)];
+      const hoop = new Basketball(seed);
+      const aim = (): Aim => ({ angle: rng.range(-3, 3), power: rng.range(0, 1) });
+      for (let i = 0; i < 90 * 120; i++) {
+        const now = rng.chance(0.03);
+        bricks.step(now ? rng.range(-3, 13) : null);
+        cooking.step(now ? rng.int(0, 3) : null);
+        drums.step(now ? [rng.int(0, 3)] : []);
+        if (now) hoop.throw(aim());
+        hoop.step();
+      }
+      // These two have no clock, only a number of strokes.
+      const [pool, golf] = [new Pool(seed), new Golf(seed)];
+      for (let i = 0; i < 9 * 120 * 8; i++) {
+        pool.shoot(aim());
+        pool.step();
+      }
+      for (let i = 0; i < 9 * 120 * 21; i++) {
+        golf.hit(aim());
+        golf.step();
+      }
+      for (const game of [kart, fishing, juggling, bricks, cooking, drums, hoop, pool, golf]) {
         expect(game.result, `${game.name} ${seed}`).not.toBeNull();
         expect(Number.isFinite(game.result)).toBe(true);
       }
@@ -188,6 +217,64 @@ describe('small games', () => {
       return hashState({ fishing: game.state, bowling: bowl.state });
     };
     expect(play()).toBe(play());
+  });
+
+  it('a clean throw counts three, and one in the other direction nothing', () => {
+    const points = (angle: number, power: number): number => {
+      const game = new Basketball(4);
+      game.state.distance = 3;
+      game.state.ball.x = -3;
+      game.throw({ angle, power });
+      while (game.state.phase === 'fly') game.step();
+      return game.state.points;
+    };
+    const all = Array.from({ length: 60 }, (_, i) => points(1.1, 0.4 + i * 0.01));
+    expect(Math.max(...all)).toBe(3);
+    expect(all.filter((each) => each > 0).length).toBeGreaterThan(3);
+    expect(all.filter((each) => each > 0).length).toBeLessThan(30);
+    expect(points(2, 0.8)).toBe(0);
+  });
+
+  it('balls on the table keep their number and lose speed', () => {
+    const game = new Pool(2);
+    game.shoot({ angle: 1.57, power: 1 });
+    let before = Infinity;
+    while (game.state.phase === 'roll') {
+      game.step();
+      const energy = game.state.balls.reduce((sum, { vx, vy }) => sum + vx * vx + vy * vy, 0);
+      expect(energy).toBeLessThanOrEqual(before + 1e-9);
+      before = energy;
+      for (const { x, y } of game.state.balls) {
+        expect(x > -0.1 && x < 1.1 && y > -0.1 && y < 2).toBe(true);
+      }
+    }
+    expect(game.state.balls).toHaveLength(7);
+  });
+
+  it('every hole of golf can be done in two strokes', () => {
+    const settle = (game: Golf): void => {
+      while (game.state.phase === 'roll') game.step();
+    };
+    for (const [hole] of GOLF_HOLES.entries()) {
+      const rng = Rng.fromSeed(hole);
+      const fresh = (): Golf => {
+        const game = new Golf(0);
+        game.state.round[0] = hole;
+        const [x, y] = game.course.tee;
+        Object.assign(game.state.ball, { x, y });
+        return game;
+      };
+      let done = false;
+      for (let i = 0; i < 2500 && !done; i++) {
+        const game = fresh();
+        for (let stroke = 0; stroke < 2 && game.state.phase === 'aim'; stroke++) {
+          game.hit({ angle: rng.range(-0.6, 3.7), power: rng.range(0.2, 1) });
+          settle(game);
+        }
+        done = game.state.phase === 'holed' && (game.state.strokes[0] ?? 9) <= 2;
+      }
+      expect(done, `hole ${hole}`).toBe(true);
+    }
   });
 
   it('bowling counts strikes and spares as usual', () => {

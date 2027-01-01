@@ -139,9 +139,17 @@ Medals that bots earn, bronze or better / silver or better / gold, in percent of
 touch, and whether they know the tricks. The unit test asks for bronze for half of the beginners, silver for half of the
 average hands and gold for a fifth of the best.
 
-| Game     | Medals         | weak        | avg           | top            |
-| -------- | -------------- | ----------- | ------------- | -------------- |
-| karting  | 46 / 40 / 38 s | 58 / 0 / 0  | 100 / 79 / 18 | 100 / 100 / 62 |
-| bowling  | 45 / 75 / 105  | 98 / 36 / 2 | 100 / 80 / 16 | 100 / 95 / 54  |
-| fishing  | 5 / 13 / 25 kg | 94 / 43 / 6 | 100 / 82 / 24 | 100 / 89 / 31  |
-| juggling | 30 / 75 / 115  | 97 / 1 / 0  | 100 / 80 / 6  | 100 / 100 / 49 |
+| Game       | Medals              | weak        | avg           | top             |
+| ---------- | ------------------- | ----------- | ------------- | --------------- |
+| karting    | 46 / 40 / 38 s      | 58 / 0 / 0  | 100 / 79 / 18 | 100 / 100 / 62  |
+| bowling    | 45 / 75 / 105       | 98 / 36 / 2 | 100 / 80 / 16 | 100 / 95 / 54   |
+| fishing    | 5 / 13 / 25 kg      | 94 / 43 / 6 | 100 / 82 / 24 | 100 / 89 / 31   |
+| juggling   | 30 / 75 / 115       | 97 / 1 / 0  | 100 / 80 / 6  | 100 / 100 / 49  |
+| basketball | 12 / 24 / 50        | 87 / 24 / 0 | 99 / 70 / 2   | 100 / 100 / 71  |
+| pool       | 20 / 40 / 60        | 85 / 38 / 4 | 92 / 64 / 10  | 99 / 83 / 32    |
+| golf       | 14 / 10 / 6 strokes | 87 / 35 / 1 | 100 / 89 / 15 | 100 / 98 / 41   |
+| bricks     | 15 / 75 / 150       | 56 / 7 / 1  | 99 / 67 / 20  | 100 / 88 / 29   |
+| cooking    | 50 / 125 / 210      | 91 / 0 / 0  | 100 / 76 / 0  | 100 / 100 / 97  |
+| drums      | 50 / 78 / 90        | 99 / 0 / 0  | 100 / 78 / 1  | 100 / 100 / 100 |
+
+Cooking and drums are pure timing, so a program with a steady hand always gets gold there. Nobody has played them on a phone yet.

@@ -4,7 +4,7 @@ import { chromium, type Page } from '@playwright/test';
 import { CAREER_BOTS, liveWeek, startCareer } from '@pk/bots';
 import { LIFE } from '@pk/content/life';
 import { WORLD, WORLD_COUNTRIES } from '@pk/content/world';
-import { ALL_KINDS, MOMENT_KINDS, writeSave, type MomentKind } from '@pk/core';
+import { ALL_KINDS, FUN_GAMES, FUN_INFO, MOMENT_KINDS, writeSave, type MomentKind } from '@pk/core';
 import { languages } from '@pk/ui';
 import { build, preview } from 'vite';
 import { goOn } from '../tests/support/career.ts';
@@ -268,9 +268,16 @@ async function saveLife(page: Page, suffix: string, game: string): Promise<void>
   await back();
   await tap('[data-go="arcade"]');
   await save('arcade');
-  await tap('[data-game="karting"]');
-  await page.locator('.fun[data-state="ready"]').waitFor();
-  await tap('.hud [data-back]');
+  // The city has shown the first ones already.
+  for (const game of FUN_GAMES.slice(4)) {
+    await tap(`[data-game="${game}"]`);
+    await page.locator('.fun[data-state="ready"]').waitFor();
+    await save(`rules-${game}`);
+    await tap('[data-start]');
+    await page.waitForTimeout(1500);
+    await save(`play-${game}`);
+    await tap('.hud [data-back]');
+  }
   await back();
   await tap('[data-go="shop"]');
   await save('shop');
@@ -291,6 +298,9 @@ function grownUp(): string {
   const serbia = WORLD_COUNTRIES.findIndex(({ code }) => code === 'RS');
   const career = startCareer(WORLD, 21, serbia, LIFE);
   const { life } = career;
+  for (const game of FUN_GAMES.slice(3)) {
+    life.state.city.games[game] = { best: FUN_INFO[game].medals[1], prize: 2, played: 3 };
+  }
   const ready = (): boolean => life.person !== null && life.state.dealOffers.length > 0;
   for (let week = 0; week < 450 || !ready(); week++) liveWeek(career, CAREER_BOTS.avg);
   return writeSave({ world: career.world.state, career: career.state, match: null }, Date.now());

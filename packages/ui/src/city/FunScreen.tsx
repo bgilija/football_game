@@ -1,14 +1,21 @@
 import type { CityTheme } from '@pk/content/cities';
 import {
+  Basketball,
   Bowling,
+  Bricks,
+  Cooking,
+  Drumming,
   Fishing,
   FISH,
   FRAMES,
   FUN_INFO,
+  Golf,
+  HOLES,
   Juggling,
   Karting,
   medalOf,
   MEDALS,
+  Pool,
   type FunName,
 } from '@pk/core';
 import type { AnyFun, FunStage } from '@pk/game/fun';
@@ -50,8 +57,27 @@ function headline(language: Language, game: AnyFun): string {
     return `${format(language, 'fun.frame', { frame })} · ${game.score}`;
   }
   if (game instanceof Fishing) return `${decimal(language, game.grams / 1000, 1)} kg`;
+  if (game instanceof Pool) {
+    return `${format(language, 'fun.shots', { count: String(game.state.shots) })} · ${game.points}`;
+  }
+  if (game instanceof Golf) {
+    const hole = `${game.state.hole + 1}/${HOLES}`;
+    const count = String(game.total);
+    return `${format(language, 'fun.hole', { hole })} · ${format(language, 'fun.strokes', { count })}`;
+  }
+  if (game instanceof Drumming) return `${game.percent}`;
   return `${game.state.points}`;
 }
+
+/** Games that end when their time is over. */
+const TIMED: ReadonlySet<FunName> = new Set([
+  'fishing',
+  'juggling',
+  'basketball',
+  'bricks',
+  'cooking',
+  'drums',
+]);
 
 /** What to do now, in a few words. */
 function advice(language: Language, game: AnyFun): string {
@@ -160,7 +186,7 @@ export function FunScreen(props: Props) {
         </p>
         <MuteButton language={language} muted={muted} onChange={setMuted} />
       </div>
-      {phase === 'play' && (game === 'fishing' || game === 'juggling') && (
+      {phase === 'play' && TIMED.has(game) && (
         <div class="timer">
           <div ref={timer} />
         </div>
@@ -257,5 +283,29 @@ function report(container: HTMLElement, game: AnyFun): void {
   if (game instanceof Karting) {
     const curve = game.curveAt(game.state.z + 6);
     dataset['road'] = `${game.state.x.toFixed(2)},${curve.toFixed(2)}`;
+  }
+  const spot = ({ x, y }: { x: number; y: number }): string => `${x.toFixed(3)},${y.toFixed(3)}`;
+  if (game instanceof Basketball) dataset['distance'] = game.state.distance.toFixed(3);
+  if (game instanceof Pool) {
+    const live = game.state.balls.filter(({ sunk, number }) => !sunk && number > 0);
+    dataset['balls'] = [game.white, ...live].map(spot).join(';');
+  }
+  if (game instanceof Golf) {
+    const [x, y] = game.course.cup;
+    dataset['balls'] = [game.state.ball, { x, y }].map(spot).join(';');
+  }
+  if (game instanceof Bricks) {
+    const low = [...game.state.balls].sort((a, b) => a.y - b.y)[0];
+    dataset['ball'] = low ? spot(low) : '';
+  }
+  if (game instanceof Cooking) {
+    dataset['pans'] = game.state.pans.map((cake) => cake?.brown.toFixed(2) ?? '').join(';');
+  }
+  if (game instanceof Drumming) {
+    const { notes, steps } = game.state;
+    dataset['notes'] = notes
+      .filter(({ hit, at }) => hit === null && at - steps < 60)
+      .map(({ at, drum }) => `${at - steps},${drum}`)
+      .join(';');
   }
 }

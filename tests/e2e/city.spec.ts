@@ -45,6 +45,12 @@ const GAMES: readonly (readonly [game: FunName, place: string, visit: string])[]
   ['bowling', 'bowling', 'bowling.match'],
   ['fishing', 'beach', 'beach.fishing'],
   ['juggling', 'park', 'park.juggling'],
+  ['basketball', 'arena', 'arena.hoops'],
+  ['pool', 'billiards', 'billiards.evening'],
+  ['golf', 'park', 'park.minigolf'],
+  ['bricks', 'arcade', 'arcade.evening'],
+  ['cooking', 'restaurant', 'restaurant.pancakes'],
+  ['drums', 'arcade', 'arcade.drums'],
 ];
 
 for (const [game, place, visit] of GAMES) {
@@ -60,7 +66,9 @@ for (const [game, place, visit] of GAMES) {
     expect(Number.isFinite(result)).toBe(true);
     if (game === 'karting') expect(result).toBeLessThan(60);
     if (game === 'juggling') expect(result).toBeGreaterThanOrEqual(5);
-    if (game === 'bowling') expect(result).toBeGreaterThan(0);
+    if (['bowling', 'basketball', 'bricks', 'cooking', 'drums'].includes(game)) {
+      expect(result).toBeGreaterThan(0);
+    }
     await page.locator('[data-continue]').tap();
     await expect(page.locator('[data-actions]')).toHaveAttribute('data-actions', '2');
     // In the arcade it is open now, and the others are not.

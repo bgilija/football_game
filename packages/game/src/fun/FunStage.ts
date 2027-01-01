@@ -1,25 +1,38 @@
 import type { CityTheme } from '@pk/content/cities';
 import {
+  Basketball,
   Bowling,
+  Bricks,
+  Cooking,
+  Drumming,
   Fishing,
   FixedStepper,
+  Golf,
   Juggling,
   KART_SPEED,
   Karting,
+  Pool,
   type FunEvent,
   type FunName,
 } from '@pk/core';
 import { LOOKS } from '../city/themes.ts';
 import { vibrate } from '../moment/haptics.ts';
 import { pixelScale } from '../pixel-scale.ts';
+import { BasketballView } from './basketball-view.ts';
 import { BowlingView } from './bowling-view.ts';
+import { BricksView } from './bricks-view.ts';
+import { CookingView } from './cooking-view.ts';
+import { DrumsView } from './drums-view.ts';
 import { FishingView } from './fishing-view.ts';
+import { GolfView } from './golf-view.ts';
 import { JugglingView } from './juggling-view.ts';
 import { KartView } from './kart-view.ts';
+import { PoolView } from './pool-view.ts';
 import { FunSound } from './sound.ts';
 import type { FunView, Touch } from './view.ts';
 
-export type AnyFun = Karting | Bowling | Fishing | Juggling;
+export type AnyFun =
+  Karting | Bowling | Fishing | Juggling | Basketball | Pool | Golf | Bricks | Cooking | Drumming;
 
 /** Rules and picture of one game, tied together. */
 interface Table {
@@ -59,8 +72,73 @@ function tableFor(name: FunName, seed: number, theme: CityTheme): Table {
       const view = new JugglingView(game, look);
       return { game, view, step: (tell) => game.step(view.input(), tell) };
     }
+    case 'basketball': {
+      const game = new Basketball(seed);
+      const view = new BasketballView(game);
+      return {
+        game,
+        view,
+        step: (tell) => {
+          const aim = view.input();
+          if (aim) game.throw(aim, tell);
+          game.step(tell);
+        },
+      };
+    }
+    case 'pool': {
+      const game = new Pool(seed);
+      const view = new PoolView(game);
+      return {
+        game,
+        view,
+        step: (tell) => {
+          const aim = view.input();
+          if (aim) game.shoot(aim, tell);
+          game.step(tell);
+        },
+      };
+    }
+    case 'golf': {
+      const game = new Golf(seed);
+      const view = new GolfView(game, look);
+      return {
+        game,
+        view,
+        step: (tell) => {
+          const aim = view.input();
+          if (aim) game.hit(aim, tell);
+          game.step(tell);
+        },
+      };
+    }
+    case 'bricks': {
+      const game = new Bricks(seed);
+      const view = new BricksView(game);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
+    case 'cooking': {
+      const game = new Cooking(seed);
+      const view = new CookingView(game);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
+    case 'drums': {
+      const game = new Drumming(seed);
+      const view = new DrumsView(game);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
   }
 }
+
+/** What can be felt in the hand. */
+const STRONG: ReadonlySet<FunEvent['type']> = new Set([
+  'bump',
+  'strike',
+  'bite',
+  'potted',
+  'holed',
+  'burnt',
+]);
+const LIGHT: ReadonlySet<FunEvent['type']> = new Set(['kick', 'hooked', 'cue', 'putt', 'drum']);
 
 export interface FunCallbacks {
   /** After every picture, to show points and time. */
@@ -124,9 +202,8 @@ export class FunStage {
     const hear = (event: FunEvent): void => {
       this.sound.play(event);
       view.hear(event);
-      if (event.type === 'bump' || event.type === 'strike' || event.type === 'bite') {
-        vibrate(30);
-      } else if (event.type === 'kick' || event.type === 'hooked') vibrate(12);
+      if (STRONG.has(event.type)) vibrate(30);
+      else if (LIGHT.has(event.type)) vibrate(12);
       callbacks.onEvent(event);
     };
     let last = performance.now();
