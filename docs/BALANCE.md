@@ -151,5 +151,11 @@ average hands and gold for a fifth of the best.
 | bricks     | 15 / 75 / 150       | 56 / 7 / 1  | 99 / 67 / 20  | 100 / 88 / 29   |
 | cooking    | 50 / 125 / 210      | 91 / 0 / 0  | 100 / 76 / 0  | 100 / 100 / 97  |
 | drums      | 50 / 78 / 90        | 99 / 0 / 0  | 100 / 78 / 1  | 100 / 100 / 100 |
+| chess      | 20 / 42 / 90        | 65 / 2 / 0  | 97 / 61 / 0   | 100 / 100 / 63  |
+| futsal     | 5 / 46 / 62         | 52 / 1 / 1  | 100 / 63 / 21 | 100 / 100 / 52  |
+| rowing     | 50 / 43 / 37 s      | 63 / 1 / 0  | 100 / 62 / 0  | 100 / 100 / 42  |
+| photos     | 55 / 75 / 97        | 82 / 22 / 1 | 99 / 73 / 5   | 100 / 100 / 42  |
+| drone      | 22 / 78 / 125       | 59 / 0 / 0  | 100 / 75 / 0  | 100 / 100 / 67  |
+| quiz       | 30 / 55 / 82        | 76 / 9 / 0  | 99 / 71 / 5   | 100 / 100 / 61  |
 
 Cooking and drums are pure timing, so a program with a steady hand always gets gold there. Nobody has played them on a phone yet.

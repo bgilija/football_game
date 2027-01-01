@@ -244,4 +244,128 @@ export class FunThumb {
       await this.#page.waitForTimeout(16);
     }
   }
+
+  async #tap(x: number, y: number): Promise<void> {
+    await this.touch('touchStart', x, y);
+    await this.touch('touchEnd');
+  }
+
+  async chess(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    const size = Math.floor(Math.min((width * 0.94) / 8, (height * 0.66) / 8));
+    const square = (at: number): Promise<void> =>
+      this.#tap(
+        (width - size * 8) / 2 + ((at % 8) + 0.5) * size,
+        height * 0.53 + size * 4 - (Math.floor(at / 8) + 0.5) * size,
+      );
+    let moves = 0;
+    while (!(await this.#over())) {
+      const answer = await this.#read('answer');
+      const [from = '', to = '', chosen = ''] = answer.split(',');
+      if (from !== '') {
+        await square(Number(chosen === from ? to : from));
+        if (++moves === 7) await during();
+      }
+      await this.#page.waitForTimeout(600);
+    }
+  }
+
+  async futsal(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    const [x, y] = [width / 2, height * 0.7];
+    let held = false;
+    let turns = 0;
+    while (!(await this.#over())) {
+      const [me = [0, 0], him = [0, 0], ball = [0, 0]] = await this.#spots('balls');
+      const mine = (await this.#read('owner')) === 'me';
+      const near = Math.hypot(him[0] - me[0], him[1] - me[1]) < 2.6 && him[1] > me[1];
+      const goal = !mine ? ball : near ? [me[0] + (me[0] < 4.5 ? 3 : -3), me[1] + 1] : [4.5, 14];
+      const way = Math.atan2((goal[1] ?? 0) - me[1], (goal[0] ?? 0) - me[0]);
+      if (!held) await this.touch('touchStart', x, y);
+      held = true;
+      await this.touch('touchMove', x + Math.cos(way) * 44, y - Math.sin(way) * 44);
+      if (mine && !near && me[1] > 7) {
+        await this.#page.waitForTimeout(90);
+        await this.touch('touchEnd');
+        held = false;
+      }
+      if (++turns === 60) await during();
+      await this.#page.waitForTimeout(40);
+    }
+    if (held) await this.touch('touchEnd');
+  }
+
+  async rowing(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    let strokes = 0;
+    while (!(await this.#over())) {
+      const [x = 0, turn = 0, rock = 0, away = 99, side = 0, since = 0] = (await this.#read('boat'))
+        .split(',')
+        .map(Number);
+      if ((await this.#read('phase')) === 'row' && since >= 56) {
+        const beside = away < 9 && Math.abs(rock - x) < 1.4;
+        const goal = beside ? rock + (rock > 0 ? -1.9 : 1.9) : away < 9 ? x : 0;
+        const wanted = (goal - x) * 0.2 - turn;
+        const next = Math.abs(wanted) > 0.2 ? (wanted > 0 ? -1 : 1) : side === 1 ? -1 : 1;
+        await this.#tap(width * (next < 0 ? 0.2 : 0.8), height * 0.85);
+        if (++strokes === 12) await during();
+      }
+      await this.#page.waitForTimeout(16);
+    }
+  }
+
+  async photos(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    let [held, shown] = [false, false];
+    while (!(await this.#over())) {
+      const [, ...animals] = await this.#spots('balls');
+      const [animal] = animals.filter(([x]) => x > 1 && x < 9);
+      if (animal) {
+        const [x, y] = [(animal[0] / 10) * width, (1 - (animal[1] - 2) / 15) * height];
+        await this.touch(held ? 'touchMove' : 'touchStart', x, Math.min(height - 2, y));
+        held = true;
+        if (Number(await this.#read('look')) >= 8) {
+          if (!shown) await during();
+          shown = true;
+          await this.touch('touchEnd');
+          held = false;
+          await this.#page.waitForTimeout(700);
+        }
+      }
+      await this.#page.waitForTimeout(30);
+    }
+    if (held) await this.touch('touchEnd');
+  }
+
+  async drone(during: () => Promise<void>): Promise<void> {
+    const { width, height } = this.#size();
+    const [x, y] = [width / 2, height * 0.7];
+    await this.touch('touchStart', x, y);
+    let turns = 0;
+    while (!(await this.#over())) {
+      const [me = [0, 0], ring = [0, 0]] = await this.#spots('balls');
+      const way = (from: number, to: number): number =>
+        Math.max(-44, Math.min(44, (to - from) * 50));
+      await this.touch('touchMove', x + way(me[0], ring[0]), y - way(me[1], ring[1]));
+      await this.#page.waitForTimeout(30);
+      if (++turns === 150) await during();
+    }
+    await this.touch('touchEnd');
+  }
+
+  async quiz(during: () => Promise<void>): Promise<void> {
+    for (let round = 0; !(await this.#over()); round++) {
+      const next = this.#page.locator('.quiz button:enabled');
+      await next.or(this.#page.locator('[data-result]')).first().waitFor({ timeout: 10_000 });
+      if (await this.#over()) return;
+      // Mostly right, and sometimes not.
+      await this.#page
+        .locator(`.quiz button[data-right="${round % 4 !== 3}"]`)
+        .first()
+        .tap();
+      await this.#page.waitForTimeout(300);
+      if (round === 3) await during();
+      await this.#page.locator('.quiz button:disabled').first().waitFor({ state: 'detached' });
+    }
+  }
 }

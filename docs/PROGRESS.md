@@ -20,9 +20,8 @@
 M8, plan sections 10.8 to 10.10, in four parts:
 
 1. Done: map with 18 places and 12 styles, 29 visits, four small games (karting, bowling, fishing, juggling), medals and the Arcade.
-2. In progress. Done: six more games (basketball, pool, mini golf, bricks, pancakes, drums), so ten of sixteen. Left: chess, futsal,
-   boats, photos, drone and quiz, at least 10 hobbies, at least 25 journeys, visits up to 90 activities, and five actions in each of the six
-   weeks between seasons. Proposals from what he likes (`life.state.city.visits` already counts it).
+2. In progress. Done: all 16 games. Left: at least 10 hobbies, at least 25 journeys, visits up to 90 activities, and five actions in
+   each of the six weeks between seasons. Proposals from what he likes (`life.state.city.visits` already counts it).
 3. At least 14 ways to earn, with levels and managers.
 4. The casino with its switch, the bot `gambler`, `gates/m8.ts` and the review.
 

@@ -51,6 +51,12 @@ const GAMES: readonly (readonly [game: FunName, place: string, visit: string])[]
   ['bricks', 'arcade', 'arcade.evening'],
   ['cooking', 'restaurant', 'restaurant.pancakes'],
   ['drums', 'arcade', 'arcade.drums'],
+  ['chess', 'park', 'park.chess'],
+  ['futsal', 'arena', 'arena.futsal'],
+  ['rowing', 'beach', 'beach.rowing'],
+  ['photos', 'beach', 'beach.photos'],
+  ['drone', 'mall', 'mall.drone'],
+  ['quiz', 'museum', 'museum.quiz'],
 ];
 
 for (const [game, place, visit] of GAMES) {
@@ -66,7 +72,19 @@ for (const [game, place, visit] of GAMES) {
     expect(Number.isFinite(result)).toBe(true);
     if (game === 'karting') expect(result).toBeLessThan(60);
     if (game === 'juggling') expect(result).toBeGreaterThanOrEqual(5);
-    if (['bowling', 'basketball', 'bricks', 'cooking', 'drums'].includes(game)) {
+    if (
+      [
+        'bowling',
+        'basketball',
+        'bricks',
+        'cooking',
+        'drums',
+        'chess',
+        'photos',
+        'drone',
+        'quiz',
+      ].includes(game)
+    ) {
       expect(result).toBeGreaterThan(0);
     }
     await page.locator('[data-continue]').tap();

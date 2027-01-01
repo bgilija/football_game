@@ -2,12 +2,15 @@ import {
   Basketball,
   Bowling,
   Bricks,
+  Chess,
   Cooking,
   dmath,
+  Drone,
   Drumming,
   Fishing,
   FISH,
   FUN_INFO,
+  Futsal,
   Golf,
   HEAD_HEIGHT,
   HEAD_PIN,
@@ -17,12 +20,16 @@ import {
   KART_SPEED,
   Karting,
   medalOf,
+  Photos,
   Pool,
+  Quiz,
   Rng,
+  Rowing,
   STEPS_PER_SECOND,
   type FunName,
 } from '@pk/core';
 import { breakBricks, drum, fryPancakes, playGolf, potBalls, throwBaskets } from './fun-hall.ts';
+import { answerQuiz, flyDrone, playFutsal, rowBoat, solveChess, takePhotos } from './fun-park.ts';
 
 /** How well somebody plays with a thumb. */
 export interface FunHand {
@@ -68,6 +75,18 @@ export function playFun(game: FunName, hand: FunHand, seed: number): number {
       return fryPancakes(new Cooking(seed), hand, rng);
     case 'drums':
       return drum(new Drumming(seed), hand, rng);
+    case 'chess':
+      return solveChess(new Chess(seed), hand, rng);
+    case 'futsal':
+      return playFutsal(new Futsal(seed), hand, rng);
+    case 'rowing':
+      return rowBoat(new Rowing(seed), hand, rng);
+    case 'photos':
+      return takePhotos(new Photos(seed), hand, rng);
+    case 'drone':
+      return flyDrone(new Drone(seed), hand, rng);
+    case 'quiz':
+      return answerQuiz(new Quiz(seed), hand, rng);
   }
 }
 

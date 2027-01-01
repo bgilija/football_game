@@ -3,19 +3,26 @@ import {
   Basketball,
   Bowling,
   Bricks,
+  Chess,
   Cooking,
+  Drone,
   Drumming,
   Fishing,
   FISH,
   FRAMES,
   FUN_INFO,
+  Futsal,
   Golf,
   HOLES,
   Juggling,
   Karting,
   medalOf,
   MEDALS,
+  Photos,
   Pool,
+  Quiz,
+  QUIZ_ROUNDS,
+  Rowing,
   type FunName,
 } from '@pk/core';
 import type { AnyFun, FunStage } from '@pk/game/fun';
@@ -26,6 +33,7 @@ import { decimal, format, translate, type Language, type MessageKey } from '../i
 import { Picture } from '../Picture.tsx';
 import { MuteButton } from '../screens/MuteButton.tsx';
 import { Dialog } from '../world/parts.tsx';
+import { asked, QuizPanel, type Asked } from './QuizPanel.tsx';
 import { resultWords } from './words.ts';
 
 export interface FunEnd {
@@ -66,6 +74,15 @@ function headline(language: Language, game: AnyFun): string {
     return `${format(language, 'fun.hole', { hole })} · ${format(language, 'fun.strokes', { count })}`;
   }
   if (game instanceof Drumming) return `${game.percent}`;
+  if (game instanceof Rowing) {
+    return `${game.place}/${game.state.rivals.length + 1} · ${decimal(language, game.seconds, 1)} s`;
+  }
+  if (game instanceof Futsal) return `${game.state.goals}:${game.state.conceded} · ${game.points}`;
+  if (game instanceof Photos) return `${game.points}`;
+  if (game instanceof Quiz) {
+    const round = `${game.state.round + 1}/${QUIZ_ROUNDS}`;
+    return `${format(language, 'fun.round', { round })} · ${game.state.points}`;
+  }
   return `${game.state.points}`;
 }
 
@@ -77,10 +94,16 @@ const TIMED: ReadonlySet<FunName> = new Set([
   'bricks',
   'cooking',
   'drums',
+  'chess',
+  'futsal',
+  'photos',
+  'drone',
+  'quiz',
 ]);
 
 /** What to do now, in a few words. */
 function advice(language: Language, game: AnyFun): string {
+  if (game instanceof Chess) return game.state.solved === 0 ? translate(language, 'fun.mate') : '';
   if (!(game instanceof Fishing)) return '';
   const { phase, last, caught, holding } = game.state;
   switch (phase) {
@@ -119,6 +142,7 @@ export function FunScreen(props: Props) {
   const [phase, setPhase] = useState<'loading' | 'ready' | 'play' | 'over'>('loading');
   const [line, setLine] = useState('');
   const [hint, setHint] = useState('');
+  const [question, setQuestion] = useState<Asked | null>(null);
   const [muted, setMuted] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [end, setEnd] = useState<(FunEnd & { readonly result: number }) | null>(null);
@@ -135,6 +159,9 @@ export function FunScreen(props: Props) {
         onFrame: (table) => {
           setLine(headline(language, table));
           setHint(advice(language, table));
+          if (table instanceof Quiz) {
+            setQuestion((before) => asked(table, before));
+          }
           if (timer.current) {
             timer.current.style.transform = `scaleX(${table.timeLeft ?? 0})`;
           }
@@ -192,6 +219,13 @@ export function FunScreen(props: Props) {
         </div>
       )}
       {phase === 'play' && hint !== '' && <p class="hint fun-hint">{hint}</p>}
+      {phase === 'play' && question && (
+        <QuizPanel
+          language={language}
+          asked={question}
+          onAnswer={(place) => running.current?.answer(place)}
+        />
+      )}
       {(phase === 'ready' || phase === 'loading') && (
         <section class="fun-card" data-rules>
           <h2>{text(`fun.${game}`)}</h2>
@@ -300,6 +334,28 @@ function report(container: HTMLElement, game: AnyFun): void {
   }
   if (game instanceof Cooking) {
     dataset['pans'] = game.state.pans.map((cake) => cake?.brown.toFixed(2) ?? '').join(';');
+  }
+  if (game instanceof Chess) {
+    const move = game.answer;
+    dataset['answer'] = move ? `${move.from},${move.to},${game.state.chosen ?? ''}` : '';
+  }
+  if (game instanceof Futsal) {
+    const { me, him, ball, owner } = game.state;
+    dataset['balls'] = [me, him, ball].map(spot).join(';');
+    dataset['owner'] = owner ?? '';
+  }
+  if (game instanceof Rowing) {
+    const { x, z, turn, rocks, side, since } = game.state;
+    const rock = rocks.find((each) => !each.hit && each.z > z - 0.5);
+    dataset['boat'] = [x, turn, rock?.x ?? 0, (rock?.z ?? 999) - z, side, since].join(',');
+  }
+  if (game instanceof Photos) {
+    dataset['balls'] = [game.state, ...game.state.animals].map(spot).join(';');
+    dataset['look'] = String(game.look().points);
+  }
+  if (game instanceof Drone) {
+    const ring = game.state.rings.find(({ passed }) => passed === null);
+    dataset['balls'] = [game.state, ring ?? game.state].map(spot).join(';');
   }
   if (game instanceof Drumming) {
     const { notes, steps } = game.state;

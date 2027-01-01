@@ -210,6 +210,14 @@ export class FunSound {
       case 'drum':
         this.#drum(event.drum);
         return;
+      case 'oar':
+        this.#burst(700, 0.2, 0.28);
+        return;
+      case 'photo':
+        this.#burst(4200, 0.03, 0.5);
+        this.#burst(2600, 0.05, 0.4);
+        if (event.points >= 9) this.#rise([784, 1047]);
+        return;
       case 'over':
         return;
     }

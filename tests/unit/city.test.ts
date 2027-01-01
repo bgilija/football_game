@@ -8,23 +8,33 @@ import {
   bowlingScore,
   Bricks,
   Career,
+  Chess,
   Cooking,
+  Drone,
   Drumming,
   Fishing,
   FISH,
   frameGoesOn,
   FUN_GAMES,
+  Futsal,
   Golf,
   GOLF_HOLES,
   hashState,
   Juggling,
   Karting,
+  matesIn,
   medalOf,
+  movesFrom,
+  Photos,
   placeOfGame,
   PLACES,
   Pool,
+  PUZZLES,
+  Quiz,
+  QUIZ_QUESTIONS,
   readSave,
   Rng,
+  Rowing,
   VISITS,
   visitsOf,
   World,
@@ -36,6 +46,7 @@ import { citySpots } from '@pk/game/city';
 import { throwFrom } from '@pk/game/throw';
 import { describe, expect, it } from 'vitest';
 import { languages, type MessageKey } from '../../packages/ui/src/i18n/index.ts';
+import { QUIZ_LENGTH, quizWords } from '../../packages/ui/src/i18n/quiz.ts';
 
 const serbia = WORLD_COUNTRIES.findIndex(({ code }) => code === 'RS');
 const start = (): Career => startCareer(WORLD, 12, serbia, LIFE);
@@ -187,6 +198,19 @@ describe('small games', () => {
         if (now) hoop.throw(aim());
         hoop.step();
       }
+      const [chess, futsal, rowing] = [new Chess(seed), new Futsal(seed), new Rowing(seed)];
+      const [photos, drone, quiz] = [new Photos(seed), new Drone(seed), new Quiz(seed)];
+      let way = { x: 0, y: 0 };
+      for (let i = 0; i < 110 * 120; i++) {
+        const now = rng.chance(0.03);
+        if (now) way = { x: rng.range(-2, 2), y: rng.range(-2, 2) };
+        chess.step(now ? rng.int(0, 63) : null);
+        futsal.step({ ...way, kick: now });
+        rowing.step(now ? [rng.pick([-1, 1] as const)] : []);
+        photos.step(now ? { x: rng.range(-3, 13), y: rng.range(-3, 18) } : null, now);
+        drone.step(way);
+        quiz.step(now ? rng.int(0, 3) : null);
+      }
       // These two have no clock, only a number of strokes.
       const [pool, golf] = [new Pool(seed), new Golf(seed)];
       for (let i = 0; i < 9 * 120 * 8; i++) {
@@ -197,7 +221,8 @@ describe('small games', () => {
         golf.hit(aim());
         golf.step();
       }
-      for (const game of [kart, fishing, juggling, bricks, cooking, drums, hoop, pool, golf]) {
+      const first = [kart, fishing, juggling, bricks, cooking, drums, hoop, pool, golf];
+      for (const game of [...first, chess, futsal, rowing, photos, drone, quiz]) {
         expect(game.result, `${game.name} ${seed}`).not.toBeNull();
         expect(Number.isFinite(game.result)).toBe(true);
       }
@@ -217,6 +242,64 @@ describe('small games', () => {
       return hashState({ fishing: game.state, bowling: bowl.state });
     };
     expect(play()).toBe(play());
+  });
+
+  it('every chess puzzle has exactly one mate', () => {
+    expect(new Set(PUZZLES).size).toBe(PUZZLES.length);
+    for (const board of PUZZLES) {
+      expect(board).toHaveLength(64);
+      expect(matesIn(board), board).toHaveLength(1);
+    }
+  });
+
+  it('pieces move as in chess, and never leave their king in check', () => {
+    const empty = '.'.repeat(64);
+    const put = (pieces: Readonly<Record<number, string>>): string =>
+      [...empty].map((dot, at) => pieces[at] ?? dot).join('');
+    const count = (pieces: Readonly<Record<number, string>>, from: number): number =>
+      movesFrom(put(pieces), from).length;
+    const kings = { 7: 'K', 56: 'k' };
+    expect(count({ ...kings, 27: 'Q' }, 27)).toBe(27);
+    expect(count({ ...kings, 27: 'R' }, 27)).toBe(14);
+    expect(count({ ...kings, 27: 'N' }, 27)).toBe(8);
+    expect(count({ ...kings, 12: 'P', 19: 'n' }, 12)).toBe(3);
+    // The rook on e2 stands between its king and a rook.
+    expect(
+      movesFrom(put({ 4: 'K', 12: 'R', 60: 'r', 56: 'k' }), 12).every((to) => to % 8 === 4),
+    ).toBe(true);
+  });
+
+  it('the quiz has words for every question, and asks none twice', () => {
+    expect(QUIZ_LENGTH).toBe(QUIZ_QUESTIONS);
+    for (const language of ['en', 'sr'] as const) {
+      const asked = new Set<string>();
+      for (let i = 0; i < QUIZ_QUESTIONS; i++) {
+        const [question, ...answers] = quizWords(language, i);
+        expect(new Set(answers).size, question).toBe(4);
+        asked.add(question);
+      }
+      expect(asked.size).toBe(QUIZ_QUESTIONS);
+    }
+    const quiz = new Quiz(5);
+    expect(new Set(quiz.state.questions).size).toBe(10);
+    quiz.step(quiz.state.places.indexOf(0));
+    expect(quiz.state.right).toBe(1);
+  });
+
+  it('strokes in rhythm move a boat faster than wild ones', () => {
+    const metres = (every: number): number => {
+      const boat = new Rowing(1);
+      boat.state.rocks = [];
+      let side: -1 | 1 = 1;
+      for (let i = 0; i < 15 * 120; i++) {
+        const now = i % every === 0;
+        if (now) side = side === 1 ? -1 : 1;
+        boat.step(now ? [side] : []);
+      }
+      return boat.state.z;
+    };
+    expect(metres(60)).toBeGreaterThan(metres(25) * 1.5);
+    expect(metres(60)).toBeGreaterThan(metres(110) * 1.3);
   });
 
   it('a clean throw counts three, and one in the other direction nothing', () => {

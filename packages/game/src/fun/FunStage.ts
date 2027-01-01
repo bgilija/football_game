@@ -3,15 +3,21 @@ import {
   Basketball,
   Bowling,
   Bricks,
+  Chess,
   Cooking,
+  Drone,
   Drumming,
   Fishing,
   FixedStepper,
+  Futsal,
   Golf,
   Juggling,
   KART_SPEED,
   Karting,
+  Photos,
   Pool,
+  Quiz,
+  Rowing,
   type FunEvent,
   type FunName,
 } from '@pk/core';
@@ -21,18 +27,39 @@ import { pixelScale } from '../pixel-scale.ts';
 import { BasketballView } from './basketball-view.ts';
 import { BowlingView } from './bowling-view.ts';
 import { BricksView } from './bricks-view.ts';
+import { ChessView } from './chess-view.ts';
 import { CookingView } from './cooking-view.ts';
+import { DroneView } from './drone-view.ts';
 import { DrumsView } from './drums-view.ts';
 import { FishingView } from './fishing-view.ts';
+import { FutsalView } from './futsal-view.ts';
 import { GolfView } from './golf-view.ts';
 import { JugglingView } from './juggling-view.ts';
 import { KartView } from './kart-view.ts';
+import { PhotosView } from './photos-view.ts';
 import { PoolView } from './pool-view.ts';
+import { QuizView } from './quiz-view.ts';
+import { RowingView } from './rowing-view.ts';
 import { FunSound } from './sound.ts';
 import type { FunView, Touch } from './view.ts';
 
 export type AnyFun =
-  Karting | Bowling | Fishing | Juggling | Basketball | Pool | Golf | Bricks | Cooking | Drumming;
+  | Karting
+  | Bowling
+  | Fishing
+  | Juggling
+  | Basketball
+  | Pool
+  | Golf
+  | Bricks
+  | Cooking
+  | Drumming
+  | Chess
+  | Futsal
+  | Rowing
+  | Photos
+  | Drone
+  | Quiz;
 
 /** Rules and picture of one game, tied together. */
 interface Table {
@@ -124,6 +151,43 @@ function tableFor(name: FunName, seed: number, theme: CityTheme): Table {
     case 'drums': {
       const game = new Drumming(seed);
       const view = new DrumsView(game);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
+    case 'chess': {
+      const game = new Chess(seed);
+      const view = new ChessView(game);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
+    case 'futsal': {
+      const game = new Futsal(seed);
+      const view = new FutsalView(game);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
+    case 'rowing': {
+      const game = new Rowing(seed);
+      const view = new RowingView(game, look);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
+    case 'photos': {
+      const game = new Photos(seed);
+      const view = new PhotosView(game, look);
+      return {
+        game,
+        view,
+        step: (tell) => {
+          const { at, press } = view.input();
+          game.step(at, press, tell);
+        },
+      };
+    }
+    case 'drone': {
+      const game = new Drone(seed);
+      const view = new DroneView(game, look);
+      return { game, view, step: (tell) => game.step(view.input(), tell) };
+    }
+    case 'quiz': {
+      const game = new Quiz(seed);
+      const view = new QuizView(game);
       return { game, view, step: (tell) => game.step(view.input(), tell) };
     }
   }
@@ -229,6 +293,12 @@ export class FunStage {
       }
     };
     this.#frame = requestAnimationFrame(tick);
+  }
+
+  /** An answer in the quiz, whose buttons belong to the page. */
+  answer(place: number): void {
+    const { view } = this.#table;
+    if (this.running && view instanceof QuizView) view.choose(place);
   }
 
   #draw(seconds: number): void {

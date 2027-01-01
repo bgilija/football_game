@@ -278,3 +278,12 @@ Newest last. Each entry: what, why, alternative.
      course with sponsors, which needs fame and a larger town. Drums are a machine in the arcade hall.
 136. **Bricks are worth more the longer the ball stays in play**, up to four points, and the last two bricks of a wall do not have to be
      found. Without it an exact hand did not get more points than an average one, because the time was the only limit.
+137. **The last six games are chess, futsal, rowing, photographs, a drone and a quiz**, so that there are 16. Each has another hand again:
+     choosing, running and letting go, a rhythm of two thumbs, looking and letting go, flying, and knowing.
+138. **Chess puzzles are all mate in one move.** A program laid out positions and kept 84 with exactly one solution, and the test checks
+     every one of them with the same rules (`chess-rules.ts`). Castling and capturing in passing do not occur. Every puzzle can
+     also come mirrored.
+139. **The words of the quiz are apart from the other texts** (`ui/src/i18n/quiz.ts`), because the two languages stand side by side there.
+     The questions avoid names of clubs, competitions and living persons, as the rest of the game does.
+140. **The other man in futsal is slower than the played person** and sees what happens 0.22 s later. He plays honestly with the same
+     ball and the same walls.

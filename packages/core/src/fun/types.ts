@@ -10,6 +10,12 @@ export const FUN_GAMES = [
   'bricks',
   'cooking',
   'drums',
+  'chess',
+  'futsal',
+  'rowing',
+  'photos',
+  'drone',
+  'quiz',
 ] as const;
 export type FunName = (typeof FUN_GAMES)[number];
 
@@ -25,6 +31,8 @@ export type FunEvent =
   | { readonly type: 'putt' | 'holed' | 'brick' }
   | { readonly type: 'pour' | 'ready' | 'turn' | 'served' | 'plate' | 'burnt' | 'beat' }
   | { readonly type: 'drum'; readonly drum: number }
+  | { readonly type: 'oar' }
+  | { readonly type: 'photo'; readonly points: number }
   | { readonly type: 'over' };
 
 export type Tell = (event: FunEvent) => void;

@@ -22,6 +22,12 @@ export const FUN_INFO: Readonly<Record<FunName, FunInfo>> = {
   bricks: { best: 'high', unit: 'points', medals: [15, 75, 150] },
   cooking: { best: 'high', unit: 'points', medals: [50, 125, 210] },
   drums: { best: 'high', unit: 'points', medals: [50, 78, 90] },
+  chess: { best: 'high', unit: 'points', medals: [20, 42, 90] },
+  futsal: { best: 'high', unit: 'points', medals: [5, 46, 62] },
+  rowing: { best: 'low', unit: 'seconds', medals: [50, 43, 37] },
+  photos: { best: 'high', unit: 'points', medals: [55, 75, 97] },
+  drone: { best: 'high', unit: 'points', medals: [22, 78, 125] },
+  quiz: { best: 'high', unit: 'points', medals: [30, 55, 82] },
   juggling: { best: 'high', unit: 'points', medals: [30, 75, 115] },
 };
 
